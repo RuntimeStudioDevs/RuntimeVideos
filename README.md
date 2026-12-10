@@ -50,8 +50,10 @@ con tu modelo de video.
 | 5 | Edición y montaje | `edicion-video` | Aportas la música y apruebas el plan y la previsualización |
 | 6 | Validación y cierre | `runtimevideosoq` | Revisas el informe final |
 
-> RuntimeVideos no genera imágenes ni clips. Prepara todo para que los generes fuera, con el
-> modelo que elijas, y luego monta el video final. Los clips originales nunca se modifican.
+> RuntimeVideos funciona en **modo manual** (generas imágenes y clips fuera con el modelo o Space que
+> prefieras) o en **modo API opcional (BYOK)** mediante `generacion-medios`, donde cada usuario aporta
+> sus propias claves cifradas en el panel para generar imágenes y clips automáticamente. Los clips
+> originales en `FinalClips/` nunca se modifican.
 
 ## Componentes
 
@@ -63,6 +65,7 @@ con tu modelo de video.
 | `desarrollo-historias` | `.claude/skills/desarrollo-historias/` | Convierte una idea en una historia completamente especificada mediante una entrevista creativa |
 | `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales: `estilo_01` (surrealismo navideño nocturno), `estilo_02` (Navidad cinematográfica de los 90) y `estilo_03` (found footage urbano de criatura colosal) |
 | `generacion-prompts` | `.claude/skills/generacion-prompts/` | Hojas de referencia en grids de 24 celdas, prompts de imagen y prompts de video por clip con continuidad |
+| `generacion-medios` (opcional, BYOK) | `.claude/skills/generacion-medios/` | Ejecuta generación opcional de imágenes (Cloudflare Workers AI, Gemini Image, Fal.ai, Replicate, Pollinations) y video (LTX API v2, Fal.ai, Replicate, Pollinations) con claves propias, dry-run de costos, modo adaptativo de vistas individuales + FFmpeg y verificación FFprobe |
 | `learn-about-me` (transversal) | `.claude/skills/learn-about-me/` | Aprende tus reglas, preferencias y criterios con procedencia y confianza, y entrega a cada skill solo lo pertinente. Tu perfil es local (no se sube a git) |
 | `edicion-video` | `.claude/skills/edicion-video/` | Inventaría y analiza los clips de `FinalClips/`, analiza la música, planifica la edición y la ejecuta con FFmpeg o Concat; color, mezcla, previsualización y exportación final con control de calidad |
 
@@ -110,9 +113,9 @@ OpenCV, PySceneDetect, Librosa, Essentia, Demucs y yt-dlp.
 
 Doble clic en [`herramientas/panel/panel.pyw`](herramientas/panel/README.md): una ventana pequeña
 (unos 40 MB de RAM, sin nada que instalar) para ver qué herramientas tienes y cuáles faltan, e
-instalarlas con un clic; guardar las claves API de Groq y Gemini cifradas por Windows; ver tus
-proyectos y en qué fase va cada uno, y abrir las carpetas de datos locales. El mismo diagnóstico,
-sin ventana: `python -I herramientas/panel/doctor.py` (añade `--json` para agentes).
+instalarlas con un clic; guardar las claves API BYOK (Groq, Gemini, Cloudflare, Pollinations,
+Fal.ai, Replicate y LTX) cifradas por Windows; ver tus proyectos y en qué fase va cada uno, y abrir
+las carpetas de datos locales. El mismo diagnóstico, sin ventana: `python -I herramientas/panel/doctor.py` (añade `--json` para agentes).
 
 ## Banco de skills de apoyo
 

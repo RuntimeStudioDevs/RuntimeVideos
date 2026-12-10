@@ -20,6 +20,7 @@ estilos y no escribe prompts de imagen ni de video.
 | 01 Historia | `desarrollo-historias` | [../desarrollo-historias/SKILL.md](../desarrollo-historias/SKILL.md) |
 | 02 Estilo | `estilos` | [../estilos/SKILL.md](../estilos/SKILL.md) |
 | 03 Referencias | `generacion-prompts`, módulo 01 | [../generacion-prompts/subskills/01-referencias-visuales/SKILL.md](../generacion-prompts/subskills/01-referencias-visuales/SKILL.md) |
+| 03B / 04B Generación por API (opcional, BYOK) | `generacion-medios` | [../generacion-medios/SKILL.md](../generacion-medios/SKILL.md) |
 | 04 Prompts de video | `generacion-prompts`, módulo 02 | [../generacion-prompts/subskills/02-prompts-video/SKILL.md](../generacion-prompts/subskills/02-prompts-video/SKILL.md) |
 | 05 Edición | `edicion-video` | [../edicion-video/SKILL.md](../edicion-video/SKILL.md) |
 | 00 Inicio y 06 Validación | RuntimeVideosOq | Esta skill |
@@ -139,11 +140,12 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 ## Alcance
 
 RuntimeVideosOq prepara y valida el **paquete de generación** (historia, estilo, referencias y
-prompts) y coordina el **montaje del video final** a partir de los clips que el usuario genera
-fuera del sistema y deposita en `FinalClips/`. RuntimeVideosOq no genera imágenes ni clips,
-ni edita por sí mismo: el montaje, la mezcla y la exportación son tarea de `edicion-video`. Al
-cerrar, aclara qué se produjo dentro del sistema (el montaje final, si la Fase 05 se completó) y
-qué fue externo (las imágenes y los clips).
+prompts), coordina opcionalmente la **generación por API (BYOK)** mediante `generacion-medios`
+cuando el usuario aporta sus claves, y coordina el **montaje del video final** a partir de los
+clips depositados en `FinalClips/`. RuntimeVideosOq no genera imágenes ni clips ni edita por sí
+mismo: la ejecución por API es tarea de `generacion-medios` y el montaje es tarea de
+`edicion-video`. Al cerrar, aclara qué se produjo dentro del sistema (paquete de generación,
+archivos generados vía API si aplica y montaje final) y qué se generó fuera manualmente.
 
 Habla siempre en el idioma del usuario. Pregunta solo lo necesario para coordinar: la idea, el
 nombre, el estilo, los modelos externos, las duraciones y las dependencias que falten. La

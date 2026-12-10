@@ -11,6 +11,7 @@
 | `desarrollo-historias` | `STORYTELLING_PREFERENCES.md`, `CREATIVE_PREFERENCES.md` |
 | `estilos` | `VISUAL_PREFERENCES.md`, `CREATIVE_PREFERENCES.md` |
 | `generacion-prompts` | `VISUAL_PREFERENCES.md`, `VIDEO_PRODUCTION_PREFERENCES.md`, `TECHNICAL_PREFERENCES.md` |
+| `generacion-medios` | `TECHNICAL_PREFERENCES.md`, `VIDEO_PRODUCTION_PREFERENCES.md` |
 | `edicion-video` | `VIDEO_PRODUCTION_PREFERENCES.md`, `TECHNICAL_PREFERENCES.md`, `VISUAL_PREFERENCES.md` (solo color y acabado) |
 | Tareas fuera de las skills (mantenimiento del repositorio, documentación) | `WORKING_METHOD.md`, `COMMUNICATION_PREFERENCES.md`, `TECHNICAL_PREFERENCES.md` |
 

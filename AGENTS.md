@@ -30,6 +30,7 @@ Skills del proyecto:
 | `desarrollo-historias` | Desarrollar una historia desde una idea (fase 01) |
 | `estilos` | Elegir, aplicar o crear un estilo visual (fase 02) |
 | `generacion-prompts` | Hojas de referencia, prompts de imagen y prompts de video por clip (fases 03 y 04) |
+| `generacion-medios` | Opcional (BYOK): generar imágenes (fase 03) y clips (fase 04 → FinalClips/) vía API REST |
 | `edicion-video` | Montar, sincronizar con música, corregir color, mezclar y exportar el video final (fase 05) |
 | `learn-about-me` | Transversal: reglas y preferencias del usuario (en toda tarea) |
 

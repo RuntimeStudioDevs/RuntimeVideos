@@ -140,11 +140,9 @@ Si se cambia el estilo después, aplica [administracion-proyectos.md](administra
    - `plan_grids.json`
    - `prompts_imagenes.md`
    - `registry.json`, con todas las referencias en `GENERATION_PENDING`.
-5. Marca `phase_03` como `AWAITING_EXTERNAL_ASSET` y explica al usuario que debe:
-   - generar cada imagen con su modelo;
-   - guardarla en `04_referencias/imagenes/` con el nombre esperado, o indicar su ruta dentro
-     del proyecto;
-   - avisar para registrarla.
+5. Marca `phase_03` como `AWAITING_EXTERNAL_ASSET` y ofrece al usuario dos caminos:
+   - **Modo manual (por defecto):** generar cada imagen con su modelo (p. ej. apps web o Hugging Face Spaces), guardarla en `04_referencias/imagenes/` con el nombre esperado y avisar para registrarla.
+   - **Modo API opcional (`generacion-medios`, BYOK):** si el usuario tiene claves configuradas en `herramientas/panel/panel.pyw` (Cloudflare Workers AI, Gemini Image, Fal.ai, Replicate o Pollinations), ejecutar primero `generar_imagen.py estimar` y, tras confirmar privacidad/costo, generar en modo grid o vistas individuales (+ `montar-hoja` con FFmpeg). Luego pasar igualmente por el registro y revisión visual.
 
 **Registro de imágenes** (cuando el usuario avise):
 
@@ -189,12 +187,14 @@ huecos y los controles de calidad del módulo 02 pasan.
 
 ## Espera de clips (entre la Fase 04 y la Fase 05)
 
-Cuando la Fase 04 se completa, el usuario genera los clips con su modelo de video y los
-deposita en `FinalClips/` como `fc_001.mp4`, `fc_002.mp4`, etc. El número coincide con el de
-`CLIP_###`.
+Cuando la Fase 04 se completa, el usuario puede obtener los clips de dos formas y dejarlos en
+`FinalClips/` como `fc_001.mp4`, `fc_002.mp4`, etc. (el número coincide con `CLIP_###`):
+
+- **Modo manual (por defecto):** generarlos con su modelo de video (apps web, LTX Studio, Hugging Face Spaces…) y depositarlos en `FinalClips/`.
+- **Modo API opcional (`generacion-medios`, BYOK):** si el usuario tiene claves configuradas (LTX API, Fal.ai, Replicate o Pollinations), ejecutar `generar_video.py estimar` y, tras su confirmación explícita de privacidad y costo, generar y descargar los clips en `FinalClips/fc_###.mp4` (sin sobrescribir nunca archivos existentes).
 
 1. Crea la carpeta `FinalClips/` en el proyecto si no existe. Explica al usuario la convención
-   de nombres y la regla de que **esos archivos no se modificarán nunca**.
+   de nombres y la regla de que **los archivos depositados nunca se modificarán ni sobrescribirán**.
 2. Pon `phase_05` en `AWAITING_EXTERNAL_ASSET`.
 3. Cuando estén todos los clips del plan en `FinalClips/`, empieza la edición sin esperar
    permiso. Si faltan, di cuáles y pregunta; trabajar con un subconjunto se registra como
