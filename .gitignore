@@ -1,0 +1,3 @@
+# Banco de skills de apoyo: clones de repositorios de terceros (licencias propias).
+# Se regeneran con banco-skills/sincronizar.ps1; no se suben al repositorio.
+banco-skills/externos/

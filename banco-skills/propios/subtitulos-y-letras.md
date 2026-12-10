@@ -1,0 +1,89 @@
+# Subtítulos y letras sincronizadas
+
+> Hueco 7 · Apoya a: `edicion-video` (pasos 4 y 6 del flujo)
+
+## Alcance
+
+- **Cubre:** obtener el texto, temporizarlo, darle estilo, quemarlo en el video con FFmpeg y
+  entregarlo como SRT.
+- **No cubre:** traducir (salvo que se pida) ni escribir letras o diálogos nuevos.
+
+## Entradas obligatorias (si falta → PARAR)
+
+1. **El texto**, de una de estas fuentes:
+   - a) texto aportado por el usuario (preferente);
+   - b) transcripción con una herramienta instalada y autorizada (faster-whisper u otra),
+     marcada como `ESTIMADA` hasta que el usuario la revise.
+
+   Si no hay texto ni herramienta, **no hay subtítulos**: se informa. Ninguna herramienta de
+   transcripción está instalada ahora; instalarla requiere autorización.
+2. Para las letras de canciones: la confirmación del usuario de que tiene derecho a mostrar la
+   letra en el video.
+3. El formato de salida del plan de edición (resolución y aspecto).
+
+## Procedimiento
+
+1. **Fuente:** guarda el texto en `06_edicion/subtitulos/texto_fuente.md`, con su origen.
+2. **Temporización:**
+   - Con transcripción por palabras: agrupa según las reglas de abajo.
+   - Sin transcripción: el usuario da los tiempos, o se aproximan con los marcadores de sección
+     de `estructura_musical.json` y con `silencedetect`, marcados como `ESTIMADO` para revisar.
+
+   ```
+   ffmpeg -v info -i "06_edicion/musica/music.mp3" -af "silencedetect=noise=-35dB:d=0.25" -f null - 2> "06_edicion/logs/silencios.log"
+   ```
+3. **Reglas de segmentación:**
+
+   | Parámetro | Horizontal 16:9 | Vertical 9:16 |
+   | --- | --- | --- |
+   | Líneas por subtítulo | ≤ 2 | ≤ 2 (preferible 1) |
+   | Caracteres por línea | ≤ 42 | ≤ 25 |
+   | Velocidad de lectura | ≤ 17 caracteres por segundo | ≤ 17 caracteres por segundo |
+   | Duración por subtítulo | 1,0–7,0 s | 0,7–4,0 s |
+   | Separación mínima entre subtítulos | 2 fotogramas | 2 fotogramas |
+
+   - Corta en pausas naturales (≥ 150 ms) y en unidades de sentido. Nunca separes un artículo de
+     su sustantivo.
+   - Letras: un verso por subtítulo; si supera el límite, divídelo por la mitad en un punto de
+     sentido.
+4. **Archivos:**
+   - `06_edicion/subtitulos/subs.srt` (entrega);
+   - `subs.ass`, solo si hace falta un estilo avanzado.
+5. **Estilo** (por defecto, salvo que el ADN del estilo diga otra cosa):
+   - fuente sans legible;
+   - blanco con contorno negro de 2–3 px, o caja semitransparente;
+   - centrado abajo.
+
+   **Zona segura:**
+   - Vertical para redes: el texto queda por encima del 20 % inferior de la altura, que ocupa la
+     interfaz de las apps. `MarginV` aproximado para 1920 px: 380–420 `[EST]`; comprobar en la
+     previsualización.
+   - Horizontal: margen inferior ≥ 5 % de la altura.
+   - **Nunca** sobre caras ni sobre textos de la imagen.
+6. **Quemado** (ejecuta desde la carpeta del proyecto, con rutas relativas, para evitar el
+   escapado de `C:`):
+
+   ```
+   ffmpeg -v error -i "06_edicion/trabajo/video_ensamblado.mov" -vf "subtitles=06_edicion/subtitulos/subs.srt:force_style='FontName=Arial,FontSize=16,Outline=2,Shadow=0,Alignment=2,MarginV=60'" -c:a copy "06_edicion/trabajo/video_subtitulado.mov"
+   ```
+
+   `FontSize` y `MarginV` se miden en la resolución de referencia del script de subtítulos
+   (`original_size`/`PlayResY`). Ajústalos a la vista previa, no a ojo.
+
+## Reglas duras
+
+- NUNCA inventes palabras ni completes partes ininteligibles: usa `[inaudible]` y pide revisión.
+- NUNCA publiques como definitiva una transcripción `ESTIMADA` sin la revisión del usuario.
+- NUNCA reproduzcas en documentos del proyecto la letra completa de una canción con derechos.
+  En `informe_edicion.md` solo va la referencia al archivo de subtítulos.
+- NUNCA pongas los subtítulos fuera de la zona segura ni encima de caras.
+
+## Verificación
+
+| Control | PASS si |
+| --- | --- |
+| Texto | La fuente está registrada; estado `REVISADO` por el usuario o `ESTIMADO` declarado |
+| Tiempos | Ningún subtítulo incumple duración, velocidad o separación (comprobado sobre el SRT) |
+| Sincronía | En la previsualización, el desfase con la voz o el canto es ≤ 2 fotogramas en una muestra de 5 subtítulos |
+| Legibilidad | Fotograma de muestra a tamaño de móvil: contraste suficiente, nada tapado |
+| Archivo | El SRT abre y lo interpreta FFmpeg sin error |

@@ -20,6 +20,18 @@ monta el video final a partir de los clips generados.
 | `generacion-prompts` | `.claude/skills/generacion-prompts/` | Hojas de referencia en grids de 24 celdas, prompts de imagen y prompts de video por clip con continuidad |
 | `edicion-video` | `.claude/skills/edicion-video/` | Inventaría y analiza los clips de `FinalClips/`, analiza la música, planifica la edición y la ejecuta con FFmpeg o Concat; color, mezcla, previsualización y exportación final con control de calidad |
 
+## Banco de skills de apoyo
+
+[`banco-skills/`](banco-skills/README.md) reúne repositorios de terceros (edición y motion,
+narrativa, contenido y retención, prompts de video e imagen) como **referencia de solo lectura**.
+No son skills del proyecto y no se activan solas: el orquestador consulta
+[`banco-skills/MAPA.md`](banco-skills/MAPA.md) antes de cada fase y pasa a cada skill las ideas
+útiles. Los clones no se suben al repositorio (licencias de terceros); se descargan con:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File banco-skills\sincronizar.ps1
+```
+
 ## Uso
 
 Abre este repositorio en Claude Code y escribe, por ejemplo:

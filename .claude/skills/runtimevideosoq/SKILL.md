@@ -35,6 +35,8 @@ lo define el propio procedimiento de `estilos`, y solo con la confirmación del 
 | [metodologia/ciclo-de-vida.md](metodologia/ciclo-de-vida.md) | Para ejecutar cualquier fase: qué hacer, qué guardar, cuándo termina |
 | [metodologia/administracion-proyectos.md](metodologia/administracion-proyectos.md) | Para crear, abrir, listar, retomar, actualizar, regenerar o archivar proyectos |
 | [metodologia/coordinacion-skills.md](metodologia/coordinacion-skills.md) | Antes de pasar el trabajo a una skill y al recibir su resultado |
+| [metodologia/reglas-de-rigor.md](metodologia/reglas-de-rigor.md) | **Siempre**: control de alcance, fuentes permitidas, etiquetas de evidencia, verificación antes de declarar y puntos de parada |
+| [../../../banco-skills/MAPA.md](../../../banco-skills/MAPA.md) | Antes de cada fase: referencias de apoyo de terceros (solo lectura) para mejorar la calidad; ver coordinacion-skills.md §7 |
 | [metodologia/persistencia-datos.md](metodologia/persistencia-datos.md) | Al escribir cualquier archivo del proyecto: JSON o Markdown, IDs, rutas, versiones |
 | [metodologia/control-de-fases.md](metodologia/control-de-fases.md) | Al cambiar un estado, comprobar dependencias o registrar excepciones |
 | [metodologia/validacion-global.md](metodologia/validacion-global.md) | En la Fase 06 o cuando pidan validar |

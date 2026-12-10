@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Catálogo del banco de skills de apoyo de RuntimeVideos. Los repositorios se clonan en banco-skills/externos/ (excluido de git) con sincronizar.ps1. Solo se descarga texto (md, json, yaml, txt).",
+  "categories": {
+    "01-edicion-y-motion": "Edición de video, motion graphics y video programático",
+    "02-historias": "Narrativa, estructura dramática, worldbuilding y continuidad",
+    "03-contenido": "Hooks, retención, guiones de formato corto y voz de marca",
+    "04-prompts-video": "Lenguaje cinematográfico y prompts para modelos de video",
+    "05-prompts-imagen": "Bibliotecas de prompts de imagen por categoría y estilo"
+  },
+  "repos": [
+    { "id": "awesome-claude-video-skills", "repo": "zhuyansen/awesome-claude-video-skills", "category": "01-edicion-y-motion", "license": "NOASSERTION", "supports": ["edicion-video", "generacion-prompts"] },
+    { "id": "hyperframes", "repo": "heygen-com/hyperframes", "category": "01-edicion-y-motion", "license": "Apache-2.0", "supports": ["edicion-video"] },
+    { "id": "OpenMontage", "repo": "OpenMontageInc/OpenMontage", "category": "01-edicion-y-motion", "license": "AGPL-3.0", "supports": ["edicion-video", "runtimevideosoq"] },
+    { "id": "remotion-skills", "repo": "remotion-dev/skills", "category": "01-edicion-y-motion", "license": "NONE", "supports": ["edicion-video"] },
+    { "id": "motion-skills", "repo": "iart-ai/motion-skills", "category": "01-edicion-y-motion", "license": "MIT", "supports": ["edicion-video"] },
+    { "id": "openmotion", "repo": "nexu-io/openmotion", "category": "01-edicion-y-motion", "license": "Apache-2.0", "supports": ["edicion-video", "analisis-visual"] },
+    { "id": "storytelling-skills", "repo": "yaxeen/storytelling-skills", "category": "02-historias", "license": "MIT", "supports": ["desarrollo-historias"] },
+    { "id": "story-skills", "repo": "danjdewhurst/story-skills", "category": "02-historias", "license": "MIT", "supports": ["desarrollo-historias"] },
+    { "id": "oh-story-claudecode", "repo": "zenstory-ai/oh-story-claudecode", "category": "02-historias", "license": "MIT", "supports": ["desarrollo-historias"] },
+    { "id": "NovelClaw", "repo": "iLearn-Lab/NovelClaw", "category": "02-historias", "license": "MIT", "supports": ["desarrollo-historias", "runtimevideosoq"] },
+    { "id": "promptstack", "repo": "BELYAGOUBIABDELILAH/promptstack", "category": "02-historias", "license": "MIT", "supports": ["desarrollo-historias"], "notes": "Antes awesome-prompt-library; interesa creative-storytelling-guide.md" },
+    { "id": "content-skills", "repo": "artemnovitckii/content-skills", "category": "03-contenido", "license": "MIT", "supports": ["desarrollo-historias", "edicion-video"] },
+    { "id": "claude-content-skills", "repo": "Ootto-AI/claude-content-skills", "category": "03-contenido", "license": "MIT", "supports": ["desarrollo-historias", "edicion-video"] },
+    { "id": "contentskills", "repo": "blotato/contentskills", "category": "03-contenido", "license": "MIT", "supports": ["desarrollo-historias", "edicion-video"] },
+    { "id": "khanof89-video-prompts", "repo": "khanof89/awesome-video-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "analisis-visual"] },
+    { "id": "geekjourneyx-video-prompts", "repo": "geekjourneyx/awesome-ai-video-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "analisis-visual"] },
+    { "id": "ofoxai-video-prompts", "repo": "ofoxai/awesome-ai-video-prompts", "category": "04-prompts-video", "license": "CC0-1.0", "supports": ["generacion-prompts"] },
+    { "id": "ai-shortfilm-prompts", "repo": "jnMetaCode/ai-shortfilm-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "desarrollo-historias"] },
+    { "id": "tejasashinde-image-prompts", "repo": "tejasashinde/awesome-image-prompts", "category": "05-prompts-imagen", "license": "Apache-2.0", "supports": ["generacion-prompts", "estilos"] },
+    { "id": "devanshug2307-image-prompts", "repo": "devanshug2307/Awesome-AI-Image-Prompts", "category": "05-prompts-imagen", "license": "MIT", "supports": ["generacion-prompts", "estilos"] },
+    { "id": "ai-moge-image-prompts", "repo": "ai-moge/awesome-image-prompts", "category": "05-prompts-imagen", "license": "NOASSERTION", "supports": ["generacion-prompts", "estilos", "analisis-visual"] }
+  ],
+  "not_found": [
+    { "repo": "brianacevedo2001-lab/Skill-Editor-IA", "checked_at": "2026-12-09", "reason": "GitHub devuelve 404: no existe o es privado" }
+  ]
+}
