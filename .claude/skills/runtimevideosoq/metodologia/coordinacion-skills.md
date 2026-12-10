@@ -1,0 +1,116 @@
+# Coordinación de skills
+
+Cómo RuntimeVideosOq carga las tres skills especialistas, les pasa el contexto del proyecto y recibe
+sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodología.
+
+---
+
+## 1. Mapa de responsabilidades
+
+| Skill | Autoridad exclusiva sobre | RuntimeVideosOq le entrega | RuntimeVideosOq recibe |
+| --- | --- | --- | --- |
+| `desarrollo-historias` | Historia: narrativa, personajes, locaciones, vehículos, objetos, acciones, cronología y continuidad narrativa | Idea, brief y ficha de trabajo previa | Documento final con sus 13 secciones y la ficha de trabajo |
+| `estilos` | Identidad visual: rasgos fijos y variables | Estilo elegido y contexto de la historia | Ficha del estilo (solo lectura) |
+| `generacion-prompts` módulo 01 | Inventario de activos, hojas de referencia, grids de 24 celdas y prompts de imagen | Historia, estilo, restricciones, modelo de imagen y reglas de IDs y rutas del proyecto | Inventario, plan de grids, prompts de imagen, matriz de cobertura y registro |
+| `generacion-prompts` módulo 02 | Segmentación, prompts de video y continuidad entre clips | Historia, estilo, inventario, registro real, configuración de video e IDs | Plan de clips, un prompt por clip, continuidad y verificación |
+
+## 2. Protocolo antes de cada skill
+
+1. **Lee su `SKILL.md`** y, si hace falta, los archivos de metodología y plantillas que cita.
+2. Identifica sus **entradas**, **salidas** y **condiciones de cierre**.
+3. **Invocación:**
+   - Si la skill está disponible como herramienta (`Skill`) en el entorno, invócala.
+   - Si no lo está, o si se trata de los módulos internos de `generacion-prompts` (que no se
+     activan solos), sigue sus instrucciones directamente en la sesión, cargando sus archivos.
+   - Di cuál de las dos cosas hiciste. **Nunca** digas que ejecutaste una skill si solo la
+     leíste.
+4. **Prepara el paquete de entrada** (§4) con datos del proyecto, no de la memoria.
+5. Al ceder el control a la skill, dilo en una línea, por ejemplo: «Fase 01 — Historia: ahora
+   trabaja `desarrollo-historias`.»
+
+## 3. Adaptador de convenciones del proyecto
+
+Las skills especialistas se diseñaron para funcionar también sin RuntimeVideosOq, así que algunas
+de sus convenciones son distintas. **Dentro de un proyecto `rtvp_`, mandan las convenciones del
+proyecto**, y RuntimeVideosOq las pasa como contexto al activar cada skill. Las skills no se
+modifican.
+
+| Aspecto | Convención de la skill | Convención del proyecto (la que se aplica) |
+| --- | --- | --- |
+| Carpeta de trabajo de `generacion-prompts` | `producciones/<slug>/` | `runtimeVideosProjects/rtvp_<slug>/` con la estructura de [persistencia-datos.md](persistencia-datos.md) |
+| Estado de `generacion-prompts` | `00_estado.md` | `project.json` (no se crea `00_estado.md`) |
+| IDs de activos | `CHARACTER_01`, `LOCATION_01`… | `CHARACTER_001`, `LOCATION_001`… (3 dígitos) |
+| IDs de hojas | `BOARD_CHAR_01`, `BOARD_LOC_01`… | `GRID_001`, `GRID_002`… con un campo `board_type` (`CHARACTER`, `LOCATION`, `VEHICLE`, `PROP`, `SPECIAL`, `MIXED`) |
+| ID de la imagen de una hoja | El mismo `BOARD_*` | `REFERENCE_###` por cada imagen; cada referencia apunta a su `grid_id` |
+| IDs de clip | `CLIP_01` | `CLIP_001`; archivo `05_videos/prompts/clip_001.md` |
+| IDs de eventos | `E01` | `EVENT_001` |
+| Estados de imagen | `PLANIFICADA`, `PROMPT_LISTO`, `GENERADA`, `VALIDADA`, `RECHAZADA` | `PLANNED`, `PROMPT_CREATED`, `GENERATION_PENDING`, `GENERATED`, `REGISTERED`, `VALIDATED`, `REJECTED` |
+| Estados de dato de la historia | CONFIRMADO, PROPUESTO, PENDIENTE, DEFINIDO POR CLAUDE, LIBRE | `CONFIRMED`, `PROPOSED`, `PENDING`, `DELEGATED`, `FREE` |
+| Transiciones entre clips | Apertura, `CONTINUA`, `TIEMPO_TRANSCURRIDO`, `CAMBIO_LOCACION`, `SALTO_TEMPORAL`, `TRANSICION_NARRATIVA` | `OPENING`, `CONTINUOUS`, `TIME_ELAPSED`, `LOCATION_CHANGE`, `TIME_JUMP`, `NARRATIVE_TRANSITION` (solo en los JSON; los prompts `.md` pueden usar cualquiera de las dos formas) |
+
+Equivalencia de estados de imagen: `PROMPT_LISTO` equivale a `PROMPT_CREATED` y, en cuanto se
+entrega al usuario, a `GENERATION_PENDING`; `GENERADA` equivale a `GENERATED` y luego a
+`REGISTERED` cuando se asocia el archivo; `VALIDADA` equivale a `VALIDATED`.
+
+**Los IDs se asignan una sola vez:** los personajes, locaciones, vehículos y objetos reciben su
+ID al normalizar la historia (Fase 01, `ficha_especificaciones.json`). El módulo 01 **reutiliza**
+esos IDs en el inventario y solo crea IDs nuevos para activos que la historia no tenía como
+entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
+
+## 4. Paquetes de entrada
+
+### 4.1 Para `desarrollo-historias` (Fase 01)
+- Contenido de `01_idea/idea_original.md` y `01_idea/brief.json`.
+- Si se retoma: `02_historia/ficha_trabajo.md` y la etapa en la que quedó.
+- Recordatorio: la skill conduce su entrevista. RuntimeVideosOq solo guarda.
+
+### 4.2 Para `estilos` (Fase 02)
+- Estilo pedido, o la petición de mostrar el catálogo.
+- Resumen de la historia, para detectar conflictos con el ADN del estilo.
+
+### 4.3 Para el módulo 01 (Fase 03)
+- `02_historia/historia_final.md` (completo) y `02_historia/ficha_especificaciones.json`.
+- `03_estilo/estilo_seleccionado.json` y `03_estilo/estilo_aplicado.md`.
+- Modelo de imagen y sus límites, si se conocen.
+- Convenciones de §3 y rutas de destino en `04_referencias/`.
+
+### 4.4 Para el módulo 02 (Fase 04)
+- Todo lo de §4.3, más:
+  - `04_referencias/inventario.json`, `registry.json` (estado real) y `prompts_imagenes.md`.
+  - `02_historia/historia.json` (eventos y duraciones).
+  - `05_videos/configuracion.json`.
+- Convenciones de §3 y rutas de destino en `05_videos/`.
+
+## 5. Recepción de resultados (handoff)
+
+Cuando una skill termina:
+
+1. **Recoge** los entregables completos.
+2. **Comprueba** que estén completos según sus propias condiciones de cierre y las de
+   [control-de-fases.md](control-de-fases.md).
+3. **Normaliza** los datos estructurados al JSON del proyecto, validando contra
+   [../esquemas/](../esquemas/).
+4. **Conserva** los documentos Markdown completos. Nunca guardes solo un resumen.
+5. **Actualiza** `project.json`: estado de la fase, `document_index`, versiones y
+   `updated_at`.
+6. **Actualiza** `README.md`.
+7. **Prepara** el paquete de la fase siguiente.
+
+### 5.1 Resultados incompletos o contradictorios
+- **Incompleto:** no lo completes tú. Pide que lo complete la skill responsable y deja la fase en
+  `IN_PROGRESS` o `AWAITING_USER`.
+- **Contradictorio:** registra un `unresolved_issue` con su origen. Devuélvelo a la skill
+  responsable o pregunta al usuario.
+- No pases datos dudosos a la fase siguiente sin señalar el problema.
+
+## 6. Precedencia de fuentes
+
+Se respeta el orden de `generacion-prompts`:
+
+1. Decisiones explícitas del usuario.
+2. Historia confirmada.
+3. Estilo confirmado.
+4. Imágenes de referencia aprobadas.
+5. Decisiones delegadas.
+
+RuntimeVideosOq no está en esta lista: no es fuente creativa, solo de **estado**.

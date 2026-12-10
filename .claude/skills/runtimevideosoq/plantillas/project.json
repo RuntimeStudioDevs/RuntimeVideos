@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "project",
+  "project_id": "__PROJECT_ID__",
+  "project_name": "__PROJECT_NAME__",
+  "project_slug": "__PROJECT_SLUG__",
+  "description": "__PROJECT_DESCRIPTION__",
+  "created_at": "__NOW_ISO8601__",
+  "updated_at": "__NOW_ISO8601__",
+  "status": "ACTIVE",
+  "archived_at": null,
+  "archive_reason": null,
+  "current_phase": "PHASE_01",
+  "phases": {
+    "PHASE_00": { "status": "COMPLETED", "started_at": "__NOW_ISO8601__", "completed_at": "__NOW_ISO8601__", "notes": "Proyecto inicializado" },
+    "PHASE_01": { "status": "IN_PROGRESS", "started_at": "__NOW_ISO8601__", "completed_at": null, "notes": null },
+    "PHASE_02": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
+    "PHASE_03": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
+    "PHASE_04": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
+    "PHASE_05": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null }
+  },
+  "phase_history": [
+    { "at": "__NOW_ISO8601__", "phase": "PHASE_00", "from": "NOT_STARTED", "to": "COMPLETED", "reason": "Inicialización del proyecto" },
+    { "at": "__NOW_ISO8601__", "phase": "PHASE_01", "from": "NOT_STARTED", "to": "IN_PROGRESS", "reason": "Inicio del desarrollo de la historia" }
+  ],
+  "completed_phases": ["PHASE_00"],
+  "pending_phases": ["PHASE_01", "PHASE_02", "PHASE_03", "PHASE_04", "PHASE_05"],
+  "story_status": "IN_PROGRESS",
+  "style_status": "NOT_STARTED",
+  "reference_status": "NOT_STARTED",
+  "video_status": "NOT_STARTED",
+  "validation_status": "NOT_STARTED",
+  "selected_style": null,
+  "story_duration": null,
+  "clip_duration": null,
+  "image_model": null,
+  "video_model": null,
+  "assets_registry_path": null,
+  "reference_registry_path": null,
+  "clip_plan_path": null,
+  "continuity_path": null,
+  "important_dependencies": [
+    { "from": "PHASE_01", "to": "PHASE_03", "description": "Las referencias visuales requieren la historia confirmada" },
+    { "from": "PHASE_02", "to": "PHASE_03", "description": "Las referencias visuales requieren el estilo seleccionado" },
+    { "from": "PHASE_03", "to": "PHASE_04", "description": "Los prompts de video usan las imágenes de referencia registradas (o una excepción explícita)" },
+    { "from": "PHASE_04", "to": "PHASE_05", "description": "La validación requiere todos los prompts de clip" }
+  ],
+  "exceptions": [],
+  "unresolved_issues": [],
+  "document_index": {
+    "readme": { "path": "README.md", "version": 1, "updated_at": "__NOW_ISO8601__" },
+    "idea_original": { "path": "01_idea/idea_original.md", "version": 1, "updated_at": "__NOW_ISO8601__" },
+    "brief": { "path": "01_idea/brief.json", "version": 1, "updated_at": "__NOW_ISO8601__" }
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/production.schema.json",
+  "title": "RuntimeVideos — Documentos de producción",
+  "description": "Esquema v1.0.0. Variantes por document_type: grid_plan (04_referencias/plan_grids.json), reference_registry (04_referencias/registry.json), video_config (05_videos/configuracion.json), clip_plan (05_videos/plan_clips.json), continuity (05_videos/continuidad.json), validation_result (06_validacion/resultado.json).",
+  "oneOf": [
+    { "$ref": "#/$defs/grid_plan" },
+    { "$ref": "#/$defs/reference_registry" },
+    { "$ref": "#/$defs/video_config" },
+    { "$ref": "#/$defs/clip_plan" },
+    { "$ref": "#/$defs/continuity" },
+    { "$ref": "#/$defs/validation_result" }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "project_id": { "type": "string", "pattern": "^rtvp_[a-z][a-z0-9_]*$" },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "nullable_datetime": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/datetime" }] },
+    "relpath": { "type": "string", "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*\\.\\.)[^\\s].*$" },
+    "asset_id": { "type": "string", "pattern": "^(CHARACTER|LOCATION|VEHICLE|PROP|SPECIAL)_[0-9]{3}$" },
+    "asset_ids": { "type": "array", "items": { "$ref": "#/$defs/asset_id" }, "uniqueItems": true },
+    "grid_id": { "type": "string", "pattern": "^GRID_[0-9]{3}$" },
+    "reference_id": { "type": "string", "pattern": "^REFERENCE_[0-9]{3}$" },
+    "clip_id": { "type": "string", "pattern": "^CLIP_[0-9]{3}$" },
+    "event_id": { "type": "string", "pattern": "^EVENT_[0-9]{3}$" },
+    "image_status": {
+      "description": "PLANNED → PROMPT_CREATED → GENERATION_PENDING → GENERATED → REGISTERED → VALIDATED | REJECTED",
+      "enum": ["PLANNED", "PROMPT_CREATED", "GENERATION_PENDING", "GENERATED", "REGISTERED", "VALIDATED", "REJECTED"]
+    },
+    "transition": {
+      "description": "OPENING=primer clip; CONTINUOUS=CONTINUA; TIME_ELAPSED=TIEMPO_TRANSCURRIDO; LOCATION_CHANGE=CAMBIO_LOCACION; TIME_JUMP=SALTO_TEMPORAL; NARRATIVE_TRANSITION=TRANSICION_NARRATIVA",
+      "enum": ["OPENING", "CONTINUOUS", "TIME_ELAPSED", "LOCATION_CHANGE", "TIME_JUMP", "NARRATIVE_TRANSITION"]
+    },
+    "header": {
+      "type": "object",
+      "required": ["schema_version", "document_type", "project_id", "version", "updated_at"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/semver" },
+        "project_id": { "$ref": "#/$defs/project_id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "updated_at": { "$ref": "#/$defs/datetime" }
+      }
+    },
+
+    "grid_plan": {
+      "title": "plan_grids.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["grids", "image_model"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "grid_plan" },
+        "image_model": { "type": ["string", "null"] },
+        "grids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["grid_id", "board_type", "title", "columns", "rows", "capacity", "occupied_cells", "aspect_ratio", "reading_order", "asset_ids", "cells", "prompt_anchor"],
+            "additionalProperties": false,
+            "properties": {
+              "grid_id": { "$ref": "#/$defs/grid_id" },
+              "board_type": { "enum": ["CHARACTER", "LOCATION", "VEHICLE", "PROP", "SPECIAL", "MIXED"] },
+              "title": { "type": "string" },
+              "columns": { "type": "integer", "minimum": 1, "maximum": 24 },
+              "rows": { "type": "integer", "minimum": 1, "maximum": 24 },
+              "capacity": { "type": "integer", "minimum": 1, "maximum": 24 },
+              "occupied_cells": { "type": "integer", "minimum": 1, "maximum": 24 },
+              "aspect_ratio": { "type": "string", "pattern": "^[0-9]+:[0-9]+$" },
+              "cell_shape": { "type": ["string", "null"] },
+              "reading_order": { "const": "left_to_right_top_to_bottom" },
+              "asset_ids": { "$ref": "#/$defs/asset_ids" },
+              "cells": {
+                "type": "array",
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "required": ["cell", "asset_id", "view", "empty"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cell": { "type": "string", "pattern": "^C[0-9]{2}$" },
+                    "asset_id": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/asset_id" }] },
+                    "view": { "type": ["string", "null"] },
+                    "framing": { "type": ["string", "null"] },
+                    "required_details": { "type": "array", "items": { "type": "string" } },
+                    "merged_with": { "type": "array", "items": { "type": "string", "pattern": "^C[0-9]{2}$" } },
+                    "empty": { "type": "boolean" }
+                  }
+                }
+              },
+              "prompt_anchor": { "type": "string", "description": "Encabezado del prompt en prompts_imagenes.md, p. ej. '### GRID_001'." }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "reference_registry": {
+      "title": "registry.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["references"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "reference_registry" },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["reference_id", "grid_id", "expected_file_name", "file_path", "status", "asset_ids", "intended_use", "registered_at", "validated_at"],
+            "additionalProperties": false,
+            "properties": {
+              "reference_id": { "$ref": "#/$defs/reference_id" },
+              "grid_id": { "$ref": "#/$defs/grid_id" },
+              "expected_file_name": { "type": "string" },
+              "file_path": {
+                "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/relpath" }],
+                "description": "null hasta que el usuario entregue el archivo. Nunca se inventa."
+              },
+              "status": { "$ref": "#/$defs/image_status" },
+              "asset_ids": { "$ref": "#/$defs/asset_ids" },
+              "intended_use": { "type": "string" },
+              "generated_with_model": { "type": ["string", "null"] },
+              "registered_at": { "$ref": "#/$defs/nullable_datetime" },
+              "validated_at": { "$ref": "#/$defs/nullable_datetime" },
+              "observations": { "type": ["string", "null"] },
+              "superseded_by": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/reference_id" }] }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "status": { "enum": ["GENERATED", "REGISTERED", "VALIDATED"] } } },
+                "then": { "properties": { "file_path": { "$ref": "#/$defs/relpath" } } }
+              }
+            ]
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "video_config": {
+      "title": "configuracion.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["total_duration_seconds", "clip_duration_seconds", "clip_count", "remainder_seconds", "remainder_handling", "video_model", "model_independent", "model_capabilities", "prompt_language", "references_available", "constraints"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "video_config" },
+        "total_duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "clip_duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "clip_count": { "type": "integer", "minimum": 1 },
+        "remainder_seconds": { "type": "number", "minimum": 0 },
+        "remainder_handling": { "enum": ["NONE", "SHORT_FINAL_CLIP", "ADJUSTED_TOTAL", "MIN_DURATION_TRIMMED_EXTERNALLY", "DIFFERENT_CLIP_DURATION"] },
+        "video_model": { "type": ["string", "null"] },
+        "model_independent": { "type": "boolean" },
+        "model_capabilities": {
+          "type": "object",
+          "required": ["source"],
+          "additionalProperties": false,
+          "properties": {
+            "supported_durations_seconds": { "type": "array", "items": { "type": "number" } },
+            "max_prompt_chars": { "type": ["integer", "null"] },
+            "max_reference_images": { "type": ["integer", "null"] },
+            "reference_types": { "type": "array", "items": { "type": "string" } },
+            "supports_timestamps": { "type": ["boolean", "null"] },
+            "supports_negative_prompt": { "type": ["boolean", "null"] },
+            "aspect_ratios": { "type": "array", "items": { "type": "string" } },
+            "source": { "type": "string", "description": "Origen de los datos: 'user', URL de documentación o 'unknown'." }
+          }
+        },
+        "aspect_ratio": { "type": ["string", "null"], "pattern": "^[0-9]+:[0-9]+$" },
+        "prompt_language": { "type": "string" },
+        "references_available": { "type": "boolean" },
+        "constraints": { "type": "array", "items": { "type": "string" } }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "clip_plan": {
+      "title": "plan_clips.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["clips"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "clip_plan" },
+        "clips": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["clip_id", "order", "global_start_seconds", "global_end_seconds", "duration_seconds", "event_ids", "main_event", "entry_transition", "asset_ids", "references", "prompt_path", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "clip_id": { "$ref": "#/$defs/clip_id" },
+              "order": { "type": "integer", "minimum": 1 },
+              "global_start_seconds": { "type": "number", "minimum": 0 },
+              "global_end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "event_ids": { "type": "array", "items": { "$ref": "#/$defs/event_id" }, "minItems": 1 },
+              "main_event": { "type": "string" },
+              "entry_transition": { "$ref": "#/$defs/transition" },
+              "asset_ids": { "$ref": "#/$defs/asset_ids" },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["grid_id", "reference_id", "asset_ids", "status", "priority"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "grid_id": { "$ref": "#/$defs/grid_id" },
+                    "reference_id": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/reference_id" }] },
+                    "asset_ids": { "$ref": "#/$defs/asset_ids" },
+                    "cells": { "type": "array", "items": { "type": "string", "pattern": "^C[0-9]{2}$" } },
+                    "status": { "$ref": "#/$defs/image_status" },
+                    "priority": { "type": "integer", "minimum": 1, "maximum": 5 }
+                  }
+                }
+              },
+              "excluded_references_note": { "type": ["string", "null"] },
+              "prompt_path": { "type": "string", "pattern": "^05_videos/prompts/clip_[0-9]{3}\\.md$" },
+              "status": { "enum": ["PLANNED", "WRITTEN", "NEEDS_REVISION", "OBSOLETE"] }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "continuity": {
+      "title": "continuidad.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["invariants", "clips", "handoffs", "counters"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "continuity" },
+        "invariants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["subject", "traits"],
+            "additionalProperties": false,
+            "properties": {
+              "subject": { "oneOf": [{ "$ref": "#/$defs/asset_id" }, { "const": "GLOBAL" }] },
+              "traits": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            }
+          }
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["clip_id", "entry_transition", "initial_state", "final_state", "changes"],
+            "additionalProperties": false,
+            "properties": {
+              "clip_id": { "$ref": "#/$defs/clip_id" },
+              "entry_transition": { "$ref": "#/$defs/transition" },
+              "initial_state": { "type": "array", "items": { "$ref": "#/$defs/state_entry" } },
+              "final_state": { "type": "array", "items": { "$ref": "#/$defs/state_entry" } },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["subject", "from", "to", "cause"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "subject": { "$ref": "#/$defs/state_subject" },
+                    "from": { "type": "string" },
+                    "to": { "type": "string" },
+                    "cause": { "type": "string", "description": "Acción y tramo de tiempo local que provocan el cambio." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "handoffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from_clip", "to_clip", "transition", "consistent", "notes"],
+            "additionalProperties": false,
+            "properties": {
+              "from_clip": { "$ref": "#/$defs/clip_id" },
+              "to_clip": { "$ref": "#/$defs/clip_id" },
+              "transition": { "$ref": "#/$defs/transition" },
+              "consistent": { "type": "boolean" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "counters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["prop_id", "initial_total", "final_total", "consistent"],
+            "additionalProperties": false,
+            "properties": {
+              "prop_id": { "type": "string", "pattern": "^PROP_[0-9]{3}$" },
+              "initial_total": { "type": "integer", "minimum": 0 },
+              "final_total": { "type": "integer", "minimum": 0 },
+              "per_clip": { "type": "object", "additionalProperties": { "type": "string" } },
+              "consistent": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "state_subject": { "oneOf": [{ "$ref": "#/$defs/asset_id" }, { "const": "ENVIRONMENT" }] },
+    "state_entry": {
+      "type": "object",
+      "required": ["subject", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "subject": { "$ref": "#/$defs/state_subject" },
+        "state": { "type": "string", "description": "Posición, orientación, pose, qué lleva, estado (encendido/abierto), luz/clima para ENVIRONMENT." }
+      }
+    },
+
+    "validation_result": {
+      "title": "resultado.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["validated_at", "checks", "summary", "decision", "external_production_note"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "validation_result" },
+        "validated_at": { "$ref": "#/$defs/datetime" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["check_id", "area", "description", "result"],
+            "additionalProperties": false,
+            "properties": {
+              "check_id": { "type": "string", "pattern": "^[A-Z]+_[0-9]{2}$" },
+              "area": { "enum": ["FILES", "STORY", "STYLE", "REFERENCES", "CLIPS", "CONTINUITY"] },
+              "description": { "type": "string" },
+              "result": { "enum": ["PASS", "WARNING", "FAIL"] },
+              "details": { "type": ["string", "null"] },
+              "responsible": { "enum": ["user", "runtimevideosoq", "desarrollo-historias", "estilos", "generacion-prompts", null] }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": ["pass", "warning", "fail"],
+          "additionalProperties": false,
+          "properties": {
+            "pass": { "type": "integer", "minimum": 0 },
+            "warning": { "type": "integer", "minimum": 0 },
+            "fail": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "decision": { "enum": ["COMPLETED", "NEEDS_REVISION"] },
+        "external_production_note": { "type": "string", "minLength": 1 }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

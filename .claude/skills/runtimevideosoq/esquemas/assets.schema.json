@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/assets.schema.json",
+  "title": "RuntimeVideos — Inventario de activos de producción (04_referencias/inventario.json)",
+  "description": "Esquema v1.0.0. Reutiliza los IDs asignados en ficha_especificaciones.json. Añade datos de producción: importancia, especificación canónica para prompts y cobertura en grids/clips.",
+  "type": "object",
+  "required": ["schema_version", "document_type", "project_id", "version", "prompt_language", "assets", "updated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "document_type": { "const": "asset_inventory" },
+    "project_id": { "type": "string", "pattern": "^rtvp_[a-z][a-z0-9_]*$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "prompt_language": { "type": "string", "description": "Idioma de las especificaciones canónicas (p. ej. 'en')." },
+    "assets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/asset" }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "required": ["asset_id", "category", "name", "importance", "canonical_spec", "grid_ids", "clip_ids", "retired"],
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": { "type": "string", "pattern": "^(CHARACTER|LOCATION|VEHICLE|PROP|SPECIAL)_[0-9]{3}$" },
+        "category": { "enum": ["CHARACTER", "LOCATION", "VEHICLE", "PROP", "SPECIAL"] },
+        "name": { "type": "string" },
+        "importance": { "enum": ["CRITICAL", "MAIN", "SECONDARY", "AMBIENT"] },
+        "canonical_spec": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Texto que se copia literalmente en todos los prompts donde aparece el activo."
+        },
+        "required_views": { "type": "array", "items": { "type": "string" } },
+        "grid_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^GRID_[0-9]{3}$" },
+          "uniqueItems": true
+        },
+        "clip_ids": {
+          "type": "array",
+          "description": "Se llena en la fase 04.",
+          "items": { "type": "string", "pattern": "^CLIP_[0-9]{3}$" },
+          "uniqueItems": true
+        },
+        "pending_fields": { "type": "array", "items": { "type": "string" } },
+        "retired": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "category": { "const": "CHARACTER" } } },
+          "then": { "properties": { "asset_id": { "pattern": "^CHARACTER_" } } }
+        },
+        {
+          "if": { "properties": { "category": { "const": "LOCATION" } } },
+          "then": { "properties": { "asset_id": { "pattern": "^LOCATION_" } } }
+        },
+        {
+          "if": { "properties": { "category": { "const": "VEHICLE" } } },
+          "then": { "properties": { "asset_id": { "pattern": "^VEHICLE_" } } }
+        },
+        {
+          "if": { "properties": { "category": { "const": "PROP" } } },
+          "then": { "properties": { "asset_id": { "pattern": "^PROP_" } } }
+        },
+        {
+          "if": { "properties": { "category": { "const": "SPECIAL" } } },
+          "then": { "properties": { "asset_id": { "pattern": "^SPECIAL_" } } }
+        }
+      ]
+    }
+  }
+}

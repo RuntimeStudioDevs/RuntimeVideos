@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/story.schema.json",
+  "title": "RuntimeVideos — Historia (02_historia/historia.json) y ficha de especificaciones (02_historia/ficha_especificaciones.json)",
+  "description": "Esquema v1.0.0. La variante se elige por document_type: 'story' o 'spec_sheet'. La narrativa completa es canónica en historia_final.md; estos JSON contienen solo los datos estructurados.",
+  "oneOf": [
+    { "$ref": "#/$defs/story" },
+    { "$ref": "#/$defs/spec_sheet" }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "project_id": { "type": "string", "pattern": "^rtvp_[a-z][a-z0-9_]*$" },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "relpath": { "type": "string", "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*\\.\\.)[^\\s].*$" },
+    "data_state": {
+      "description": "Estados de dato de desarrollo-historias: CONFIRMADO, PROPUESTO, PENDIENTE, DEFINIDO POR CLAUDE (delegado), LIBRE.",
+      "enum": ["CONFIRMED", "PROPOSED", "PENDING", "DELEGATED", "FREE"]
+    },
+    "id_list": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^(CHARACTER|LOCATION|VEHICLE|PROP|SPECIAL)_[0-9]{3}$" },
+      "uniqueItems": true
+    },
+    "event": {
+      "type": "object",
+      "required": ["event_id", "order", "title", "summary", "start_seconds", "end_seconds", "entity_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "event_id": { "type": "string", "pattern": "^EVENT_[0-9]{3}$" },
+        "order": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" },
+        "summary": { "type": "string", "description": "Resumen; la descripción completa está en historia_final.md, sección 8." },
+        "start_seconds": { "type": "number", "minimum": 0 },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "duration_estimated": { "type": "boolean", "default": false },
+        "entity_ids": { "$ref": "#/$defs/id_list" },
+        "location_ids": { "$ref": "#/$defs/id_list" },
+        "result": { "type": ["string", "null"] }
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "required": ["value", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": ["string", "number", "boolean", "null"] },
+        "state": { "$ref": "#/$defs/data_state" },
+        "hex": { "type": ["string", "null"], "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": ["id", "name", "summary", "attributes", "retired"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": ["string", "null"] },
+        "summary": { "type": "string", "description": "Una o dos líneas; la especificación completa está en historia_final.md." },
+        "attributes": {
+          "type": "object",
+          "description": "Atributo → {value, state}. Claves en snake_case, p. ej. hair_color, outfit_top, body_color, facade_material.",
+          "additionalProperties": { "$ref": "#/$defs/attribute" }
+        },
+        "source_section": { "type": ["string", "null"], "description": "Sección de historia_final.md donde se define (p. ej. '3.1')." },
+        "retired": { "type": "boolean" }
+      }
+    },
+    "story": {
+      "title": "historia.json",
+      "type": "object",
+      "required": [
+        "schema_version", "document_type", "project_id", "version", "status", "title",
+        "source_document", "spec_sheet_path", "concept", "premise", "genre", "tone",
+        "duration_seconds", "duration_state", "narrative_format", "events", "updated_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/semver" },
+        "document_type": { "const": "story" },
+        "project_id": { "$ref": "#/$defs/project_id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "status": { "enum": ["DRAFT", "FINAL"] },
+        "title": { "type": "string" },
+        "source_document": { "const": "02_historia/historia_final.md" },
+        "spec_sheet_path": { "const": "02_historia/ficha_especificaciones.json" },
+        "concept": { "type": "string" },
+        "premise": { "type": "string" },
+        "genre": { "type": "string" },
+        "tone": { "type": "string" },
+        "duration_seconds": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "duration_state": { "$ref": "#/$defs/data_state" },
+        "narrative_format": {
+          "type": "object",
+          "required": ["visual_only", "has_dialogue", "has_narration"],
+          "additionalProperties": false,
+          "properties": {
+            "visual_only": { "type": "boolean" },
+            "has_dialogue": { "type": "boolean" },
+            "has_narration": { "type": "boolean" },
+            "sound_concept": { "type": ["string", "null"] }
+          }
+        },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
+        "delegated_decisions": { "type": "array", "items": { "type": "string" } },
+        "undefined_details": { "type": "array", "items": { "type": "string" } },
+        "updated_at": { "$ref": "#/$defs/datetime" }
+      }
+    },
+    "spec_sheet": {
+      "title": "ficha_especificaciones.json",
+      "type": "object",
+      "required": ["schema_version", "document_type", "project_id", "version", "characters", "locations", "vehicles", "props", "specials", "updated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/semver" },
+        "document_type": { "const": "spec_sheet" },
+        "project_id": { "$ref": "#/$defs/project_id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "characters": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entity" }, { "properties": { "id": { "pattern": "^CHARACTER_[0-9]{3}$" } } }] } },
+        "locations": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entity" }, { "properties": { "id": { "pattern": "^LOCATION_[0-9]{3}$" } } }] } },
+        "vehicles": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entity" }, { "properties": { "id": { "pattern": "^VEHICLE_[0-9]{3}$" } } }] } },
+        "props": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entity" }, { "properties": { "id": { "pattern": "^PROP_[0-9]{3}$" } } }] } },
+        "specials": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entity" }, { "properties": { "id": { "pattern": "^SPECIAL_[0-9]{3}$" } } }] } },
+        "updated_at": { "$ref": "#/$defs/datetime" }
+      }
+    }
+  }
+}
