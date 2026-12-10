@@ -48,7 +48,7 @@
         "document_type": { "const": "audio_analysis" },
         "source": {
           "type": "object",
-          "required": ["type", "file_path", "rights_confirmed_by_user"],
+          "required": ["type", "file_path"],
           "additionalProperties": false,
           "properties": {
             "type": { "enum": ["LOCAL_FILE", "URL_DOWNLOAD", "NONE"] },
@@ -61,13 +61,7 @@
             "rights_confirmed_by_user": { "type": "boolean" },
             "rights_note": { "type": ["string", "null"] },
             "confirmed_at": { "$ref": "#/$defs/nullable_datetime" }
-          },
-          "allOf": [
-            {
-              "if": { "properties": { "type": { "const": "URL_DOWNLOAD" } } },
-              "then": { "properties": { "rights_confirmed_by_user": { "const": true } } }
-            }
-          ]
+          }
         },
         "duration_seconds": { "type": ["number", "null"] },
         "sample_rate": { "type": ["integer", "null"] },

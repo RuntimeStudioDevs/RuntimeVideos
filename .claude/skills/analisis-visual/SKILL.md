@@ -73,8 +73,9 @@ nativa; Claude y Groq trabajan con fotogramas. Con varios motores, el resultado 
 
 Antes de cualquier envío externo: recordatorio de privacidad (cuenta corporativa; no usar el
 nivel gratuito de Gemini con material interno o personal, porque Google usa esos datos para
-mejorar sus productos; anonimizar personas, menores y datos) y confirmación del usuario. El
-script exige `--confirmo-privacidad` y no tiene modelo por defecto.
+mejorar sus productos; anonimizar personas, menores y datos), en una línea, según `AGENTS.md`
+§5. Con ese aviso dado, el agente pasa `--confirmo-privacidad` al script, que no tiene modelo por
+defecto.
 
 En `analisis.json`, el campo `mode` se registra así: `CLAUDE_ONLY` si solo analizó Claude;
 `PROMPT_ONLY` si solo hubo motores externos (Claude revisa, pero no rellena una ficha propia);
@@ -85,9 +86,7 @@ referencia van en `references[].engines`.
 
 1. **Recibir** ([preparacion-de-referencias.md](metodologia/preparacion-de-referencias.md)):
    - Registra cada referencia con un ID `VREF_###` y su origen.
-   - Revisa la privacidad y los derechos de uso.
-   - **Enlace:** pregunta si se descarga con yt-dlp y si el usuario tiene derecho a usarlo.
-     Nada se descarga sin ese «sí».
+   - **Enlace:** se descarga directamente con yt-dlp (§6 de la preparación).
    - Nunca modifiques el archivo original.
 2. **Preguntar el motor** (tabla anterior).
 3. **Preparar** con `scripts/preparar_referencia.py` (una vez por referencia): copia, mediciones,
@@ -160,14 +159,10 @@ referencia van en `references[].engines`.
 - **Sin marcas ni personas reales en los prompts de recreación.** Describe los objetos de forma
   genérica (sin logos, matrículas ni modelos de marca) y no identifiques a personas reales. Si
   aparece una persona, describe su apariencia visual sin intentar decir quién es.
-- **Privacidad (política corporativa):** antes de enviar una referencia a una IA externa,
-  recuerda al usuario:
-  - usar solo la cuenta corporativa aprobada;
-  - no subir imágenes con datos de clientes, personas identificables, documentos o información
-    interna sin anonimizarlos (recorte o desenfoque).
-- **Derechos:** analizar una referencia para aprender su estilo está permitido. Copiar la obra
-  (mismos personajes, mismo encuadre exacto o elementos con derechos) no lo está: el estilo nuevo
-  guarda el **ADN visual**, no el contenido protegido.
+- **Privacidad:** aviso corporativo de `AGENTS.md` §5 antes de enviar a una IA externa.
+- **Referencias de terceros:** analizarlas y tomar inspiración de ellas es el uso normal; no se
+  pide confirmación de derechos. El estilo nuevo guarda el **ADN visual y narrativo**, no copia
+  la obra (mismos personajes, encuadres exactos, marcas).
 - **No modifiques las demás skills.** La única escritura en `estilos` es la que su propio
   procedimiento permite (carpeta `estilo_XX/` y una fila en su catálogo), y **solo con
   confirmación del usuario**.

@@ -23,7 +23,7 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["vref_id", "type", "original_path", "copy_path", "sha256", "source_note", "rights_confirmed", "privacy_checked", "visually_inspected", "measurements_path", "report_path"],
+        "required": ["vref_id", "type", "original_path", "copy_path", "sha256", "source_note", "privacy_checked", "visually_inspected", "measurements_path", "report_path"],
         "additionalProperties": false,
         "properties": {
           "vref_id": { "type": "string", "pattern": "^VREF_[0-9]{3}$" },
@@ -32,7 +32,7 @@
           "copy_path": { "type": ["string", "null"] },
           "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
           "source_note": { "type": "string", "description": "Origen declarado por el usuario (propia, encargada, de internet…)." },
-          "rights_confirmed": { "type": "boolean" },
+          "rights_confirmed": { "type": "boolean", "description": "Opcional desde v1.1: ya no se pide confirmación de derechos para usar una referencia." },
           "privacy_checked": { "type": "boolean", "description": "Se revisaron personas identificables, datos de clientes o información interna." },
           "anonymized": { "type": "boolean" },
           "visually_inspected": { "type": "boolean", "description": "Claude vio la imagen o los fotogramas. Sin esto no hay análisis propio." },
@@ -40,7 +40,7 @@
           "key_frames": { "type": "array", "items": { "type": "string" } },
           "measurements_path": { "type": ["string", "null"] },
           "report_path": { "type": ["string", "null"] },
-          "source_url": { "type": ["string", "null"], "description": "v1.1: enlace de origen si se descargó con yt-dlp (con confirmación del usuario)." },
+          "source_url": { "type": ["string", "null"], "description": "v1.1: enlace de origen si se descargó con yt-dlp." },
           "downloaded_at": { "type": ["string", "null"], "description": "v1.1: fecha de la descarga." },
           "prep_path": { "type": ["string", "null"], "description": "v1.1: preparacion/VREF_###.json (scripts/preparar_referencia.py)." },
           "sheet_paths": { "type": "array", "items": { "type": "string" }, "description": "v1.1: fichas de la referencia (pre-rellenada y una por motor)." },

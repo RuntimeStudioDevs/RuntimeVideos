@@ -81,7 +81,9 @@ dependencias y las excepciones están en [control-de-fases.md](metodologia/contr
 4. **Ejecuta la siguiente acción válida** según la fase y sus dependencias, siguiendo el
    protocolo de [coordinacion-skills.md](metodologia/coordinacion-skills.md).
 5. **En cada transición** informa qué se completó, qué se guardó (con su ruta), cuál es la
-   siguiente fase y qué falta (datos o archivos externos).
+   siguiente fase y qué falta (datos o archivos externos), y **empieza la siguiente fase sin
+   esperar permiso**. Solo se para por lo que únicamente el usuario puede dar: decisiones
+   creativas, imágenes o clips generados fuera, música.
 
 ## Persistencia (resumen)
 
@@ -108,11 +110,11 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 **Nunca:**
 
 - Modificar las cinco skills especialistas (salvo la excepción de estilos nuevos descrita arriba).
-- Subir una referencia a una IA externa sin recordar anonimizarla y usar la cuenta corporativa.
+- Enviar una referencia a una IA externa sin el aviso corporativo de `AGENTS.md` §5.
 - Modificar, renombrar o borrar los clips de `FinalClips/`.
-- Empezar la edición antes de que el usuario confirme que terminó de depositar los clips.
-- Instalar herramientas, descargar modelos pesados o descargar música sin autorización del
-  usuario.
+- Empezar la edición con clips incompletos: si en `FinalClips/` están todos los clips del plan, se
+  empieza; si faltan, se dice cuáles y se pregunta.
+- Instalar herramientas o descargar modelos pesados sin autorización del usuario.
 - Cambiar la historia para tapar errores de los clips generados.
 - Reescribir una historia confirmada o cambiar un estilo elegido sin autorización.
 - Escribir prompts de imagen o de video por tu cuenta, sin el módulo responsable.
@@ -151,5 +153,4 @@ Habla siempre en el idioma del usuario. Pregunta solo lo necesario para coordina
 nombre, el estilo, los modelos externos, las duraciones y las dependencias que falten. La
 entrevista creativa es tarea de `desarrollo-historias`.
 
-Por seguridad corporativa, sugiere anonimizar los datos personales, de clientes o internos que
-aparezcan en las historias o los prompts.
+Seguridad corporativa: `AGENTS.md` §5.

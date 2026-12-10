@@ -41,7 +41,7 @@ Solo si el usuario aporta imágenes o videos de referencia para tomar su estilo 
 1. Añade `PHASE_00R` a `phases` en `IN_PROGRESS` (la clave solo existe en los proyectos que usan
    esta fase) y crea `00_referencia/`.
 2. Lee `../analisis-visual/SKILL.md` y sigue su flujo:
-   1. Registro de referencias (`VREF_###`), revisión de privacidad y derechos.
+   1. Registro de referencias (`VREF_###`), revisión de privacidad.
    2. Mediciones con FFmpeg.
    3. Análisis de 18 bloques.
    4. ADN frente a contenido.
@@ -196,15 +196,16 @@ deposita en `FinalClips/` como `fc_001.mp4`, `fc_002.mp4`, etc. El número coinc
 1. Crea la carpeta `FinalClips/` en el proyecto si no existe. Explica al usuario la convención
    de nombres y la regla de que **esos archivos no se modificarán nunca**.
 2. Pon `phase_05` en `AWAITING_EXTERNAL_ASSET`.
-3. No empieces a editar hasta que el usuario diga que terminó de depositar los clips o autorice
-   de forma explícita trabajar con los que haya. Este último caso se registra como excepción.
+3. Cuando estén todos los clips del plan en `FinalClips/`, empieza la edición sin esperar
+   permiso. Si faltan, di cuáles y pregunta; trabajar con un subconjunto se registra como
+   excepción.
 
 ---
 
 ## FASE 05 — Edición y montaje (`edicion-video`)
 
 1. Comprueba las dependencias (ver [control-de-fases.md](control-de-fases.md)): Fase 04
-   completada (o excepción) y clips depositados con la confirmación del usuario.
+   completada (o excepción) y todos los clips del plan en `FinalClips/`.
 2. Prepara el paquete de entrada ([coordinacion-skills.md](coordinacion-skills.md) §4.5):
    historia, estilo, inventario y registro de referencias, plan de clips, prompts, continuidad,
    `FinalClips/` y la música que aporte el usuario.

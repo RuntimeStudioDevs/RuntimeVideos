@@ -24,7 +24,7 @@ manda la skill.
 | Historia, personajes, eventos | `02_historia/` del proyecto | Pregunta. No completes la narrativa |
 | Estilo | `03_estilo/` y la ficha `estilos/estilo_XX/` | Pregunta. No mezcles estilos |
 | Imágenes de referencia | `04_referencias/registry.json` con archivo existente | `PENDIENTE`; nunca supongas su contenido |
-| Clips | `FinalClips/` y su inventario | No edites sin los clips ni la confirmación del usuario |
+| Clips | `FinalClips/` y su inventario | No edites con clips del plan sin depositar (si faltan, se pregunta) |
 | Capacidades de modelos de IA | `banco-skills/propios/limites-de-modelos-de-video.md` o el usuario | `DESCONOCIDO`; pregunta o re-verifica en fuentes oficiales |
 | Medidas técnicas (duración, LUFS, color) | Herramienta ejecutada ahora (FFprobe, FFmpeg, script) | No se reporta una cifra sin medir |
 | Letras, diálogos y transcripciones | Texto del usuario o transcripción marcada como `ESTIMADA` | `[inaudible]`; nunca rellenes |

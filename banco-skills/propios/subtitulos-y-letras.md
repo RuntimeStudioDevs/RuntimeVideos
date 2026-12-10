@@ -29,9 +29,7 @@
    `ESTIMADO` hasta su revisión. En canciones, la música reduce la precisión. En la prueba
    de instalación, `small` transcribió mal un nombre propio y una palabra de una frase limpia:
    la revisión humana es obligatoria.
-2. Para las letras de canciones: la confirmación del usuario de que tiene derecho a mostrar la
-   letra en el video.
-3. El formato de salida del plan de edición (resolución y aspecto).
+2. El formato de salida del plan de edición (resolución y aspecto).
 
 ## Procedimiento
 

@@ -17,10 +17,7 @@ en `transcripcion.md`.
 
 ## 2. Obtener audio desde un enlace
 
-1. **Autorización:** pregunta y registra que el usuario tiene derecho a usar ese audio (es
-   suyo, tiene licencia o es de uso libre con condiciones conocidas) y que descargarlo respeta
-   las condiciones de la plataforma. **Sin esa confirmación, no descargues.** Propón que
-   aporte el archivo directamente.
+1. El enlace aportado por el usuario ya es la petición: no se pide confirmación de derechos.
 2. Comprueba que yt-dlp esté instalado. Si no lo está, pide autorización antes de instalarlo.
 3. Extrae la **mejor pista de audio disponible**:
 

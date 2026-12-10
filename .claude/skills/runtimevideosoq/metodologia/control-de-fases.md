@@ -73,7 +73,7 @@ Si un proyecto `COMPLETED` recibe un cambio, vuelve a `ACTIVE` y la fase afectad
 | `PHASE_02` | Historia suficientemente definida (`PHASE_01` en `COMPLETED`). Puede **empezar antes** si el usuario lo pide; en ese caso se registra una excepción y la fase no se cierra hasta revisar los conflictos con la historia final |
 | `PHASE_03` | `PHASE_01` en `COMPLETED` y `PHASE_02` en `COMPLETED` |
 | `PHASE_04` | Historia confirmada, estilo seleccionado, duración de clip definida, modelo de video definido (o salida independiente del modelo aceptada de forma explícita) y `PHASE_03` en `COMPLETED` (o autorización explícita para seguir sin referencias generadas) |
-| `PHASE_05` | `PHASE_04` en `COMPLETED` (o excepción), clips depositados en `FinalClips/` y **confirmación del usuario** de que terminó de depositarlos (o autorización explícita para trabajar con un subconjunto, registrada como excepción) |
+| `PHASE_05` | `PHASE_04` en `COMPLETED` (o excepción), todos los clips del plan presentes en `FinalClips/` (si faltan, se dice cuáles y se pregunta si se trabaja con un subconjunto, registrado como excepción) |
 | `PHASE_06` | `PHASE_01` a `PHASE_05` en `COMPLETED`, o una excepción que explique cada faltante |
 
 Antes de empezar una fase, comprueba sus dependencias. Si falta alguna:

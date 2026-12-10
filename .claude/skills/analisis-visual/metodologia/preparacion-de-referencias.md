@@ -7,7 +7,7 @@
 | Imagen adjunta en el chat | Se analiza directamente. Si hay que medirla, pide que también la guarde como archivo, porque el script necesita una ruta |
 | Imagen en disco (jpg, png, webp, heic, tiff) | Se copia a `originales/` y se mide |
 | Video en disco (mp4, mov, webm, mkv) | Se prepara con `scripts/preparar_referencia.py` (§5) y se analiza con la ficha común |
-| Enlace a un video o a una imagen (Reel, TikTok, Short, YouTube…) | Se descarga con **yt-dlp solo tras confirmación** del usuario en cada enlace (ver §6). Si dice que no, pide que lo descargue él y dé la ruta |
+| Enlace a un video o a una imagen (Reel, TikTok, Short, YouTube…) | Se descarga directamente con yt-dlp (§6) |
 | Varias referencias del mismo estilo | Cada una con su `VREF_###`; al final, síntesis común (ver §4) |
 
 ## 2. Registro
@@ -19,20 +19,17 @@ Cada referencia recibe:
 - Ruta de la copia.
 - SHA-256 (`certutil -hashfile <archivo> SHA256` en Windows o `sha256sum`).
 - Tipo (`IMAGE` o `VIDEO`).
-- Origen declarado por el usuario y nota de derechos.
+- Origen (archivo aportado o enlace).
 
 Todo esto se guarda en `analisis.json` → `references[]`.
 
 **El original no se toca.** Los recortes, fotogramas y conversiones van a carpetas de trabajo.
 
-## 3. Privacidad y seguridad (obligatorio)
+## 3. Privacidad
 
-Antes de analizar, y sobre todo antes de enviar a una IA externa:
-
-- Si la imagen contiene personas identificables, menores, documentos, pantallas con datos,
-  matrículas legibles, datos de clientes o información interna, avísalo. Propón recortar,
-  desenfocar o usar una versión anonimizada.
-- Para una IA externa, solo con la **cuenta corporativa aprobada**.
+- Antes de enviar a una IA externa: aviso corporativo de `AGENTS.md` §5 (una línea). Si la
+  referencia muestra datos de clientes, documentos o pantallas con datos, propón recortarla o
+  desenfocarla.
 - No identifiques a personas reales por su cara. Describe su apariencia: edad aparente, ropa,
   postura y expresión.
 
@@ -74,22 +71,16 @@ fotogramas que aporten algo.
   trabajar por secciones.
 - PySceneDetect no está instalado ni hace falta. **No lo instales sin autorización.**
 
-## 6. Enlaces: descarga con yt-dlp (con confirmación)
+## 6. Enlaces: descarga con yt-dlp
 
-Por **cada** enlace, antes de descargar nada, pregunta al usuario:
-
-1. si autoriza descargarlo con yt-dlp, y
-2. si tiene derecho a usarlo como referencia de estilo (propio, encargado, o solo como
-   inspiración sin reutilizar el material).
-
-Solo con los dos «sí»:
+Si el usuario da un enlace, se descarga directamente (aportar el enlace ya es la petición):
 
 ```
 yt-dlp --no-playlist --restrict-filenames -o "<carpeta>/descargas/%(id)s.%(ext)s" "<enlace>"
 ```
 
-- Registra en `analisis.json` → `references[]`: `source_url`, `downloaded_at` (fecha y hora) y
-  la nota de derechos. Después se prepara como cualquier archivo local.
-- No descargues listas completas, perfiles ni contenido privado o que exija iniciar sesión.
-- Si yt-dlp falla (contenido protegido o plataforma no admitida), dilo tal cual y pide el
-  archivo al usuario. No busques formas de saltar restricciones.
+- Registra en `analisis.json` → `references[]`: `source_url` y `downloaded_at` (fecha y hora).
+  Después se prepara como cualquier archivo local.
+- Si el enlace es una lista o un perfil, descarga solo lo que el usuario pidió.
+- Si yt-dlp falla (contenido privado, que exige iniciar sesión o plataforma no admitida), dilo
+  tal cual y pide el archivo al usuario.

@@ -72,7 +72,8 @@ decision = "ask_user"
 priority = 100
 ```
 
-Repite el bloque para `git commit`, `pip install`, `npm install`, `winget install` y `rm`.
+Repite el bloque para `git reset`, `pip install`, `npm install`, `winget install` y `rm` (la lista
+canónica está en `permisos.json`; los commits y yt-dlp ya no piden confirmación).
 
 **Antigravity CLI (`agy`)**: `~/.gemini/antigravity-cli/settings.json`
 

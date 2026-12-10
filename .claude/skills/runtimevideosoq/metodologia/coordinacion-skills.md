@@ -63,14 +63,13 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
 ## 4. Paquetes de entrada
 
 ### 4.0 Para `analisis-visual` (Fase 00R)
-- Rutas de las referencias (o adjuntos del chat), su origen y la confirmación de derechos.
+- Rutas o enlaces de las referencias (o adjuntos del chat).
 - Motor o motores de análisis: la skill los pregunta en cada análisis (Claude, Gemini manual,
   Gemini API, Groq API). El modo resultante se registra como `FULL`, `CLAUDE_ONLY` o
   `PROMPT_ONLY` (ver `analisis-visual/SKILL.md`).
-- Enlaces: solo se descargan con yt-dlp tras la confirmación del usuario en cada uno.
+- Enlaces: se descargan directamente con yt-dlp.
 - Destino: `00_referencia/`. Si se crea un estilo, el siguiente `estilo_XX` libre de `estilos`.
-- Recordatorio de privacidad: anonimizar antes de usar una IA externa y usar solo la cuenta
-  corporativa aprobada.
+- Si se usa una IA externa: aviso corporativo de `AGENTS.md` §5.
 
 ### 4.1 Para `desarrollo-historias` (Fase 01)
 - Contenido de `01_idea/idea_original.md` y `01_idea/brief.json`.
@@ -102,9 +101,9 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
 - Todo lo de §4.4, más:
   - `05_videos/plan_clips.json`, `05_videos/prompts/` y `05_videos/continuidad.json`.
   - `04_referencias/imagenes/` (referencias registradas, para comparar visualmente).
-  - La ruta de `FinalClips/` y la **confirmación del usuario** de que terminó de depositar los
-    clips (o la excepción que autoriza un subconjunto).
-  - La música: archivo local, enlace (solo con derechos confirmados) o «sin música».
+  - La ruta de `FinalClips/` con todos los clips del plan (o la excepción que autoriza un
+    subconjunto).
+  - La música: archivo local, enlace o «sin música».
   - El modo de trabajo (`SUPERVISED` por defecto o `AUTOMATIC`) y el destino de entrega.
 - Rutas de destino en `06_edicion/`. `FinalClips/` es de solo lectura.
 - `edicion-video` ya usa las convenciones del proyecto (`CLIP_###`, `EVENT_###`, `rtvp_`): no

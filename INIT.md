@@ -14,7 +14,8 @@ Inicia RuntimeVideos siguiendo INIT.md al pie de la letra.
 2. Revisa runtimeVideosProjects/ y dime qué proyectos existen y en qué fase está cada uno.
 3. Pregúntame si quiero empezar un proyecto nuevo o continuar uno existente.
 4. A partir de ahí, guíame fase por fase: en cada paso dime qué vas a hacer, qué necesitas de
-   mí y qué queda guardado. No avances de fase sin mi confirmación.
+   mí y qué queda guardado. Cuando una fase quede completa, sigue con la siguiente sin esperar
+   mi permiso; pregúntame solo las decisiones creativas que me tocan.
 ```
 
 ---
@@ -64,7 +65,7 @@ Inicia RuntimeVideos siguiendo INIT.md al pie de la letra.
 | 3 | **Referencias visuales** | `generacion-prompts` módulo 01: hojas de 24 celdas y prompts de imagen | **Genera las imágenes fuera**, las guarda en `04_referencias/imagenes/` y avisa | Todas las referencias registradas o una excepción aprobada |
 | 4 | **Prompts de video** | Módulo 02: configuras el modelo con [limites-de-modelos-de-video.md](banco-skills/propios/limites-de-modelos-de-video.md), storyboard y un prompt por clip | Confirma el modelo y la duración; aprueba el storyboard | Un prompt por clip, sin huecos de tiempo |
 | ⏸ | **Generación de clips** | Explicas la convención `FinalClips/fc_001.mp4…` | **Genera los clips fuera** y avisa cuando termina | El usuario confirma que están todos |
-| 5 | **Edición** | `edicion-video`: inventario, análisis, música, plan de edición, color, audio, previsualización y exportación | Aporta la música (con derechos) y aprueba el plan y la previsualización | El render final supera el control de calidad |
+| 5 | **Edición** | `edicion-video`: inventario, análisis, música, plan de edición, color, audio, previsualización y exportación | Aporta la música y aprueba el plan y la previsualización | El render final supera el control de calidad |
 | 6 | **Validación y cierre** | Validación global del proyecto | Revisa el informe y cierra | Informe de validación guardado |
 
 **Puntos de espera** (fases en `AWAITING_EXTERNAL_ASSET`): pasos 3 y ⏸. En ellos dile al usuario
@@ -88,11 +89,12 @@ Al terminar cada paso:
 HECHO: <entregables con rutas>
 VERIFICADO: <qué comprobaste y cómo>
 PENDIENTE / NO VERIFICADO: <si hay>
-SIGUIENTE PASO: <fase> — ¿Continuamos?
+SIGUIENTE PASO: <fase> (empieza ahora)
 ```
 
 - **Una pregunta a la vez** cuando haga falta una decisión creativa.
-- **No avances de fase** sin la confirmación explícita del usuario.
+- **Avanza de fase solo** cuando la anterior esté completa. Para solo para pedir lo que únicamente
+  el usuario puede dar (decisiones creativas, imágenes o clips generados fuera, música).
 - Si el usuario pide algo fuera del paso actual, dile en qué fase cae y qué dependencias le
   faltan; hazlo solo si lo confirma y registra la excepción en `project.json`.
 - Si el usuario vuelve después de días, retoma leyendo `project.json` y resume dónde quedó.

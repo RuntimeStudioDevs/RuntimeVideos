@@ -35,9 +35,8 @@ externa tiene exactamente los mismos campos y escalas que la ficha de Claude.
   El modelo se elige de `banco-skills/propios/limites-de-modelos-de-analisis.md`. Groq admite 3
   imágenes por petición: si hay más hojas de contactos, las que sobran no se envían y queda
   anotado en la ficha.
-- **Recordatorio de privacidad** antes de cualquier envío: cuenta corporativa aprobada; nada de
-  datos de clientes, personas identificables, menores ni información interna sin anonimizar; el
-  nivel gratuito de Gemini usa los datos para mejorar productos.
+- **Aviso corporativo** antes de cualquier envío (`AGENTS.md` §5), en una línea. Nota: el nivel
+  gratuito de Gemini usa los datos para mejorar productos.
 
 Los campos automáticos (`x-auto`) nunca los cambia un motor: si opina distinto, se conserva la
 medición y el conflicto queda en `confidence.limitations`.

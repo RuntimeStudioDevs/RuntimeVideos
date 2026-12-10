@@ -9,9 +9,10 @@ análisis creativo. El resultado es `06_edicion/inventario_clips.json`, que sigu
 
 ## 1. Condición de inicio
 
-- El usuario confirma que **terminó de depositar** los clips, o autoriza **de forma explícita**
-  trabajar con los que hay. Regístralo en `deposit_status`.
-- Si los clips están llegando todavía, solo informas lo que ves y no empiezas a editar.
+- Compara `FinalClips/` con el plan de clips. Si están **todos**, empieza sin preguntar y marca
+  `deposit_status.user_confirmed_complete = true` (nota: comprobado contra el plan).
+- Si faltan, di cuáles y pregunta si se espera o se trabaja con los que hay (`authorized_partial`,
+  registrado como excepción).
 
 ## 2. Detección
 

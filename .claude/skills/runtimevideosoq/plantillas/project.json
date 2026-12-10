@@ -49,7 +49,7 @@
     { "from": "PHASE_01", "to": "PHASE_03", "description": "Las referencias visuales requieren la historia confirmada" },
     { "from": "PHASE_02", "to": "PHASE_03", "description": "Las referencias visuales requieren el estilo seleccionado" },
     { "from": "PHASE_03", "to": "PHASE_04", "description": "Los prompts de video usan las imágenes de referencia registradas (o una excepción explícita)" },
-    { "from": "PHASE_04", "to": "PHASE_05", "description": "La edición requiere los prompts de clip y los clips generados en FinalClips/, con confirmación del usuario de que el depósito está completo" },
+    { "from": "PHASE_04", "to": "PHASE_05", "description": "La edición requiere los prompts de clip y los clips generados en FinalClips/, con todos los clips del plan presentes (si faltan, se pregunta)" },
     { "from": "PHASE_05", "to": "PHASE_06", "description": "La validación global requiere el render final con control de calidad superado" }
   ],
   "exceptions": [],

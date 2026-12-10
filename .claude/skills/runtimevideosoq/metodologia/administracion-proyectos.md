@@ -71,7 +71,7 @@ Para peticiones como «continuemos el proyecto» o «sigamos»:
    | `IN_PROGRESS` en la Fase 01 | Leer `02_historia/ficha_trabajo.md` y pedir a `desarrollo-historias` que continúe desde la etapa pendiente, sin repetir preguntas respondidas |
    | `AWAITING_EXTERNAL_ASSET` en la Fase 00R | Preguntar si ya trae la respuesta de la IA externa para cruzarla |
    | `AWAITING_EXTERNAL_ASSET` en la Fase 03 | Preguntar qué imágenes ya se generaron y registrarlas |
-   | `AWAITING_EXTERNAL_ASSET` en la Fase 05 | Preguntar si ya terminó de depositar los clips en `FinalClips/`; no empezar a editar sin su confirmación |
+   | `AWAITING_EXTERNAL_ASSET` en la Fase 05 | Comprobar `FinalClips/` contra el plan de clips: si están todos, empezar a editar; si faltan, decir cuáles y preguntar |
    | `IN_PROGRESS` en la Fase 05 | Leer `06_edicion/` (inventario, plan y exportaciones) y retomar desde el último paso de `edicion-video` registrado en los logs |
    | `AWAITING_USER` | Repetir solo la pregunta pendiente |
    | `NEEDS_REVISION` | Mostrar los problemas y devolverlos a la skill responsable |

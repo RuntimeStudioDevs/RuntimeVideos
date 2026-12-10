@@ -43,7 +43,7 @@ Huecos o archivos inesperados: …
 
 ## 5. Música y sincronización
 
-- Fuente: archivo local / enlace (derechos confirmados el …) / sin música.
+- Fuente: archivo local / enlace / sin música.
 - BPM __BPM__ (confianza …), compás …, tonalidad … (estimada).
 - Estructura: secciones con sus tiempos.
 - Sincronías clave:

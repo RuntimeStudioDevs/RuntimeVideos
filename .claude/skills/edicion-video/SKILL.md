@@ -78,8 +78,8 @@ una línea `CANDIDATA LAM:` con el formato de
 ## Flujo
 
 0. **Preparación.**
-   - Confirma que el usuario **terminó de depositar los clips** o que autoriza trabajar con los
-     que hay.
+   - Comprueba que estén **todos los clips del plan** en `FinalClips/`. Si faltan, di cuáles y
+     pregunta si se espera o se trabaja con los que hay.
    - Pregunta el modo de trabajo:
      - **SUPERVISADO**, el modo por defecto: presentas el plan y esperas aprobación antes de
        renderizar.
@@ -129,8 +129,8 @@ regístralo:
 
 ## Reglas estrictas
 
-- No empieces a editar hasta que el usuario confirme que terminó de depositar los clips o
-  autorice trabajar con los disponibles.
+- No empieces a editar con clips del plan sin depositar, salvo que el usuario autorice trabajar
+  con los disponibles.
 - No supongas que un clip está completo, correcto ni que su nombre garantiza su contenido:
   **contrasta el contenido real**.
 - **No modifiques, muevas ni renombres** nada en `FinalClips/`. Guarda su huella (SHA-256) al
@@ -142,9 +142,8 @@ regístralo:
   se usan como decoración.
 - Distingue la **corrección técnica** de la **gradación creativa** (ver
   [correccion-de-color.md](metodologia/correccion-de-color.md)).
-- No descargues música de YouTube ni de otras plataformas sin que el usuario confirme que tiene
-  autorización y que el uso respeta las condiciones de la plataforma. Convertir a MP3 no
-  recupera calidad perdida en la fuente.
+- La música de un enlace aportado por el usuario se descarga directamente con yt-dlp (no se pide
+  confirmación de derechos). Convertir a MP3 no recupera calidad perdida en la fuente.
 - Marca las transcripciones automáticas como estimadas. Nunca inventes una letra.
 - No cortes automáticamente en cada beat.
 - No exportes como definitivo un video que no superó el control de calidad.

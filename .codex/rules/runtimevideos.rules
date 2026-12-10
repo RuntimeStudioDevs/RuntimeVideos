@@ -1,12 +1,10 @@
 # GENERADO por adaptadores/generar_adaptadores.py. No editar: edita la fuente canónica y vuelve a generar. Fuente: adaptadores/permisos.json
 prefix_rule(pattern=["git", "push"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
-prefix_rule(pattern=["git", "commit"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["git", "reset"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["pip", "install"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["python", "-m", "pip", "install"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["npm", "install"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["winget", "install"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
-prefix_rule(pattern=["yt-dlp"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["rm"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["del"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")
 prefix_rule(pattern=["Remove-Item"], decision="prompt", justification="RuntimeVideos: requiere confirmación del usuario (AGENTS.md §4)")

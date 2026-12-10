@@ -305,7 +305,7 @@ def main():
     if not a.modelo:
         sys.exit("Falta --modelo: elige uno de banco-skills/propios/limites-de-modelos-de-analisis.md")
     if not a.confirmo_privacidad:
-        sys.exit("Falta --confirmo-privacidad: recuerda al usuario la cuenta corporativa aprobada y anonimizar personas o datos antes de enviar.")
+        sys.exit("Falta --confirmo-privacidad: da antes el aviso corporativo de AGENTS.md §5 (una línea) y vuelve a ejecutar con la opción.")
     skipped = 0
     if a.accion == "gemini":
         text, raw = call_gemini(a, prompt, prep, dest)

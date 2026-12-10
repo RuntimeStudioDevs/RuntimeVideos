@@ -14,7 +14,7 @@
 
 ## Entradas obligatorias
 
-1. La canción en `06_edicion/musica/` (o su archivo local en la fase 01), con derechos confirmados.
+1. La canción en `06_edicion/musica/` (o su archivo local en la fase 01).
 2. `estructura_musical.json`: secciones con tiempos, energía y eventos medidos. **Sin medición no
    hay mapa:** no se suponen tiempos.
 3. La letra, solo si el usuario la aporta o autoriza transcribirla (marcada como `ESTIMADA`).
