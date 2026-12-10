@@ -19,30 +19,39 @@ agregar un estilo nuevo», en `../../estilos/SKILL.md`), sin cambiar su metodolo
 
 | Archivo | Contenido |
 | --- | --- |
-| `.claude/skills/estilos/estilo_XX/analisis_referencia.md` | El informe completo (bloques 1–18 más las recetas y, si existe, el contraste con el análisis externo) |
+| `.claude/skills/estilos/estilo_XX/analisis_referencia.md` | El informe completo: parte A generada desde la ficha (o las fichas), parte B de síntesis, las recetas y, si existe, el contraste entre motores. Con varias referencias, incluye `sintesis_comun.md` |
 | `.claude/skills/estilos/estilo_XX/ESTILO.md` | La ficha, **copiando la estructura de `estilo_01/ESTILO.md`** |
 
 Correspondencia entre el análisis y las secciones de `ESTILO.md`:
 
 | Sección de `ESTILO.md` | Sale de |
 | --- | --- |
-| 1. Identidad en una frase | Fórmula visual (bloque 16), condensada |
-| 2. ADN del estilo | Columna «ADN» del bloque 17 |
-| 3. Contenido (intercambiable) | Columna «Contenido» del bloque 17 |
-| 4. Paleta | Bloque 10 (HEX y roles) |
-| 5. Arquitectura de luz | Bloque 8 y esquema de luz de la receta |
-| 6. Cámara y óptica | Bloque 7 y esquema de cámara |
-| 7. Jerarquía visual esperada | Bloque 6 (recorrido de la mirada) |
-| 8. Materiales y texturas | Bloques 11 y 12 |
-| 9. Postproducción | Receta de color (Lightroom y FFmpeg) |
+| 1. Identidad en una frase | Fórmula visual (parte B), condensada |
+| 2. ADN del estilo | Campos `COMUN` de la síntesis común (una referencia: columna «ADN» de la parte B) |
+| 3. Contenido (intercambiable) | `content` de las fichas y columna «Contenido» |
+| 4. Paleta | `color.palette` (HEX y roles) |
+| 5. Arquitectura de luz | `light` y esquema de luz de la receta |
+| 6. Cámara y óptica | `camera` y esquema de cámara |
+| 7. Jerarquía visual esperada | `composition` |
+| 8. Materiales y texturas | `texture` |
+| 9. Postproducción | Receta de color (Lightroom y FFmpeg) y `color.look` |
 | 10. Plantilla de prompt maestro | Prompt maestro con marcadores (y, si hay, prompt de video) |
 | 11. Prompt negativo | Prompt negativo |
-| 12. Flexible | Columna «Flexible» del bloque 17 |
+| 12. Flexible | Campos `VARIABLE` y `PARCIAL` de la síntesis común (una referencia: columna «Flexible») |
 | 13. Checklist de verificación | Checklist de la receta |
 
-Si la referencia es un video, añade al final de `ESTILO.md` una sección **«14. Gramática de video
-(cámara y montaje)»**. Las demás secciones no cambian de número, así que la estructura sigue
-siendo compatible.
+Secciones opcionales al final de `ESTILO.md` (las 1–13 no cambian de número, así que la
+estructura sigue siendo compatible con los estilos existentes):
+
+- **«14. Gramática de video (cámara y montaje)»**, si hay referencias de video: movimientos
+  permitidos y prohibidos, duración típica de plano, transiciones, relación con la música
+  (`camera`, `editing`, `audio`).
+- **«15. Fórmula narrativa»**, si las referencias cuentan algo (video, o una imagen con historia
+  implícita): gancho (tipo y duración), estructura y patrón de beats, arco, ritmo narrativo,
+  tono, tipo de universo, cierre, y el papel del texto en pantalla y del audio. Sale de la
+  sección `narrative` de las fichas (con varias referencias, de lo `COMUN`). Es **abstracta**:
+  sin trama, personajes, nombres ni diálogos de las referencias. La usa `desarrollo-historias`
+  como punto de partida cuando el usuario elige basarse en ella.
 
 ## 3. Registro en el catálogo
 
@@ -55,7 +64,8 @@ la `description` deben cambiar, **pregunta antes**.
 
 - Verifica que los enlaces de la fila nueva funcionan y que `ESTILO.md` tiene todas sus
   secciones.
-- En un proyecto, registra el estilo en `analisis.json` → `style_output` y avisa a
-  RuntimeVideosOq: la fase 02 (estilo) podrá seleccionarlo directamente.
+- En un proyecto, registra el estilo en `analisis.json` → `style_output` (y la fórmula en
+  `synthesis.narrative_formula`) y avisa a RuntimeVideosOq: la fase 01 (historia) puede partir
+  de la fórmula narrativa y la fase 02 (estilo) podrá seleccionarlo directamente.
 - Sugiere probar el prompt maestro con el contenido de la referencia y con otro contenido, y
   comparar con el checklist.

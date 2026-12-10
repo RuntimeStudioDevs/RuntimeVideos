@@ -64,7 +64,10 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
 
 ### 4.0 Para `analisis-visual` (Fase 00R)
 - Rutas de las referencias (o adjuntos del chat), su origen y la confirmación de derechos.
-- Modo: `FULL` (por defecto), `CLAUDE_ONLY` o `PROMPT_ONLY`.
+- Motor o motores de análisis: la skill los pregunta en cada análisis (Claude, Gemini manual,
+  Gemini API, Groq API). El modo resultante se registra como `FULL`, `CLAUDE_ONLY` o
+  `PROMPT_ONLY` (ver `analisis-visual/SKILL.md`).
+- Enlaces: solo se descargan con yt-dlp tras la confirmación del usuario en cada uno.
 - Destino: `00_referencia/`. Si se crea un estilo, el siguiente `estilo_XX` libre de `estilos`.
 - Recordatorio de privacidad: anonimizar antes de usar una IA externa y usar solo la cuenta
   corporativa aprobada.
@@ -72,7 +75,9 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
 ### 4.1 Para `desarrollo-historias` (Fase 01)
 - Contenido de `01_idea/idea_original.md` y `01_idea/brief.json`.
 - Si hubo Fase 00R: el resumen de contenido de la referencia, solo como inspiración, sin copiar
-  personajes ni obras con derechos.
+  personajes ni obras con derechos, y la fórmula narrativa abstracta si existe
+  (`00_referencia/analisis.json` → `synthesis.narrative_formula`), que la skill ofrece como
+  punto de partida PROPUESTO.
 - Si se retoma: `02_historia/ficha_trabajo.md` y la etapa en la que quedó.
 - Recordatorio: la skill conduce su entrevista. RuntimeVideosOq solo guarda.
 

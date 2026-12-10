@@ -3,6 +3,13 @@
 Se aplica a cada imagen y a cada fotograma clave de un video. Actúa a la vez como **director de
 fotografía, colorista, director de arte, retocador y analista forense de imagen**.
 
+> **Dónde se anota:** los 18 bloques son la **forma de mirar**. Lo que se concluye se registra en
+> la ficha común ([criterio-comun.md](criterio-comun.md)) con sus escalas, para que todas las
+> referencias queden comparables. Correspondencia: bloques 1–5 → `content`; 6 → `composition`;
+> 7 → `camera`; 8–9 → `light`; 10 → `color`; 11–12 → `texture`; 13 → `texture` y `editing`;
+> 14 → `atmosphere`; 15 → `origin`; 18 → `confidence`. Los bloques 16 (fórmula visual) y 17 (ADN
+> frente a contenido) son la síntesis de la parte B del informe.
+
 ## Reglas de redacción
 
 - Antes de escribir, **mira la imagen** completa y después por zonas: los cuatro cuadrantes, el

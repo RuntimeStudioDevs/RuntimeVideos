@@ -1,5 +1,12 @@
 # Prompts para analizar una referencia con otra IA (Gemini u otro modelo multimodal)
 
+> **Prompt principal = la ficha común.** Para que todas las referencias se analicen con el mismo
+> criterio, el prompt que se entrega por defecto lo genera
+> `python -I scripts/motor_externo.py prompt --dest <carpeta> --vref VREF_###`, y su respuesta se
+> importa con `motor_externo.py importar` (ver `metodologia/analisis-con-ia-externa.md` §2).
+> Las variantes de abajo son **complementarias**: una lectura libre y larga, útil como apoyo
+> narrativo, que no se compara automáticamente.
+
 Uso:
 
 1. Abre la IA con tu **cuenta corporativa aprobada**.

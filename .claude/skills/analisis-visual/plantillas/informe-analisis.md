@@ -1,57 +1,53 @@
-# Análisis visual — __VREF_ID__ · __TITULO_CORTO__
+# Plantilla del informe de análisis
 
-> Referencia: `__RUTA_ORIGINAL__` · Tipo: IMAGE / VIDEO · SHA-256: `__SHA256__` · Fecha: __FECHA__
-> Etiquetas: `[OBS]` observado · `[MED]` medido · `[INF]` inferido · `[EST]` estimado
-> Mediciones: `mediciones/__VREF_ID__.json`
+El informe de cada referencia tiene **dos partes**. La parte A es igual para todas las
+referencias porque sale de la ficha; la parte B es la síntesis redactada.
 
-## Fórmula visual (resumen)
+## Parte A — Generada desde la ficha (no se redacta a mano)
+
+```
+python -I scripts/informe_desde_ficha.py fichas/VREF_###.final.json --out analisis_VREF_###.md
+```
+
+(o la ficha del único motor usado). Contiene, siempre en el mismo orden: ficha técnica,
+mediciones, las secciones de la ficha (contenido, composición, cámara, luz, color, textura,
+montaje, audio, voz y letras, texto en pantalla, narrativa, atmósfera, origen) con valor, origen
+`[OBS]/[MED]/[INF]/[EST]` y nota, los detalles (paleta, beats, textos con tiempos) y la
+confianza con la lista de campos `DESCONOCIDO`. Si hay que corregir algo, se corrige **la ficha**
+y se regenera el informe.
+
+## Parte B — Síntesis (se añade al final del mismo archivo)
+
+### Fórmula visual (5–7 puntos)
 
 1. …
-2. …
-3. …
-4. …
-5. …
 
-## 1. Resumen y contexto general
-## 2. Inventario visual completo
+### Fórmula narrativa (abstracta)
 
-| # | Elemento | Posición | % del encuadre | Plano | Foco | Notas |
-| --- | --- | --- | --- | --- | --- | --- |
+| Elemento | Valor |
+| --- | --- |
+| Gancho | tipo y duración |
+| Estructura y patrón de beats | … |
+| Arco y ritmo narrativo | … |
+| Tono y tipo de universo | … |
+| Cierre | … |
+| Papel del texto en pantalla y del audio | … |
 
-## 3. Sujetos
-## 4. Objetos, vehículos y elementos físicos
-## 5. Entorno, locación y escenografía
-## 6. Composición, formas y jerarquía visual
-## 7. Cámara, encuadre, óptica y perspectiva
-## 8. Arquitectura de luz
+Sin trama, personajes ni diálogos de la referencia.
 
-| Fuente | Tipo | Dirección | Dureza | Color / K `[EST]` | Intensidad | Función |
-| --- | --- | --- | --- | --- | --- | --- |
-
-## 9. Sombras, reflejos y fenómenos ópticos
-## 10. Color, temperatura y tonalidad
-
-| Color | HEX | % | Rol (dominante, secundario o acento) | Dónde aparece |
-| --- | --- | --- | --- | --- |
-
-## 11. Materiales, texturas y superficies
-## 12. Nitidez, enfoque y profundidad de campo
-## 13. Edición y postproducción
-## 14. Atmósfera, emoción y dirección de arte
-## 15. Origen y análisis forense
-## 16. Fórmula visual (desarrollada)
-## 17. ADN del estilo frente a contenido
+### ADN del estilo frente a contenido
 
 | ADN (fijo) | Contenido (intercambiable) | Flexible (rango) |
 | --- | --- | --- |
 
-## 18. Confianza y limitaciones
+Con varias referencias, el ADN sale de los campos `COMUN` de `sintesis_comun.md`; las variables
+permitidas, de `VARIABLE` y `PARCIAL`.
 
-<!-- Solo si es un video: -->
-## Video — ficha, planos, ritmo y evolución del look
+### Video — gramática de cámara y montaje (solo video)
 
-| Plano | Entrada–salida | Duración | Tipo | Ángulo | Movimiento | Acción | Transición |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+Movimientos permitidos y prohibidos, duración típica de plano, transiciones y relación con la
+música, a partir de las secciones `camera` y `editing` y de la tabla de planos de
+`preparacion/VREF_###.json`.
 
 ---
 

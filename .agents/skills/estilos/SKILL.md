@@ -57,7 +57,10 @@ una línea `CANDIDATA LAM:` con el formato de
 2. Guarda el análisis original completo en `estilo_XX/analisis_referencia.md`.
 3. Escribe `estilo_XX/ESTILO.md` copiando la estructura de `estilo_01/ESTILO.md`
    (identidad, ADN, paleta, luz, cámara, composición, texturas, post, plantilla de prompt,
-   negativo, checklist).
+   negativo, checklist). Secciones opcionales al final, sin renumerar las anteriores:
+   «14. Gramática de video (cámara y montaje)» si viene de video, y «15. Fórmula narrativa»
+   (abstracta, sin trama ni personajes de las referencias) si las referencias cuentan algo. Las
+   define `analisis-visual` en `metodologia/conversion-a-estilo.md`.
 4. Agrega una fila al catálogo de arriba y, si cambian los disparadores, actualiza la
    `description` del frontmatter.
 

@@ -1,0 +1,50 @@
+{
+  "criteria_version": "1.0",
+  "approved": "Aprobados por el usuario como v1.0 el 2026-12-10.",
+  "description": "Umbrales del criterio común (metodologia/criterio-comun.md §2). Convierten una medición [MED] en un valor de escala, igual para todas las referencias. Cada banda se aplica en orden: el primer 'max' que la medición no supera gana; la última banda no tiene 'max'. Si cambias un umbral, sube criteria_version: las fichas con otra versión no se comparan sin avisar.",
+  "rules": {
+    "light.key": {
+      "metric": "luma_p50",
+      "bands": [{"max": 0.30, "value": "LOW"}, {"max": 0.65, "value": "MEDIUM"}, {"value": "HIGH"}],
+      "origin": "Mismos cortes que medir_referencia.py (clave baja < 0.30, alta > 0.65)."
+    },
+    "light.contrast": {
+      "metric": "contrast_range_p5_p95",
+      "bands": [{"max": 0.45, "value": "LOW"}, {"max": 0.75, "value": "MEDIUM"}, {"value": "HIGH"}],
+      "origin": "Propuesto el 2026-12-10 con 4 mediciones previas (0.497-0.927); calibrar con más referencias."
+    },
+    "color.saturation": {
+      "metric": "saturation_mean",
+      "bands": [{"max": 0.20, "value": "MUTED"}, {"max": 0.45, "value": "MODERATE"}, {"value": "HIGH"}],
+      "origin": "Propuesto el 2026-12-10 con 4 mediciones previas (0.155-0.553); calibrar con más referencias."
+    },
+    "color.temperature": {
+      "metric": "temp_r_minus_b_mids",
+      "bands": [{"max": -0.10, "value": "VERY_COLD"}, {"max": -0.03, "value": "COLD"}, {"max": 0.03, "value": "NEUTRAL"}, {"max": 0.10, "value": "WARM"}, {"value": "VERY_WARM"}],
+      "origin": "±0.03 = cortes de medir_referencia.py; ±0.10 propuesto el 2026-12-10."
+    },
+    "color.split_toning": {
+      "metric": "split_toning",
+      "boolean": {"true": "YES", "false": "NO"},
+      "origin": "Criterio de medir_referencia.py."
+    },
+    "texture.vignette": {
+      "metric": "vignette_drop",
+      "bands": [{"max": 0.15, "value": "NO"}, {"value": "YES"}],
+      "origin": "Mismo corte que medir_referencia.py (caída esquinas/centro > 0.15)."
+    },
+    "editing.pace": {
+      "metric": "avg_shot_s",
+      "bands": [{"max": 0.8, "value": "FRANTIC"}, {"max": 2.0, "value": "FAST"}, {"max": 4.0, "value": "MEDIUM"}, {"value": "SLOW"}],
+      "video_only": true,
+      "origin": "Propuesto el 2026-12-10 (duración media de plano en segundos)."
+    },
+    "audio.loudness": {
+      "metric": "lufs_integrated",
+      "bands": [{"max": -23.0, "value": "QUIET"}, {"max": -12.0, "value": "NORMAL"}, {"value": "LOUD"}],
+      "video_only": true,
+      "origin": "Propuesto el 2026-12-10 (sonoridad integrada EBU R128)."
+    }
+  },
+  "scene_threshold": 0.30
+}

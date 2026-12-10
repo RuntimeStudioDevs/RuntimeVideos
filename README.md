@@ -59,7 +59,7 @@ con tu modelo de video.
 | --- | --- | --- |
 | **RuntimeVideosOq** (skill) | `.claude/skills/runtimevideosoq/` | Orquestador central: crea y retoma proyectos, controla fases y dependencias, persiste el estado y valida |
 | **RuntimeVideosOq** (agente) | `.claude/agents/runtimevideosoq.md` | Agente del proyecto que ejecuta la skill orquestadora |
-| `analisis-visual` | `.claude/skills/analisis-visual/` | Fase 0 opcional: analiza al máximo detalle una imagen o video de referencia (contenido, cámara, luz, color, edición), entrega recetas para recrearlo y un prompt para Gemini u otra IA, y puede guardarlo como estilo nuevo |
+| `analisis-visual` | `.claude/skills/analisis-visual/` | Fase 0 opcional: analiza una o varias imágenes y videos de referencia (estilo, cortes, música, letras, texto en pantalla e historia) con una ficha común de escalas fijas, con el motor que elijas en cada análisis (Claude, Gemini manual, Gemini API o Groq API); entrega recetas para recrearlo y puede guardarlo como estilo nuevo con su fórmula narrativa |
 | `desarrollo-historias` | `.claude/skills/desarrollo-historias/` | Convierte una idea en una historia completamente especificada mediante una entrevista creativa |
 | `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales: `estilo_01` (surrealismo navideño nocturno), `estilo_02` (Navidad cinematográfica de los 90) y `estilo_03` (found footage urbano de criatura colosal) |
 | `generacion-prompts` | `.claude/skills/generacion-prompts/` | Hojas de referencia en grids de 24 celdas, prompts de imagen y prompts de video por clip con continuidad |

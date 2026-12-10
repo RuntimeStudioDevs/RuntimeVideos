@@ -7,16 +7,16 @@ movimiento de forma nativa**: lo deduce de la secuencia de fotogramas. Por eso, 
 análisis externo con Gemini, que procesa el video completo, es especialmente útil para
 contrastar ([analisis-con-ia-externa.md](analisis-con-ia-externa.md)).
 
-## 1. Ficha técnica `[MED]`
+## 1. Ficha técnica y planos `[MED]`
 
-- Duración, resolución, aspecto, FPS, códec.
-- Si tiene audio.
-- Número de cortes detectados y duración media de los planos.
+Los da `scripts/preparar_referencia.py` (ver [preparacion-de-referencias.md](preparacion-de-referencias.md) §5):
+duración, resolución, aspecto, FPS, audio, lista de planos con entrada y salida, duración media
+de plano, cortes por minuto, sonoridad (LUFS) y transcripción. No se recalculan a mano.
 
-```
-ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,display_aspect_ratio -of json "<video>"
-ffmpeg -v error -i "<video>" -vf "select='gt(scene,0.30)',metadata=print:file=cortes.txt" -f null -
-```
+Todo lo de este documento se registra en la ficha común
+([criterio-comun.md](criterio-comun.md)): secciones `camera`, `editing`, `audio`,
+`on_screen_text` y `narrative`. Las tablas de abajo son la forma de mirar; la ficha es donde se
+anota.
 
 ## 2. Estructura de planos
 
@@ -56,7 +56,10 @@ Tabla por plano:
 - Estética de plataforma: Reel/TikTok (vertical, ganchos en los primeros 2 s), YouTube,
   publicidad, videoclip, cine.
 - Sonido como parte del estilo: diálogo, voz en off, ambiente, música (género y energía), solo
-  de forma descriptiva.
+  de forma descriptiva. La voz y las letras salen de la transcripción de Whisper (`speech`); no
+  identifiques la canción ni el artista y no copies letras completas en los entregables.
+- Texto en pantalla: ábrelo en los fotogramas de detalle si es pequeño y anótalo en
+  `on_screen_text.items` con sus tiempos.
 
 ## 6. Síntesis para video
 
@@ -67,3 +70,19 @@ Además de los bloques 16–17 del protocolo de imagen:
   música.
 - **Lo que debe heredar cada clip** generado con este estilo (la sección de video del prompt de
   recreación).
+
+## 7. Historia y fórmula narrativa
+
+Un video de redes también es una forma de contar. Rellena la sección `narrative` de la ficha:
+
+- **Gancho:** qué retiene la atención en los primeros segundos y cuánto dura.
+- **Beats con tiempos:** cada tramo con su función (`HOOK`, `SETUP`, `ESCALATION`, `TWIST`,
+  `CLIMAX`, `PAYOFF`, `RESOLUTION`, `CTA`, `LOOP_POINT`), apoyándote en los planos, la
+  transcripción y el texto en pantalla.
+- **Estructura, arco, giro, cierre, tono, universo y contexto de plataforma.**
+- **Premisa abstracta:** una frase reutilizable con otro contenido.
+
+Todo se describe **en abstracto**: es la fórmula para crear historias similares, no un resumen
+de la obra. Nada de trama, personajes, nombres ni diálogos de la referencia. La fórmula pasa a la
+sección «15. Fórmula narrativa» del estilo ([conversion-a-estilo.md](conversion-a-estilo.md)) y
+la usa `desarrollo-historias` como punto de partida.

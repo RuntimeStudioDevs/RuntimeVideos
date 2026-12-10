@@ -5,6 +5,13 @@ afinar el análisis visual, no para sustituirlo.
 
 ## 1. Script incluido
 
+En el flujo normal no se ejecuta a mano: lo llama `scripts/preparar_referencia.py`, que además
+convierte las mediciones en escalas de la ficha con los umbrales de
+`esquemas/criterio-umbrales.json` ([criterio-comun.md](criterio-comun.md) §2). En video, la
+preparación usa la **mediana de un fotograma clave por plano** y la paleta de la hoja de
+contactos, porque este script, en video, toma luz y color del fotograma central y la paleta del
+primero. Ejecución directa:
+
 ```
 python -I ".claude/skills/analisis-visual/scripts/medir_referencia.py" "<ruta imagen o video>" --out "<carpeta>/mediciones/VREF_001.json" --colors 8
 ```

@@ -1,0 +1,3023 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "runtimevideos/analisis-visual/reference-sheet.schema.json",
+  "title": "Ficha de referencia (criterio común de analisis-visual)",
+  "description": "Una ficha por referencia (VREF_###). Todas las referencias se analizan con los mismos campos y escalas. Las escalas están definidas en metodologia/criterio-comun.md. DESCONOCIDO = no se puede saber con lo disponible; NO_APLICA = el campo no corresponde (p. ej. audio en una imagen).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "document_type",
+    "vref_id",
+    "media_type",
+    "engine",
+    "criteria_version",
+    "created_at",
+    "technical",
+    "measured",
+    "content",
+    "composition",
+    "camera",
+    "light",
+    "color",
+    "texture",
+    "editing",
+    "audio",
+    "speech",
+    "on_screen_text",
+    "narrative",
+    "atmosphere",
+    "origin",
+    "confidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "document_type": {
+      "const": "reference_sheet"
+    },
+    "vref_id": {
+      "type": "string",
+      "pattern": "^VREF_[0-9]{3}$"
+    },
+    "media_type": {
+      "enum": [
+        "IMAGE",
+        "VIDEO"
+      ]
+    },
+    "engine": {
+      "enum": [
+        "SCRIPT",
+        "CLAUDE",
+        "GEMINI_MANUAL",
+        "GEMINI_API",
+        "GROQ_API"
+      ],
+      "description": "Quién rellenó los campos no medidos. SCRIPT = ficha pre-rellenada sin análisis visual todavía."
+    },
+    "engine_model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "criteria_version": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "prep_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "technical": {
+      "title": "Ficha técnica [MED]",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "aspect_ratio",
+        "orientation",
+        "fps",
+        "duration_s",
+        "has_audio"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "aspect_ratio": {
+          "type": "string"
+        },
+        "orientation": {
+          "enum": [
+            "VERTICAL",
+            "HORIZONTAL",
+            "SQUARE"
+          ]
+        },
+        "fps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "has_audio": {
+          "type": "boolean"
+        }
+      }
+    },
+    "measured": {
+      "title": "Mediciones [MED]",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "luma_p50",
+        "contrast_range_p5_p95",
+        "saturation_mean",
+        "temp_r_minus_b_mids",
+        "split_toning",
+        "sharpness_edge_energy",
+        "vignette_drop",
+        "shot_count",
+        "avg_shot_s",
+        "cuts_per_min",
+        "lufs_integrated"
+      ],
+      "properties": {
+        "luma_p50": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "contrast_range_p5_p95": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "saturation_mean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "temp_r_minus_b_mids": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "split_toning": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sharpness_edge_energy": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "vignette_drop": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "shot_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "avg_shot_s": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cuts_per_min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lufs_integrated": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "content": {
+      "title": "Contenido y contexto",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_of_day",
+        "weather",
+        "era",
+        "setting",
+        "subjects",
+        "objects",
+        "location"
+      ],
+      "properties": {
+        "time_of_day": {
+          "title": "Momento del día",
+          "x-kind": "enum",
+          "x-values": [
+            "DAWN",
+            "MORNING",
+            "MIDDAY",
+            "AFTERNOON",
+            "GOLDEN_HOUR",
+            "BLUE_HOUR",
+            "NIGHT",
+            "INDOOR_UNDEFINED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "DAWN",
+                "MORNING",
+                "MIDDAY",
+                "AFTERNOON",
+                "GOLDEN_HOUR",
+                "BLUE_HOUR",
+                "NIGHT",
+                "INDOOR_UNDEFINED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "weather": {
+          "title": "Clima",
+          "x-kind": "enum",
+          "x-values": [
+            "CLEAR",
+            "PARTLY_CLOUDY",
+            "OVERCAST",
+            "RAIN",
+            "SNOW",
+            "FOG",
+            "STORM",
+            "INDOOR"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "CLEAR",
+                "PARTLY_CLOUDY",
+                "OVERCAST",
+                "RAIN",
+                "SNOW",
+                "FOG",
+                "STORM",
+                "INDOOR",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "era": {
+          "title": "Época",
+          "x-kind": "enum",
+          "x-values": [
+            "CONTEMPORARY",
+            "Y2000S",
+            "Y1990S",
+            "Y1980S",
+            "Y1970S_OR_EARLIER",
+            "HISTORICAL",
+            "FUTURISTIC",
+            "TIMELESS"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "CONTEMPORARY",
+                "Y2000S",
+                "Y1990S",
+                "Y1980S",
+                "Y1970S_OR_EARLIER",
+                "HISTORICAL",
+                "FUTURISTIC",
+                "TIMELESS",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "setting": {
+          "title": "Tipo de entorno",
+          "x-kind": "enum",
+          "x-values": [
+            "URBAN",
+            "SUBURBAN",
+            "RURAL",
+            "NATURE",
+            "INTERIOR_HOME",
+            "INTERIOR_PUBLIC",
+            "STUDIO",
+            "FANTASY"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "URBAN",
+                "SUBURBAN",
+                "RURAL",
+                "NATURE",
+                "INTERIOR_HOME",
+                "INTERIOR_PUBLIC",
+                "STUDIO",
+                "FANTASY",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "subjects": {
+          "title": "Sujetos (descripción genérica, sin identificar personas)",
+          "x-kind": "text_list",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "objects": {
+          "title": "Objetos y vehículos clave (sin marcas)",
+          "x-kind": "text_list",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "location": {
+          "title": "Locación descrita",
+          "x-kind": "text",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "composition": {
+      "title": "Composición",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "framing_rule",
+        "density",
+        "depth_layers",
+        "focal_hierarchy",
+        "eye_path"
+      ],
+      "properties": {
+        "framing_rule": {
+          "title": "Regla de encuadre",
+          "x-kind": "enum",
+          "x-values": [
+            "CENTERED",
+            "THIRDS",
+            "SYMMETRIC",
+            "DIAGONAL",
+            "FRAME_IN_FRAME",
+            "NEGATIVE_SPACE",
+            "CHAOTIC"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "CENTERED",
+                "THIRDS",
+                "SYMMETRIC",
+                "DIAGONAL",
+                "FRAME_IN_FRAME",
+                "NEGATIVE_SPACE",
+                "CHAOTIC",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "density": {
+          "title": "Densidad visual",
+          "x-kind": "enum",
+          "x-values": [
+            "MINIMAL",
+            "BALANCED",
+            "DENSE"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "MINIMAL",
+                "BALANCED",
+                "DENSE",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "depth_layers": {
+          "title": "Capas de profundidad",
+          "x-kind": "enum",
+          "x-values": [
+            "FLAT",
+            "TWO_LAYERS",
+            "DEEP"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "FLAT",
+                "TWO_LAYERS",
+                "DEEP",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "focal_hierarchy": {
+          "title": "Jerarquía",
+          "x-kind": "enum",
+          "x-values": [
+            "SINGLE_SUBJECT",
+            "MULTIPLE_SUBJECTS",
+            "ENVIRONMENT"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SINGLE_SUBJECT",
+                "MULTIPLE_SUBJECTS",
+                "ENVIRONMENT",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "eye_path": {
+          "title": "Recorrido de la mirada",
+          "x-kind": "text",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "camera": {
+      "title": "Cámara y óptica",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shot_size",
+        "angle",
+        "movement",
+        "capture_device",
+        "lens_mm"
+      ],
+      "properties": {
+        "shot_size": {
+          "title": "Tamaño de plano",
+          "x-kind": "enum",
+          "x-values": [
+            "EXTREME_WIDE",
+            "WIDE",
+            "MEDIUM",
+            "CLOSE_UP",
+            "EXTREME_CLOSE_UP",
+            "MIXED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "EXTREME_WIDE",
+                "WIDE",
+                "MEDIUM",
+                "CLOSE_UP",
+                "EXTREME_CLOSE_UP",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "angle": {
+          "title": "Ángulo",
+          "x-kind": "enum",
+          "x-values": [
+            "EYE_LEVEL",
+            "LOW",
+            "HIGH",
+            "OVERHEAD",
+            "DUTCH",
+            "POV",
+            "MIXED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "EYE_LEVEL",
+                "LOW",
+                "HIGH",
+                "OVERHEAD",
+                "DUTCH",
+                "POV",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "movement": {
+          "title": "Movimiento de cámara",
+          "x-kind": "enum",
+          "x-values": [
+            "STATIC",
+            "HANDHELD_STABLE",
+            "HANDHELD_SHAKY",
+            "GIMBAL",
+            "PAN_TILT",
+            "DOLLY_TRACKING",
+            "ZOOM",
+            "DRONE_AERIAL",
+            "FPV",
+            "MIXED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "STATIC",
+                "HANDHELD_STABLE",
+                "HANDHELD_SHAKY",
+                "GIMBAL",
+                "PAN_TILT",
+                "DOLLY_TRACKING",
+                "ZOOM",
+                "DRONE_AERIAL",
+                "FPV",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "capture_device": {
+          "title": "Dispositivo aparente",
+          "x-kind": "enum",
+          "x-values": [
+            "PHONE",
+            "CINEMA_CAMERA",
+            "DSLR_MIRRORLESS",
+            "ACTION_CAM",
+            "DRONE",
+            "SECURITY_CAM",
+            "FILM",
+            "VIRTUAL_CAMERA"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "PHONE",
+                "CINEMA_CAMERA",
+                "DSLR_MIRRORLESS",
+                "ACTION_CAM",
+                "DRONE",
+                "SECURITY_CAM",
+                "FILM",
+                "VIRTUAL_CAMERA",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "lens_mm": {
+          "title": "Focal equivalente estimada (rango en mm)",
+          "x-kind": "text",
+          "description": "Siempre [EST], p. ej. '16-24'.",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "light": {
+      "title": "Luz",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "contrast",
+        "hardness",
+        "direction",
+        "sources",
+        "practicals"
+      ],
+      "properties": {
+        "key": {
+          "title": "Clave tonal",
+          "x-kind": "enum",
+          "x-values": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "contrast": {
+          "title": "Contraste",
+          "x-kind": "enum",
+          "x-values": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "hardness": {
+          "title": "Dureza",
+          "x-kind": "enum",
+          "x-values": [
+            "HARD",
+            "MIXED",
+            "SOFT"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "HARD",
+                "MIXED",
+                "SOFT",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "direction": {
+          "title": "Dirección principal",
+          "x-kind": "enum",
+          "x-values": [
+            "FRONT",
+            "SIDE",
+            "BACK",
+            "TOP",
+            "UNDER",
+            "AMBIENT_DIFFUSE",
+            "MIXED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "FRONT",
+                "SIDE",
+                "BACK",
+                "TOP",
+                "UNDER",
+                "AMBIENT_DIFFUSE",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "title": "Fuentes de luz",
+          "x-kind": "text_list",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "practicals": {
+          "title": "Luces prácticas en cuadro",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "NO"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "NO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "color": {
+      "title": "Color",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temperature",
+        "saturation",
+        "split_toning",
+        "look",
+        "palette"
+      ],
+      "properties": {
+        "temperature": {
+          "title": "Temperatura (medios tonos)",
+          "x-kind": "enum",
+          "x-values": [
+            "VERY_COLD",
+            "COLD",
+            "NEUTRAL",
+            "WARM",
+            "VERY_WARM"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "VERY_COLD",
+                "COLD",
+                "NEUTRAL",
+                "WARM",
+                "VERY_WARM",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "saturation": {
+          "title": "Saturación",
+          "x-kind": "enum",
+          "x-values": [
+            "MUTED",
+            "MODERATE",
+            "HIGH"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "MUTED",
+                "MODERATE",
+                "HIGH",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "split_toning": {
+          "title": "Virado partido",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "NO"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "NO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "look": {
+          "title": "Look de color",
+          "x-kind": "enum",
+          "x-values": [
+            "NATURAL",
+            "TEAL_ORANGE",
+            "FILM_EMULATION",
+            "VINTAGE_FADED",
+            "HIGH_CONTRAST_PUNCHY",
+            "PASTEL",
+            "MONOCHROME",
+            "NEON",
+            "BLEACH_BYPASS",
+            "OTHER"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NATURAL",
+                "TEAL_ORANGE",
+                "FILM_EMULATION",
+                "VINTAGE_FADED",
+                "HIGH_CONTRAST_PUNCHY",
+                "PASTEL",
+                "MONOCHROME",
+                "NEON",
+                "BLEACH_BYPASS",
+                "OTHER",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "palette": {
+          "title": "Paleta (HEX y rol)",
+          "x-kind": "palette",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/swatch"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "texture": {
+      "title": "Textura y nitidez",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grain",
+        "sharpness",
+        "depth_of_field",
+        "compression",
+        "vignette",
+        "bloom_halation",
+        "materials"
+      ],
+      "properties": {
+        "grain": {
+          "title": "Grano",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "FINE",
+            "MEDIUM",
+            "HEAVY"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "FINE",
+                "MEDIUM",
+                "HEAVY",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "sharpness": {
+          "title": "Nitidez",
+          "x-kind": "enum",
+          "x-values": [
+            "SOFT",
+            "NATURAL",
+            "CRISP",
+            "OVERSHARPENED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SOFT",
+                "NATURAL",
+                "CRISP",
+                "OVERSHARPENED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "depth_of_field": {
+          "title": "Profundidad de campo",
+          "x-kind": "enum",
+          "x-values": [
+            "SHALLOW",
+            "MEDIUM",
+            "DEEP"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SHALLOW",
+                "MEDIUM",
+                "DEEP",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "compression": {
+          "title": "Artefactos de compresión",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "LIGHT",
+            "HEAVY"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "LIGHT",
+                "HEAVY",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "vignette": {
+          "title": "Viñeta",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "NO"
+          ],
+          "x-auto": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "NO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "bloom_halation": {
+          "title": "Bloom / halación",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "SUBTLE",
+            "STRONG"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "SUBTLE",
+                "STRONG",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "materials": {
+          "title": "Materiales y superficies dominantes",
+          "x-kind": "text_list",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "editing": {
+      "title": "Montaje y ritmo",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pace",
+        "transitions",
+        "speed_effects",
+        "cut_sync_to_music",
+        "continuity",
+        "effects"
+      ],
+      "properties": {
+        "pace": {
+          "title": "Ritmo",
+          "x-kind": "enum",
+          "x-values": [
+            "SLOW",
+            "MEDIUM",
+            "FAST",
+            "FRANTIC"
+          ],
+          "x-auto": true,
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SLOW",
+                "MEDIUM",
+                "FAST",
+                "FRANTIC",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "transitions": {
+          "title": "Transiciones",
+          "x-kind": "enum_list",
+          "x-values": [
+            "HARD_CUT",
+            "JUMP_CUT",
+            "MATCH_CUT",
+            "DISSOLVE",
+            "FADE",
+            "WHIP",
+            "ZOOM_TRANSITION",
+            "GLITCH",
+            "OTHER"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "HARD_CUT",
+                      "JUMP_CUT",
+                      "MATCH_CUT",
+                      "DISSOLVE",
+                      "FADE",
+                      "WHIP",
+                      "ZOOM_TRANSITION",
+                      "GLITCH",
+                      "OTHER"
+                    ]
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "speed_effects": {
+          "title": "Efectos de velocidad",
+          "x-kind": "enum_list",
+          "x-values": [
+            "NONE",
+            "SLOW_MOTION",
+            "TIMELAPSE",
+            "SPEED_RAMP",
+            "REVERSE"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "NONE",
+                      "SLOW_MOTION",
+                      "TIMELAPSE",
+                      "SPEED_RAMP",
+                      "REVERSE"
+                    ]
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "cut_sync_to_music": {
+          "title": "Cortes sincronizados con la música",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "PARTIAL",
+            "NO",
+            "NO_MUSIC"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "PARTIAL",
+                "NO",
+                "NO_MUSIC",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "continuity": {
+          "title": "Patrón de montaje",
+          "x-kind": "enum",
+          "x-values": [
+            "SINGLE_TAKE",
+            "CLASSIC_CONTINUITY",
+            "MONTAGE",
+            "SOCIAL_JUMP_CUTS"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SINGLE_TAKE",
+                "CLASSIC_CONTINUITY",
+                "MONTAGE",
+                "SOCIAL_JUMP_CUTS",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "effects": {
+          "title": "Efectos y overlays",
+          "x-kind": "text_list",
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "audio": {
+      "title": "Audio y música",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "music",
+        "music_energy",
+        "tempo_feel",
+        "bpm",
+        "genre",
+        "voice",
+        "sfx",
+        "ambience",
+        "loudness"
+      ],
+      "properties": {
+        "music": {
+          "title": "Música",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "NO"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "NO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "music_energy": {
+          "title": "Energía musical",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "BUILDING",
+            "VARIABLE"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "LOW",
+                "MEDIUM",
+                "HIGH",
+                "BUILDING",
+                "VARIABLE",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "tempo_feel": {
+          "title": "Tempo percibido",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "SLOW",
+            "MID",
+            "FAST"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "SLOW",
+                "MID",
+                "FAST",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "bpm": {
+          "title": "BPM",
+          "x-kind": "number",
+          "x-video-only": true,
+          "description": "Solo [EST] o DESCONOCIDO: no hay detección local de BPM.",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "genre": {
+          "title": "Género o carácter musical (descriptivo, sin identificar la obra)",
+          "x-kind": "text",
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "voice": {
+          "title": "Voz",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "DIALOGUE",
+            "VOICE_OVER",
+            "SINGING",
+            "MIXED"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "DIALOGUE",
+                "VOICE_OVER",
+                "SINGING",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "sfx": {
+          "title": "Efectos de sonido",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "SUBTLE",
+            "PROMINENT"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "SUBTLE",
+                "PROMINENT",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "ambience": {
+          "title": "Ambiente sonoro",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "SUBTLE",
+            "PROMINENT"
+          ],
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "SUBTLE",
+                "PROMINENT",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "loudness": {
+          "title": "Sonoridad",
+          "x-kind": "enum",
+          "x-values": [
+            "QUIET",
+            "NORMAL",
+            "LOUD"
+          ],
+          "x-auto": true,
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "QUIET",
+                "NORMAL",
+                "LOUD",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "speech": {
+      "title": "Voz y letras (Whisper local) [MED]",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "TRANSCRIBED",
+            "NO_SPEECH",
+            "NOT_AVAILABLE",
+            "NO_APLICA"
+          ]
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/timed_text"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "on_screen_text": {
+      "title": "Texto en pantalla",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presence",
+        "function",
+        "typography",
+        "position",
+        "animation",
+        "items"
+      ],
+      "properties": {
+        "presence": {
+          "title": "Presencia",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "CAPTIONS",
+            "TITLES",
+            "UI_OVERLAY",
+            "MIXED"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "CAPTIONS",
+                "TITLES",
+                "UI_OVERLAY",
+                "MIXED",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "function": {
+          "title": "Función",
+          "x-kind": "enum_list",
+          "x-values": [
+            "HOOK",
+            "SUBTITLES",
+            "LYRICS",
+            "CTA",
+            "INFO",
+            "BRANDING",
+            "JOKE"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "HOOK",
+                      "SUBTITLES",
+                      "LYRICS",
+                      "CTA",
+                      "INFO",
+                      "BRANDING",
+                      "JOKE"
+                    ]
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "typography": {
+          "title": "Tipografía",
+          "x-kind": "enum",
+          "x-values": [
+            "SANS_BOLD",
+            "SANS_LIGHT",
+            "SERIF",
+            "HANDWRITTEN",
+            "DISPLAY",
+            "PLATFORM_NATIVE"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SANS_BOLD",
+                "SANS_LIGHT",
+                "SERIF",
+                "HANDWRITTEN",
+                "DISPLAY",
+                "PLATFORM_NATIVE",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "position": {
+          "title": "Posición",
+          "x-kind": "enum",
+          "x-values": [
+            "TOP",
+            "CENTER",
+            "BOTTOM",
+            "VARIABLE"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "TOP",
+                "CENTER",
+                "BOTTOM",
+                "VARIABLE",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "animation": {
+          "title": "Animación",
+          "x-kind": "enum",
+          "x-values": [
+            "STATIC",
+            "POP_IN",
+            "WORD_BY_WORD",
+            "TYPEWRITER",
+            "KINETIC"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "STATIC",
+                "POP_IN",
+                "WORD_BY_WORD",
+                "TYPEWRITER",
+                "KINETIC",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "items": {
+          "title": "Textos leídos (con tiempos)",
+          "x-kind": "timed_text",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/timed_text"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "narrative": {
+      "title": "Narrativa",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hook_type",
+        "hook_seconds",
+        "structure",
+        "arc",
+        "twist",
+        "ending",
+        "tone",
+        "universe",
+        "platform_context",
+        "premise_abstract",
+        "beats"
+      ],
+      "properties": {
+        "hook_type": {
+          "title": "Tipo de gancho",
+          "x-kind": "enum",
+          "x-values": [
+            "NONE",
+            "VISUAL_SHOCK",
+            "QUESTION",
+            "ACTION_IN_PROGRESS",
+            "MYSTERY",
+            "HUMOR",
+            "EMOTIONAL",
+            "TEXT_HOOK"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "NONE",
+                "VISUAL_SHOCK",
+                "QUESTION",
+                "ACTION_IN_PROGRESS",
+                "MYSTERY",
+                "HUMOR",
+                "EMOTIONAL",
+                "TEXT_HOOK",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "hook_seconds": {
+          "title": "Duración del gancho (s)",
+          "x-kind": "number",
+          "x-video-only": true,
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "structure": {
+          "title": "Estructura",
+          "x-kind": "enum",
+          "x-values": [
+            "SINGLE_MOMENT",
+            "SETUP_PAYOFF",
+            "THREE_ACT",
+            "ESCALATION",
+            "LOOP",
+            "LIST_MONTAGE",
+            "BEFORE_AFTER",
+            "REVEAL"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "SINGLE_MOMENT",
+                "SETUP_PAYOFF",
+                "THREE_ACT",
+                "ESCALATION",
+                "LOOP",
+                "LIST_MONTAGE",
+                "BEFORE_AFTER",
+                "REVEAL",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "arc": {
+          "title": "Arco",
+          "x-kind": "enum",
+          "x-values": [
+            "RISING",
+            "FALLING",
+            "FLAT",
+            "CIRCULAR",
+            "REVERSAL"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "RISING",
+                "FALLING",
+                "FLAT",
+                "CIRCULAR",
+                "REVERSAL",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "twist": {
+          "title": "Giro",
+          "x-kind": "enum",
+          "x-values": [
+            "YES",
+            "NO"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "YES",
+                "NO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "ending": {
+          "title": "Cierre",
+          "x-kind": "enum",
+          "x-values": [
+            "PUNCHLINE",
+            "CLIFFHANGER",
+            "RESOLUTION",
+            "LOOP",
+            "CTA",
+            "OPEN"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "PUNCHLINE",
+                "CLIFFHANGER",
+                "RESOLUTION",
+                "LOOP",
+                "CTA",
+                "OPEN",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "tone": {
+          "title": "Tono",
+          "x-kind": "enum",
+          "x-values": [
+            "COMEDIC",
+            "EPIC",
+            "EERIE",
+            "WHOLESOME",
+            "NOSTALGIC",
+            "TENSE",
+            "ROMANTIC",
+            "SURREAL",
+            "DOCUMENTARY"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "COMEDIC",
+                "EPIC",
+                "EERIE",
+                "WHOLESOME",
+                "NOSTALGIC",
+                "TENSE",
+                "ROMANTIC",
+                "SURREAL",
+                "DOCUMENTARY",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "universe": {
+          "title": "Tipo de universo",
+          "x-kind": "enum",
+          "x-values": [
+            "REALISTIC",
+            "GROUNDED_SURREAL",
+            "FANTASY",
+            "SCI_FI",
+            "HORROR",
+            "CARTOON_LOGIC"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "REALISTIC",
+                "GROUNDED_SURREAL",
+                "FANTASY",
+                "SCI_FI",
+                "HORROR",
+                "CARTOON_LOGIC",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "platform_context": {
+          "title": "Contexto de plataforma",
+          "x-kind": "enum",
+          "x-values": [
+            "REEL_TIKTOK_SHORT",
+            "YOUTUBE_LONG",
+            "AD_COMMERCIAL",
+            "MUSIC_VIDEO",
+            "FILM_TRAILER",
+            "FOUND_FOOTAGE",
+            "STILL_PHOTO"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "REEL_TIKTOK_SHORT",
+                "YOUTUBE_LONG",
+                "AD_COMMERCIAL",
+                "MUSIC_VIDEO",
+                "FILM_TRAILER",
+                "FOUND_FOOTAGE",
+                "STILL_PHOTO",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "premise_abstract": {
+          "title": "Premisa abstracta (sin trama, personajes ni diálogos copiados)",
+          "x-kind": "text",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "beats": {
+          "title": "Beats con tiempos",
+          "x-kind": "beats",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/beat"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "atmosphere": {
+      "title": "Atmósfera y dirección de arte",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "emotions",
+        "art_direction"
+      ],
+      "properties": {
+        "emotions": {
+          "title": "Emociones",
+          "x-kind": "text_list",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "enum": [
+                    "DESCONOCIDO",
+                    "NO_APLICA"
+                  ]
+                }
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "art_direction": {
+          "title": "Dirección de arte",
+          "x-kind": "text",
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "origin": {
+      "title": "Origen",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "likely_origin"
+      ],
+      "properties": {
+        "likely_origin": {
+          "title": "Origen probable",
+          "x-kind": "enum",
+          "x-values": [
+            "PHOTO",
+            "VIDEO_CAPTURE",
+            "RENDER",
+            "COMPOSITE",
+            "AI_GENERATED",
+            "UNCERTAIN"
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "enum": [
+                "PHOTO",
+                "VIDEO_CAPTURE",
+                "RENDER",
+                "COMPOSITE",
+                "AI_GENERATED",
+                "UNCERTAIN",
+                "DESCONOCIDO",
+                "NO_APLICA"
+              ]
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "confidence": {
+      "title": "Confianza y limitaciones",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall",
+        "limitations"
+      ],
+      "properties": {
+        "overall": {
+          "enum": [
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "enum": [
+        "OBS",
+        "MED",
+        "INF",
+        "EST",
+        "NONE"
+      ]
+    },
+    "swatch": {
+      "type": "object",
+      "required": [
+        "hex",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "role": {
+          "enum": [
+            "DOMINANT",
+            "SECONDARY",
+            "ACCENT"
+          ]
+        },
+        "share_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "timed_text": {
+      "type": "object",
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "start",
+        "end",
+        "function",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "function": {
+          "enum": [
+            "HOOK",
+            "SETUP",
+            "ESCALATION",
+            "TWIST",
+            "CLIMAX",
+            "PAYOFF",
+            "RESOLUTION",
+            "CTA",
+            "LOOP_POINT"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -49,6 +49,15 @@ una línea `CANDIDATA LAM:` con el formato de
 1. **Análisis inicial** (sin escribir aún la historia): concepto central, narrativa buscada,
    datos ya dados, huecos, contradicciones, decisiones clave y alcance aproximado. Muéstralo
    de forma breve al usuario junto con el primer bloque de preguntas.
+   - **Fórmula narrativa de partida (opcional).** Si el paquete de entrada trae la fórmula
+     narrativa de un análisis de referencia (`00_referencia/analisis.json` →
+     `synthesis.narrative_formula`), o el usuario pide basarse en la de un estilo («como el
+     estilo_03»: sección «15. Fórmula narrativa» de `../estilos/estilo_XX/ESTILO.md`), pregunta
+     si quiere usarla y, si dice que sí, cárgala como punto de partida: gancho, estructura de
+     beats, arco, ritmo, tono y tipo de universo entran en la ficha como **PROPUESTO**, nunca
+     CONFIRMADO, y la entrevista los confirma o cambia. Es una forma de contar, no una trama:
+     no copies personajes, sucesos ni diálogos de la referencia. Si la fórmula no existe, dilo
+     y sigue sin ella.
 2. **Entrevista progresiva por etapas.** Un bloque temático por mensaje, de 3 a 7 preguntas
    relacionadas, concretas y adaptadas a esta historia. Orden orientativo:
    concepto y tono → duración y formato → estructura y final → personajes → locaciones →
@@ -99,6 +108,8 @@ Esta skill define la historia y su identidad visual **como descripción del mund
 - dar instrucciones de edición, animación, audio o software;
 - describir flujos de producción técnicos;
 - ejecutar otras skills ni elegir o aplicar un estilo guardado (p. ej. la skill `estilos`).
+  Única lectura permitida de un estilo: su sección «15. Fórmula narrativa», como propuesta
+  narrativa de partida (paso 1 del flujo); su parte visual no se aplica aquí.
 
 Si el usuario pide algo de esto, explica que queda fuera de esta etapa y que la historia
 especificada servirá como insumo para otra skill o herramienta.
