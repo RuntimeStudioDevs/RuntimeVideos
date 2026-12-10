@@ -24,6 +24,11 @@ estilos y no escribe prompts de imagen ni de video.
 | 05 Edición | `edicion-video` | [../edicion-video/SKILL.md](../edicion-video/SKILL.md) |
 | 00 Inicio y 06 Validación | RuntimeVideosOq | Esta skill |
 
+**Skill transversal:** `learn-about-me` ([../learn-about-me/SKILL.md](../learn-about-me/SKILL.md))
+mantiene el perfil local del usuario (reglas, preferencias, criterios). No es una fase: se
+consulta antes de cada fase y se actualiza al cerrar cada tarea (ver
+[coordinacion-skills.md](metodologia/coordinacion-skills.md) §8).
+
 Nunca modifiques los archivos de estas cinco skills. Única excepción: `analisis-visual` puede
 añadir un estilo nuevo a `estilos` (carpeta `estilo_XX/` y una fila en su catálogo), porque así
 lo define el propio procedimiento de `estilos`, y solo con la confirmación del usuario.
@@ -60,6 +65,9 @@ dependencias y las excepciones están en [control-de-fases.md](metodologia/contr
 
 ## Al activarte
 
+0. **Carga el perfil del usuario:** `../learn-about-me/knowledge/USER_RULES.md`,
+   `USER_PROFILE.md`, `WORKING_METHOD.md` y `COMMUNICATION_PREFERENCES.md`. Si no existen,
+   créalos según `learn-about-me` y avísalo en una línea.
 1. **Averigua la intención:** proyecto nuevo, abrir uno, retomar el más reciente, listar,
    trabajar en una fase concreta o administrar (regenerar, archivar).
 2. **Proyecto nuevo:** pide la idea y un nombre. Genera el slug, comprueba que no exista y crea

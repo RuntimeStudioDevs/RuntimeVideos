@@ -9,6 +9,21 @@ Esta skill es un **contenedor de sub-skills de estilo**. Cada estilo vive en su 
 (`estilo_XX/`) con una ficha (`ESTILO.md`) y, opcionalmente, el análisis completo de la imagen
 de referencia de la que salió.
 
+## Perfil del usuario (`learn-about-me`)
+
+Antes de trabajar, carga `../learn-about-me/knowledge/USER_RULES.md` y `VISUAL_PREFERENCES.md` y `CREATIVE_PREFERENCES.md` (si no existen,
+sigue sin ellos). Aplica las entradas `ACTIVE` cuyo `Applies to` incluya `estilos` o `ALL`,
+**dentro de esta metodología**:
+
+- las `RULE` y los `CRITERION` se cumplen;
+- las `PREFERENCE` y los `TASTE` orientan propuestas y valores por defecto;
+- las decisiones del proyecto mandan sobre las preferencias generales.
+
+Ninguna preferencia cambia esta metodología, sus formatos ni sus responsabilidades. Si detectas
+una preferencia duradera del usuario, no escribas en el perfil: añade al final de tu resultado
+una línea `CANDIDATA LAM:` con el formato de
+[cross-skill-integration.md](../learn-about-me/methodology/cross-skill-integration.md) §3.
+
 ## Catálogo de estilos
 
 | ID | Nombre corto | Resumen | Ficha |

@@ -26,7 +26,8 @@ sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodol
      activan solos), sigue sus instrucciones directamente en la sesión, cargando sus archivos.
    - Di cuál de las dos cosas hiciste. **Nunca** digas que ejecutaste una skill si solo la
      leíste.
-4. **Prepara el paquete de entrada** (§4) con datos del proyecto, no de la memoria.
+4. **Prepara el paquete de entrada** (§4) con datos del proyecto, no de la memoria. Añade el
+   bloque «Preferencias del usuario» (§8).
 5. Al ceder el control a la skill, dilo en una línea, por ejemplo: «Fase 01 — Historia: ahora
    trabaja `desarrollo-historias`.»
 
@@ -176,3 +177,19 @@ Reglas:
   consigue las fuentes.
 - Si los clones no existen en este equipo (`banco-skills/externos/`), las fichas y el mapa siguen
   sirviendo. Para el detalle, propone ejecutar `banco-skills/sincronizar.ps1`.
+
+## 8. Perfil del usuario (`learn-about-me`)
+
+Conocimiento persistente y local sobre el usuario. Es transversal: no es una fase.
+
+1. **Antes de cada fase**, carga los documentos que el mapa de entrega asigna a la skill
+   responsable ([cross-skill-integration.md](../../learn-about-me/methodology/cross-skill-integration.md) §1).
+2. Añade al paquete de entrada un bloque **«Preferencias del usuario»** con las entradas
+   `ACTIVE` aplicables (ID y enunciado) y, aparte y marcadas como tales, las `HYPOTHESIS`
+   relevantes.
+3. Al recibir el resultado, recoge las líneas `CANDIDATA LAM:` y procésalas con
+   `learn-about-me` (validar, registrar o descartar).
+4. Las decisiones que solo aplican a este proyecto se guardan en el proyecto, no en el perfil.
+5. Orden de autoridad: `AGENTS.md` y seguridad > instrucción actual del usuario > decisiones del
+   proyecto > reglas del perfil > preferencias del perfil
+   ([contradiction-resolution.md](../../learn-about-me/methodology/contradiction-resolution.md)).

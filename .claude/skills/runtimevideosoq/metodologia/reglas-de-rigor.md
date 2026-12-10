@@ -1,6 +1,6 @@
 # Reglas de rigor (protocolo anti-alucinación y control de alcance)
 
-Desarrollo operativo del `CLAUDE.md` raíz. Aplica a RuntimeVideosOq, a las cinco skills del
+Desarrollo operativo de `AGENTS.md` (raíz; en Claude Code se carga vía `CLAUDE.md`). Aplica a RuntimeVideosOq, a las cinco skills del
 proyecto y a las guías de `banco-skills/propios/`. Si una skill es más estricta en algún punto,
 manda la skill.
 

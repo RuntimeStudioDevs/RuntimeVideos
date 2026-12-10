@@ -1,0 +1,16 @@
+{
+  "_descripcion": "Fuente canónica de las acciones que exigen confirmación del usuario. La usa adaptadores/generar_adaptadores.py para Claude Code (.claude/settings.json) y Codex (.codex/rules/). No es una barrera de seguridad: AGENTS.md §4 sigue siendo la regla.",
+  "confirmar": [
+    ["git", "push"],
+    ["git", "commit"],
+    ["git", "reset"],
+    ["pip", "install"],
+    ["python", "-m", "pip", "install"],
+    ["npm", "install"],
+    ["winget", "install"],
+    ["yt-dlp"],
+    ["rm"],
+    ["del"],
+    ["Remove-Item"]
+  ]
+}

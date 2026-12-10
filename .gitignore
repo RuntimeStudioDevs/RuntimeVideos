@@ -5,3 +5,7 @@ banco-skills/externos/
 # Entorno Python local de herramientas (faster-whisper, Piper) y modelos descargados.
 .venv/
 herramientas/modelos/
+
+# Perfil personal de learn-about-me: local de cada usuario, nunca se sube.
+.claude/skills/learn-about-me/knowledge/
+.claude/skills/learn-about-me/logs/

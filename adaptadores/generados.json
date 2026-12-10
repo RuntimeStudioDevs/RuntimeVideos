@@ -1,0 +1,20 @@
+{
+  ".agents/agents/runtimevideosoq.md": "b6755ba50db806cb2b2eba40c798fe67827c34f1ad1043d47a6a7b695fb73c9c",
+  ".agents/skills/analisis-visual/SKILL.md": "ca65c4c638fad29b652975b41ca740e1de45fbbfe06104d107f3fcebd236f81e",
+  ".agents/skills/desarrollo-historias/SKILL.md": "ea365733872aec6cc3b7f71d75e79e879d3d1bb048b30712382cfc908f4de4ac",
+  ".agents/skills/edicion-video/SKILL.md": "de7b7ffed169e82af86b99d7466ff2db4d409bdb24495919912380666d2da1ca",
+  ".agents/skills/estilos/SKILL.md": "0bda9a7612fe59a07fce5df678a2b2b0dff14743e14a4f9a34f4a9c81da0abf8",
+  ".agents/skills/generacion-prompts/SKILL.md": "07c376f2d0b0be24eead77d134edce6ba728f912372400b6428660a8426047de",
+  ".agents/skills/learn-about-me/SKILL.md": "0fe5b98c4c2942d21f8024254543d905509301a630f659f623c3a0d1ad6e9d13",
+  ".agents/skills/runtimevideosoq/SKILL.md": "b1c9569b628f90693437e84e216aa24c6d978e43db7f5cbef1ddcecbab0b22a3",
+  ".aider.conf.yml": "362b0d9e0e62b54e4f363bd35d50d006a3df3da34d13b7af054a6841a69fdd65",
+  ".claude/settings.json": "010071f8a1fb658ea50bd0d200315daee3a23bccf2d9ae6906b414e911f952d3",
+  ".codex/agents/runtimevideosoq.toml": "dc08b97ba8fe3bccd0787582933b0ca2c610b2c51208c560b2e1f15047beb427",
+  ".codex/rules/runtimevideos.rules": "cd500fdf171b06e121c9dfedd0ff48d646ea25151365bd1375bf7aef7fb6955a",
+  ".gemini/agents/runtimevideosoq.md": "b6755ba50db806cb2b2eba40c798fe67827c34f1ad1043d47a6a7b695fb73c9c",
+  ".gemini/settings.json": "7b8b6ffcbc620569ad9c0df7dc278d3e41c5dafb9065a8578827241defd4e886",
+  ".github/agents/runtimevideosoq.agent.md": "b6755ba50db806cb2b2eba40c798fe67827c34f1ad1043d47a6a7b695fb73c9c",
+  ".opencode/agents/runtimevideosoq.md": "7114c801379bbf7b717d42ed0e7e848033d466f8ce9e9a6e7a5322f7aeb1957f",
+  ".qwen/settings.json": "7b8b6ffcbc620569ad9c0df7dc278d3e41c5dafb9065a8578827241defd4e886",
+  "CLAUDE.md": "b0eb18c02d34aac4fe01508e051bd53d82c967494e9c5534460ad68a7ce44d79"
+}

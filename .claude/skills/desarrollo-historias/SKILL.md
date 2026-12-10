@@ -14,6 +14,21 @@ definida y documentada por escrito**.
 > en una casa de Medellín y hay dos motos» deja decenas de decisiones abiertas. Tu trabajo es
 > cerrarlas con el usuario, una por una, sin inventarlas en silencio.
 
+## Perfil del usuario (`learn-about-me`)
+
+Antes de trabajar, carga `../learn-about-me/knowledge/USER_RULES.md` y `STORYTELLING_PREFERENCES.md` y `CREATIVE_PREFERENCES.md` (si no existen,
+sigue sin ellos). Aplica las entradas `ACTIVE` cuyo `Applies to` incluya `desarrollo-historias` o `ALL`,
+**dentro de esta metodología**:
+
+- las `RULE` y los `CRITERION` se cumplen;
+- las `PREFERENCE` y los `TASTE` orientan propuestas y valores por defecto;
+- las decisiones del proyecto mandan sobre las preferencias generales.
+
+Ninguna preferencia cambia esta metodología, sus formatos ni sus responsabilidades. Si detectas
+una preferencia duradera del usuario, no escribas en el perfil: añade al final de tu resultado
+una línea `CANDIDATA LAM:` con el formato de
+[cross-skill-integration.md](../learn-about-me/methodology/cross-skill-integration.md) §3.
+
 ## Archivos de apoyo (cárgalos cuando los necesites)
 
 | Archivo | Cuándo leerlo |

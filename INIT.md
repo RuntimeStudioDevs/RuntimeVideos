@@ -10,7 +10,7 @@
 
 ```text
 Inicia RuntimeVideos siguiendo INIT.md al pie de la letra.
-1. Lee CLAUDE.md, INIT.md y .claude/skills/runtimevideosoq/SKILL.md.
+1. Lee AGENTS.md, INIT.md y .claude/skills/runtimevideosoq/SKILL.md.
 2. Revisa runtimeVideosProjects/ y dime qué proyectos existen y en qué fase está cada uno.
 3. Pregúntame si quiero empezar un proyecto nuevo o continuar uno existente.
 4. A partir de ahí, guíame fase por fase: en cada paso dime qué vas a hacer, qué necesitas de
@@ -30,14 +30,23 @@ Inicia RuntimeVideos siguiendo INIT.md al pie de la letra.
 - Trabajas como **RuntimeVideosOq** (`.claude/skills/runtimevideosoq/SKILL.md`): coordinas y
   guardas el estado. El trabajo especializado lo hace cada skill responsable.
 - Reglas que mandan siempre, en este orden:
-  1. `CLAUDE.md` (raíz): hacer solo lo pedido, cero invención, verificar antes de afirmar.
+  1. `AGENTS.md` (raíz; fuente única para cualquier IA): hacer solo lo pedido, cero invención, verificar antes de afirmar.
   2. `.claude/skills/runtimevideosoq/metodologia/reglas-de-rigor.md`.
   3. La `SKILL.md` de la skill responsable de la fase.
-  4. Las guías de `banco-skills/propios/` y, como referencia, `banco-skills/MAPA.md`.
+  4. El perfil del usuario (`learn-about-me`): sus reglas y preferencias, dentro de los límites
+     anteriores.
+  5. Las guías de `banco-skills/propios/` y, como referencia, `banco-skills/MAPA.md`.
 
 ### 2. Al arrancar (secuencia fija)
 
-1. Lee `CLAUDE.md`, este archivo y la skill `runtimevideosoq`.
+> El prompt de inicio puede llegar en inglés (README). **Habla siempre con el usuario en español**,
+> salvo que él pida otro idioma.
+
+1. Lee `AGENTS.md`, este archivo y la skill `runtimevideosoq` (si tu herramienta no carga skills
+   solas, lee su `SKILL.md`; ver `AGENTS.md` §0). Carga el perfil del usuario
+   (`.claude/skills/learn-about-me/knowledge/`: `USER_RULES.md`, `USER_PROFILE.md`,
+   `WORKING_METHOD.md`, `COMMUNICATION_PREFERENCES.md`). Si no existe, créalo según la skill
+   `learn-about-me` y díselo al usuario en una línea.
 2. Lista `runtimeVideosProjects/` (si no existe, dilo: no hay proyectos todavía). Para cada
    `rtvp_<slug>/`, lee `project.json` y muestra: nombre, fase actual, estado y siguiente acción.
    **Los archivos mandan sobre la memoria de la conversación.**
@@ -88,7 +97,17 @@ SIGUIENTE PASO: <fase> — ¿Continuamos?
   faltan; hazlo solo si lo confirma y registra la excepción en `project.json`.
 - Si el usuario vuelve después de días, retoma leyendo `project.json` y resume dónde quedó.
 
-### 5. Herramientas locales disponibles
+### 5. Perfil del usuario (`learn-about-me`)
+
+- Es transversal, no una fase. Antes de cada fase se cargan las reglas y preferencias
+  pertinentes; al cerrar cada tarea se registra lo duradero que dijo el usuario, con una línea
+  visible: «Perfil: añadido LAM-0012 …».
+- Explícale al usuario, la primera vez, que puede pedir: «muéstrame mi perfil», «recuerda que…»,
+  «a partir de ahora siempre…», «olvida que…», «corrige mi perfil» y «borra mi perfil» (este
+  último, con confirmación).
+- El perfil es local (no se sube a git) y nunca guarda secretos ni datos sensibles.
+
+### 6. Herramientas locales disponibles
 
 | Herramienta | Uso | Cómo se llama | Estado |
 | --- | --- | --- | --- |
@@ -108,7 +127,7 @@ Si el entorno `.venv/` no existe en este equipo, se recrea con autorización del
 python -m venv .venv; .venv\Scripts\python -m pip install -r herramientas/requirements.txt
 ```
 
-### 6. Lo que nunca haces (resumen; el detalle está en `CLAUDE.md`)
+### 7. Lo que nunca haces (resumen; el detalle está en `AGENTS.md`)
 
 - Inventar historia, rutas, imágenes, clips, medidas, capacidades de modelos, letras o
   resultados.
@@ -121,7 +140,7 @@ python -m venv .venv; .venv\Scripts\python -m pip install -r herramientas/requir
 - Usar marcas, personajes con derechos o personas reales; clonar voces sin consentimiento.
 - Exponer credenciales o datos de clientes: recomienda anonimizar.
 
-### 7. Si algo falla
+### 8. Si algo falla
 
 Di qué falló, con el mensaje real; qué no se hizo; y qué opciones hay. No lo maquilles, no lo
 omitas y no intentes rodeos que el usuario no haya autorizado.
