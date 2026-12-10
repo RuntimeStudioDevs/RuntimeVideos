@@ -27,12 +27,25 @@ ARCHIVO_JSON = os.path.join(CARPETA_CONFIG, "claves.json")
 PREFIJO = "RuntimeVideos/"
 ENTROPIA = b"RuntimeVideos-claves-v1"
 
-# Claves que usa el proyecto (banco-skills/propios/limites-de-modelos-de-analisis.md).
-CLAVES = {
-    "GROQ_API_KEY": "Groq API (motor groq de analisis-visual)",
-    "GEMINI_API_KEY": "Gemini API (motor gemini de analisis-visual)",
-    "GOOGLE_API_KEY": "Gemini API, nombre alternativo (si existen las dos, tiene prioridad)",
-}
+# Claves que usa el proyecto (todas opcionales; cada usuario configura solo los proveedores que use).
+# Referencias: banco-skills/propios/limites-de-modelos-de-{analisis,imagen,video}.md
+GRUPOS_CLAVES = [
+    ("Análisis y Gemini (analisis-visual / generacion-medios)", [
+        ("GROQ_API_KEY", "Groq API (motor groq de analisis-visual)"),
+        ("GEMINI_API_KEY", "Gemini API (analisis-visual y generacion-medios; imágenes requieren facturación)"),
+        ("GOOGLE_API_KEY", "Gemini API, nombre alternativo (si existen ambas, tiene prioridad)"),
+    ]),
+    ("Generación de imágenes y video (generacion-medios, BYOK)", [
+        ("CLOUDFLARE_API_TOKEN", "Cloudflare Workers AI — API Token (FLUX.1 [schnell], 10.000 Neurons/día gratis)"),
+        ("CLOUDFLARE_ACCOUNT_ID", "Cloudflare Workers AI — Account ID (requerido junto a CLOUDFLARE_API_TOKEN)"),
+        ("POLLINATIONS_API_KEY", "Pollinations.ai — clave sk_ (imágenes y video, enter.pollinations.ai)"),
+        ("FAL_KEY", "Fal.ai — agregador de imágenes y video (FLUX, LTX, Wan, Kling; pago por uso)"),
+        ("REPLICATE_API_TOKEN", "Replicate — agregador de imágenes y video (pago por uso)"),
+        ("LTX_API_KEY", "Lightricks LTX API v2 — video LTX-2.5 con audio nativo (pago por segundo)"),
+    ]),
+]
+
+CLAVES = {nombre: desc for _grupo, items in GRUPOS_CLAVES for nombre, desc in items}
 
 ES_WINDOWS = os.name == "nt"
 
@@ -326,9 +339,11 @@ def mascara(valor):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) == 2 and sys.argv[1] == "estado":
         for n, para in CLAVES.items():
             f = estado(n)
-            print(f"{n:16} {'/'.join(f) if f else 'NO CONFIGURADA':30} {para}")
+            print(f"{n:24} {'/'.join(f) if f else 'NO CONFIGURADA':30} {para}")
     else:
         print(__doc__)

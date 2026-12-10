@@ -247,7 +247,7 @@ def _resumen(r):
             print("  - " + a)
     print("\nCLAVES API (solo fuentes, nunca valores)")
     for n, c in r["claves"].items():
-        print(f"  {n:16} {'/'.join(c['fuentes']) or 'NO CONFIGURADA'}")
+        print(f"  {n:24} {'/'.join(c['fuentes']) or 'NO CONFIGURADA'}")
     print("\nPROYECTOS")
     for p in r["proyectos"]:
         print(f"  {p['project_id']:36} {p['fase_actual']:10} {p['estado']}")

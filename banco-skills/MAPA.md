@@ -20,7 +20,9 @@ NUNCA/SIEMPRE y controles PASS/FAIL. Los comandos de FFmpeg que citan se probaro
 
 | Fase o skill | Cuándo | Guía |
 | --- | --- | --- |
-| Todas | Antes de configurar un modelo o afirmar lo que puede hacer | [limites-de-modelos-de-video.md](propios/limites-de-modelos-de-video.md) |
+| Todas | Antes de configurar un modelo de video o afirmar lo que puede hacer | [limites-de-modelos-de-video.md](propios/limites-de-modelos-de-video.md) |
+| 03 · `generacion-medios` | Antes de generar imágenes o adaptar grids a modelos de imagen por API | [limites-de-modelos-de-imagen.md](propios/limites-de-modelos-de-imagen.md) |
+| 00R `analisis-visual` | Antes de configurar Gemini API o Groq API para análisis | [limites-de-modelos-de-analisis.md](propios/limites-de-modelos-de-analisis.md) |
 | 01 `desarrollo-historias` | La historia es un comercial | [estructuras-de-comercial.md](propios/estructuras-de-comercial.md) |
 | 01 `desarrollo-historias` | Elegir formato 9:16 o 16:9; comedia visual; animación infantil; historias en español | [formatos-y-generos.md](propios/formatos-y-generos.md) |
 | 01 `desarrollo-historias` · 05 | El video es un videoclip guiado por una canción | [videoclip-guiado-por-cancion.md](propios/videoclip-guiado-por-cancion.md) |

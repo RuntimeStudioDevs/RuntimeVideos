@@ -271,27 +271,51 @@ class Panel(tk.Tk):
         f = ttk.Frame(self.nb, padding=8)
         self.nb.add(f, text="Claves API")
         self._etiqueta(f, foreground="#475467", text=(
+            "Cada usuario aporta solo las claves de los proveedores que quiera usar (BYOK). "
             "Se guardan cifradas por Windows para tu usuario: en el Administrador de credenciales y, "
-            "como respaldo, en configuracion/claves.json (cifrado, fuera de git). Usa solo claves de la "
-            "cuenta corporativa aprobada (AGENTS.md §5). Una variable de entorno nueva solo la ven los "
-            "programas que abras después.")).pack(fill="x", pady=(0, 8))
+            "como respaldo, en configuracion/claves.json (cifrado, fuera de git). "
+            "Revisa la privacidad de cada proveedor (AGENTS.md §5).")).pack(fill="x", pady=(0, 6))
+
+        cont = ttk.Frame(f)
+        cont.pack(fill="both", expand=True)
+        canvas = tk.Canvas(cont, highlightthickness=0, borderwidth=0)
+        sb = ttk.Scrollbar(cont, orient="vertical", command=canvas.yview)
+        interior = ttk.Frame(canvas)
+        win_id = canvas.create_window((0, 0), window=interior, anchor="nw")
+        canvas.configure(yscrollcommand=sb.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        sb.pack(side="right", fill="y")
+
+        interior.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win_id, width=e.width))
+
+        def _wheel(e):
+            if canvas.winfo_exists():
+                canvas.yview_scroll(int(-1 * (e.delta / 120)), "units")
+
+        canvas.bind("<Enter>", lambda e: canvas.bind_all("<MouseWheel>", _wheel))
+        canvas.bind("<Leave>", lambda e: canvas.unbind_all("<MouseWheel>"))
+
         self.claves_ui = {}
-        for nombre, para in credenciales.CLAVES.items():
-            caja = ttk.LabelFrame(f, text=nombre, padding=6)
-            caja.pack(fill="x", pady=4)
-            ttk.Label(caja, text=para, foreground="#475467").grid(row=0, column=0, columnspan=4, sticky="w")
-            lbl = ttk.Label(caja, text="")
-            lbl.grid(row=1, column=0, columnspan=4, sticky="w", pady=2)
-            ent = ttk.Entry(caja, show="•", width=34)
-            ent.grid(row=2, column=0, columnspan=2, sticky="we", pady=2)
-            v_json = tk.BooleanVar(value=True)
-            v_var = tk.BooleanVar(value=False)
-            ttk.Checkbutton(caja, text="Respaldo JSON cifrado", variable=v_json).grid(row=3, column=0, sticky="w")
-            ttk.Checkbutton(caja, text="Variable de entorno", variable=v_var).grid(row=3, column=1, sticky="w")
-            ttk.Button(caja, text="Guardar", command=lambda n=nombre: self._guardar_clave(n)).grid(row=2, column=2, padx=4)
-            ttk.Button(caja, text="Borrar", command=lambda n=nombre: self._borrar_clave(n)).grid(row=2, column=3)
-            caja.columnconfigure(0, weight=1)
-            self.claves_ui[nombre] = (lbl, ent, v_json, v_var)
+        grupos = getattr(credenciales, "GRUPOS_CLAVES", [("Claves API", list(credenciales.CLAVES.items()))])
+        for titulo, items in grupos:
+            ttk.Label(interior, text=titulo, font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(6, 2))
+            for nombre, para in items:
+                caja = ttk.LabelFrame(interior, text=nombre, padding=6)
+                caja.pack(fill="x", pady=3, padx=(0, 4))
+                self._etiqueta(caja, text=para, foreground="#475467").grid(row=0, column=0, columnspan=4, sticky="we")
+                lbl = ttk.Label(caja, text="")
+                lbl.grid(row=1, column=0, columnspan=4, sticky="w", pady=2)
+                ent = ttk.Entry(caja, show="•", width=30)
+                ent.grid(row=2, column=0, columnspan=2, sticky="we", pady=2)
+                v_json = tk.BooleanVar(value=True)
+                v_var = tk.BooleanVar(value=False)
+                ttk.Checkbutton(caja, text="Respaldo JSON cifrado", variable=v_json).grid(row=3, column=0, sticky="w")
+                ttk.Checkbutton(caja, text="Variable de entorno", variable=v_var).grid(row=3, column=1, sticky="w")
+                ttk.Button(caja, text="Guardar", command=lambda n=nombre: self._guardar_clave(n)).grid(row=2, column=2, padx=4)
+                ttk.Button(caja, text="Borrar", command=lambda n=nombre: self._borrar_clave(n)).grid(row=2, column=3)
+                caja.columnconfigure(0, weight=1)
+                self.claves_ui[nombre] = (lbl, ent, v_json, v_var)
 
     def _pintar_claves(self):
         for nombre, (lbl, _ent, _j, _v) in self.claves_ui.items():

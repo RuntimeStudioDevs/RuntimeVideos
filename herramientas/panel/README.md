@@ -11,7 +11,7 @@ crea un acceso directo en el escritorio o ánclalo a la barra de tareas.
 | Pestaña | Qué hace |
 | --- | --- |
 | Herramientas | Estado y versión de cada herramienta (obligatorias, recomendadas, opcionales), avisos (por ejemplo, dos FFmpeg en el PATH) y botón **Instalar…**, que muestra antes el comando y el tamaño |
-| Claves API | Guarda, muestra (enmascarada) y borra las claves de Groq y Gemini |
+| Claves API | Guarda, muestra (enmascarada) y borra las claves BYOK de análisis (Groq, Gemini) y de generación de imágenes/video (Cloudflare, Pollinations, Fal.ai, Replicate, LTX) |
 | Proyectos | Proyectos de `runtimeVideosProjects/` con su fase y estado; abrir la carpeta y copiar la frase para retomarlo en tu agente de IA. **Solo lectura:** nunca modifica `project.json` |
 | Ubicaciones | Carpetas locales (proyectos, perfil, `.venv`, modelos, externos, configuración) con su tamaño |
 
@@ -19,17 +19,19 @@ No sondea en segundo plano: comprueba al abrir y al pulsar **Actualizar**.
 
 ## Claves API: dónde se guardan
 
-Por orden de lectura (lo usa `analisis-visual/scripts/motor_externo.py`):
+Por orden de lectura (lo usan `analisis-visual/scripts/motor_externo.py` y `generacion-medios/scripts/`):
 
-1. **Administrador de credenciales de Windows**, con los destinos `RuntimeVideos/GROQ_API_KEY`,
-   `RuntimeVideos/GEMINI_API_KEY` y `RuntimeVideos/GOOGLE_API_KEY`.
+1. **Administrador de credenciales de Windows**, con el prefijo `RuntimeVideos/<NOMBRE>` para:
+   - Análisis / Gemini: `GROQ_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`.
+   - Imágenes y video (BYOK): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
+     `POLLINATIONS_API_KEY`, `FAL_KEY`, `REPLICATE_API_TOKEN`, `LTX_API_KEY`.
 2. **`configuracion/claves.json`**: respaldo cifrado con DPAPI para tu usuario de Windows. Está
    en `.gitignore`, y en otra cuenta u otro equipo no se puede descifrar.
 3. **Variable de entorno**: opcional. El panel la escribe en tus variables de usuario si marcas
    la casilla, y solo la ven los programas que abras después.
 
-Las claves nunca se guardan en texto plano ni se muestran completas. Usa solo claves de la cuenta
-corporativa aprobada (`AGENTS.md` §5).
+Las claves nunca se guardan en texto plano ni se muestran completas. Cada usuario configura solo los
+proveedores que quiera utilizar y respeta la política de privacidad de cada plataforma (`AGENTS.md` §5).
 
 ## Sin ventana (agentes y skills)
 

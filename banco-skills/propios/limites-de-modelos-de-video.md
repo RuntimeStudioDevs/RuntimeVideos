@@ -26,6 +26,7 @@
 | Alibaba Wan 3.0 (`wan3.0-video`, preview) [W1][W2] | 30 s (2–30 s o `-1`) | Sí | Hasta 10 | Sí | No documentado | Sí (diálogo, SFX, música) | Sí: timestamps "(0:00 - 0:03)", 4–6 s por plano |
 | Luma Ray3.2 (`ray-3.2`) [L1][L2] | 10 s (5 o 10 s) | Sí | No (no hay referencia de personaje documentada) | Sí (`start_frame`/`end_frame`; keyframes) | No mencionado | **No** (text2video/image2video) | DESCONOCIDO |
 | Pika 2.5 / Pika H3 Flex [P1][P2] | DESCONOCIDO (H3 Flex: clips 5–15 s) | DESCONOCIDO | DESCONOCIDO | Pikaframes: 2–5 imágenes | DESCONOCIDO | H3 Flex: sí; 2.5: DESCONOCIDO | Video Studio: multi-shot hasta 30 s "con modelos compatibles" |
+| Lightricks LTX-2.5 (`ltx-2-5-fast` / `ltx-2-5-pro`) [LX1][LX2] | Fast: hasta 20 s (típ. 5–20 s); Pro: ~10 s | DESCONOCIDO (por `resolution`, p. ej. `1920x1080`) | Imagen inicial (`image_uri`); multi-ref: DESCONOCIDO | Imagen inicial (`image-to-video`); último fotograma: DESCONOCIDO en API v2 | DESCONOCIDO | Sí (sincronizado nativo) | Fast: multi-shot reportado; sintaxis exacta: DESCONOCIDO |
 
 ## Detalle por modelo
 
@@ -196,6 +197,42 @@ Fuentes:
 - [P1] https://pika.art — consultado 2026-12-09
 - [P2] https://pika.art/faq — consultado 2026-12-09
 
+### 10. Lightricks — LTX-2.5 (verificado 2026-12-10)
+
+| Punto | Valor |
+|---|---|
+| 1. Versión y acceso | `ltx-2-5-fast` y `ltx-2-5-pro` vía API oficial `https://api.ltx.io` (auth `Authorization: Bearer $LTX_API_KEY`) y vía agregadores (Fal.ai, Replicate) [LX1][LX2]. |
+| 2. Duración y extensión | Fast: típico 5–20 s; Pro: hasta ~10 s (verificar límites exactos en cuenta). Extensión: DESCONOCIDO [LX1][LX2]. |
+| 3. Resolución y formato | Fast: hasta 4K (`720p`, `1080p`, `1440p`, `4K`); Pro: hasta `1080p` (`1920x1080`). Soporte exacto de 9:16 en API v2 (`1080x1920`): DESCONOCIDO [LX1][LX2]. |
+| 4. Modos de entrada | `POST /v2/text-to-video` y `POST /v2/image-to-video` (`image_uri`, `prompt`, `model`, `duration`, `resolution`). Trabajo asíncrono (`202 Accepted` + polling `GET` hasta `status == "completed"` y `result.video_url`) [LX1]. |
+| 5. Consistencia de personaje | Imagen inicial (`image_uri`) en `image-to-video`. Múltiples imágenes de referencia de sujeto: DESCONOCIDO [LX1]. |
+| 6. Negativo | DESCONOCIDO. |
+| 7. Audio nativo | Sí, audio sincronizado en una sola pasada [LX1][LX2]. |
+| 8. Límite de prompt | DESCONOCIDO. |
+| 9. Multi-shot / timestamps | Reportado en variante Fast; sintaxis oficial de timecodes: DESCONOCIDO [LX2]. |
+| 10. Precio y créditos | Facturación por segundo de video generado: referencia ~$0,09–$0,30/s en Fast (720p→4K) y ~$0,12–$0,17/s en Pro (720p–1080p) [LX2]. Créditos de bienvenida exactos al registrarse: DESCONOCIDO. |
+
+Fuentes:
+- [LX1] https://ltx.io / API v2 (`https://api.ltx.io`) — consultado 2026-12-10
+- [LX2] Documentación de precios y variantes LTX-2.5 (Lightricks / socios API) — consultado 2026-12-10
+
+## Agregadores REST y opciones web (verificado 2026-12-10)
+
+Además de las APIs directas de cada fabricante, `generacion-medios` (`scripts/generar_video.py`) soporta los siguientes agregadores BYOK:
+
+| Plataforma | Autenticación | Endpoint / flujo REST | Modelos típicos | Notas de costo / uso |
+| --- | --- | --- | --- | --- |
+| **Fal.ai** [AG1] | `Authorization: Key $FAL_KEY` | Cola asíncrona `POST https://queue.fal.run/{model_id}` → polling `status_url` → `response_url` | LTX, Kling, Wan, FLUX, etc. | Pago por uso (sin cobro por errores 5xx ni espera). Algunos créditos promocionales solo aplican en Playground web. |
+| **Replicate** [AG2] | `Authorization: Bearer $REPLICATE_API_TOKEN` | `POST https://api.replicate.com/v1/models/{owner}/{name}/predictions` (o `/v1/predictions`) + `Prefer: wait` o polling `GET` | LTX, Wan, FLUX y modelos comunitarios | Pago por segundo de GPU o por unidad; no cobra fallos. Pruebas iniciales limitadas, luego exige método de pago. |
+| **Pollinations.ai** [AG3] | `Authorization: Bearer $POLLINATIONS_API_KEY` | `GET https://gen.pollinations.ai/video/{prompt_url_encoded}` | Según `GET /v1/models` | Créditos **Pollen** + uso base fair-use. Prompts largos limitados por longitud de URL. |
+| **Hugging Face Spaces (ZeroGPU)** [AG4] | Web (solo modo **Manual**) | `https://huggingface.co/spaces` | Spaces públicos de LTX / Wan / FLUX | ~3,5–5 min GPU/día gratis (por tiempo reservado). No recomendado para automatización en lote; descargar clips y depositarlos en `FinalClips/`. |
+
+Fuentes:
+- [AG1] https://docs.fal.ai/model-apis/model-endpoints/queue y https://fal.ai/pricing — consultado 2026-12-10
+- [AG2] https://replicate.com/docs/reference/http y https://replicate.com/pricing — consultado 2026-12-10
+- [AG3] https://pollinations.ai y https://enter.pollinations.ai — consultado 2026-12-10
+- [AG4] https://huggingface.co/docs/hub/spaces-zerogpu — consultado 2026-12-10
+
 ## Mecanismos de consistencia de personaje por modelo
 
 | Modelo | Mecanismo oficial | Máx. refs | Recomendaciones oficiales sobre las imágenes de referencia |
@@ -221,3 +258,4 @@ Fuentes:
 - **Wan 3.0:** campo de negativo; recomendaciones de vistas/fondo; app; política; estado GA (hoy preview).
 - **Luma Ray3.2:** discrepancia de keyframes (64 en API vs 16 en producto); máximo de extensión; negativo; multi-shot; política.
 - **Pika 2.5 / H3 Flex:** duración, resolución, formatos, número de referencias, negativo, límite de prompt, audio de 2.5, política (las fuentes oficiales no lo detallan).
+- **Lightricks LTX-2.5:** soporte exacto de 9:16 (`1080x1920`) en API v2, referencias múltiples, campo negativo, límite de prompt, sintaxis multi-shot y créditos exactos de bienvenida.
