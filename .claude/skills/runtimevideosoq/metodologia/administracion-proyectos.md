@@ -70,6 +70,8 @@ Para peticiones como «continuemos el proyecto» o «sigamos»:
    | --- | --- |
    | `IN_PROGRESS` en la Fase 01 | Leer `02_historia/ficha_trabajo.md` y pedir a `desarrollo-historias` que continúe desde la etapa pendiente, sin repetir preguntas respondidas |
    | `AWAITING_EXTERNAL_ASSET` en la Fase 03 | Preguntar qué imágenes ya se generaron y registrarlas |
+   | `AWAITING_EXTERNAL_ASSET` en la Fase 05 | Preguntar si ya terminó de depositar los clips en `FinalClips/`; no empezar a editar sin su confirmación |
+   | `IN_PROGRESS` en la Fase 05 | Leer `06_edicion/` (inventario, plan y exportaciones) y retomar desde el último paso de `edicion-video` registrado en los logs |
    | `AWAITING_USER` | Repetir solo la pregunta pendiente |
    | `NEEDS_REVISION` | Mostrar los problemas y devolverlos a la skill responsable |
    | `COMPLETED` | Comprobar las dependencias de la siguiente fase y empezarla |
@@ -97,7 +99,10 @@ Antes de regenerar, calcula qué depende de lo que cambia:
 | Estilo (nueva versión) | `estilo_seleccionado.json` (nueva versión) → **todos** los prompts de imagen y referencias → todos los clips → validación |
 | Duración de clip o modelo de video | `configuracion.json` → `plan_clips.json` → todos los prompts de clip → continuidad → validación |
 | Una sola imagen de referencia | Su registro → clips que la usan (solo la sección C, salvo que cambie el aspecto) |
-| Un solo prompt de clip | Ese clip → continuidad con el anterior y el siguiente |
+| Un solo prompt de clip | Ese clip → continuidad con el anterior y el siguiente → si ya hay edición: el clip regenerado en `FinalClips/`, su análisis, los segmentos del plan que lo usan, la línea de tiempo y un nuevo render |
+| Un clip regenerado en `FinalClips/` | Inventario (nueva huella SHA-256, con aviso de cambio) → su análisis visual → segmentos del plan → línea de tiempo → render nuevo → validación |
+| Música | `estructura_musical.json` → sincronizaciones del plan → línea de tiempo → render nuevo → validación |
+| Plan de edición (corte, color, audio) | `plan_edicion.json` (nueva versión) → `timeline.json` → render nuevo → validación |
 
 Procedimiento:
 

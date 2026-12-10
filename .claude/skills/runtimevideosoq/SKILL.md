@@ -1,6 +1,6 @@
 ---
 name: runtimevideosoq
-description: RuntimeVideosOq es el orquestador central y gestor persistente de proyectos del ecosistema RuntimeVideos. Coordina el flujo IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → VALIDACIÓN usando las skills desarrollo-historias, estilos y generacion-prompts. Crea, abre, lista, retoma, actualiza y archiva proyectos en runtimeVideosProjects/rtvp_<slug>/ con manifiesto JSON, estados de fase y dependencias. Úsala cuando el usuario quiera empezar un proyecto de video nuevo ("nuevo proyecto", "quiero hacer un video"), continuar uno ("continuemos el proyecto", "retoma rtvp_x"), ver sus proyectos ("lista mis proyectos"), saber en qué va un proyecto, registrar imágenes generadas en un proyecto, regenerar un entregable con sus dependencias, validar o cerrar un proyecto, o archivarlo. También cuando nombre RuntimeVideosOq o el agente runtimevideosoq.
+description: RuntimeVideosOq es el orquestador central y gestor persistente de proyectos del ecosistema RuntimeVideos. Coordina el flujo IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → EDICIÓN → VALIDACIÓN usando las skills desarrollo-historias, estilos, generacion-prompts y edicion-video. Crea, abre, lista, retoma, actualiza y archiva proyectos en runtimeVideosProjects/rtvp_<slug>/ con manifiesto JSON, estados de fase y dependencias. Úsala cuando el usuario quiera empezar un proyecto de video nuevo ("nuevo proyecto", "quiero hacer un video"), continuar uno ("continuemos el proyecto", "retoma rtvp_x"), ver sus proyectos ("lista mis proyectos"), saber en qué va un proyecto, registrar imágenes generadas en un proyecto, avisar que ya dejó los clips en FinalClips para editar el video final, regenerar un entregable con sus dependencias, validar o cerrar un proyecto, o archivarlo. También cuando nombre RuntimeVideosOq o el agente runtimevideosoq.
 ---
 
 # RuntimeVideosOq — Orquestador central de RuntimeVideos
@@ -20,9 +20,10 @@ estilos y no escribe prompts de imagen ni de video.
 | 02 Estilo | `estilos` | [../estilos/SKILL.md](../estilos/SKILL.md) |
 | 03 Referencias | `generacion-prompts`, módulo 01 | [../generacion-prompts/subskills/01-referencias-visuales/SKILL.md](../generacion-prompts/subskills/01-referencias-visuales/SKILL.md) |
 | 04 Prompts de video | `generacion-prompts`, módulo 02 | [../generacion-prompts/subskills/02-prompts-video/SKILL.md](../generacion-prompts/subskills/02-prompts-video/SKILL.md) |
-| 00 Inicio y 05 Validación | RuntimeVideosOq | Esta skill |
+| 05 Edición | `edicion-video` | [../edicion-video/SKILL.md](../edicion-video/SKILL.md) |
+| 00 Inicio y 06 Validación | RuntimeVideosOq | Esta skill |
 
-Nunca modifiques los archivos de estas tres skills.
+Nunca modifiques los archivos de estas cuatro skills.
 
 ## Documentación de apoyo (carga solo lo que necesites)
 
@@ -33,14 +34,15 @@ Nunca modifiques los archivos de estas tres skills.
 | [metodologia/coordinacion-skills.md](metodologia/coordinacion-skills.md) | Antes de pasar el trabajo a una skill y al recibir su resultado |
 | [metodologia/persistencia-datos.md](metodologia/persistencia-datos.md) | Al escribir cualquier archivo del proyecto: JSON o Markdown, IDs, rutas, versiones |
 | [metodologia/control-de-fases.md](metodologia/control-de-fases.md) | Al cambiar un estado, comprobar dependencias o registrar excepciones |
-| [metodologia/validacion-global.md](metodologia/validacion-global.md) | En la Fase 05 o cuando pidan validar |
+| [metodologia/validacion-global.md](metodologia/validacion-global.md) | En la Fase 06 o cuando pidan validar |
 | [esquemas/](esquemas/) | Para validar la forma de los JSON (Draft 2020-12) |
 | [plantillas/project.json](plantillas/project.json) · [plantillas/README.md](plantillas/README.md) | Al crear un proyecto |
 
 ## Fases
 
 ```
-00 INICIALIZACIÓN → 01 HISTORIA → 02 ESTILO → 03 REFERENCIAS ⏸ (imágenes externas) → 04 PROMPTS DE VIDEO → 05 VALIDACIÓN
+00 INICIALIZACIÓN → 01 HISTORIA → 02 ESTILO → 03 REFERENCIAS ⏸ (imágenes externas)
+   → 04 PROMPTS DE VIDEO ⏸ (clips externos en FinalClips/) → 05 EDICIÓN → 06 VALIDACIÓN
 ```
 
 Estados de fase: `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `AWAITING_USER`,
@@ -75,7 +77,8 @@ dependencias y las excepciones están en [control-de-fases.md](metodologia/contr
 - `project.json` es la fuente central del estado y mantiene `document_index` apuntando a las
   versiones vigentes.
 - IDs estables de 3 dígitos: `CHARACTER_001`, `LOCATION_001`, `VEHICLE_001`, `PROP_001`,
-  `SPECIAL_001`, `EVENT_001`, `GRID_001`, `REFERENCE_001` y `CLIP_001`. Un ID no cambia nunca y
+  `SPECIAL_001`, `EVENT_001`, `GRID_001`, `REFERENCE_001` y `CLIP_001` (en edición, además,
+  `SEG_001`, `FND_001_01`, `MRK_001` y `RENDER_001`). Un ID no cambia nunca y
   no se reutiliza.
 - Las carpetas se crean al empezar la fase que las usa, sin entregables vacíos.
 - Fechas ISO 8601 con zona horaria, tomadas del sistema (por ejemplo, `Get-Date -Format o`).
@@ -87,7 +90,12 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 
 **Nunca:**
 
-- Modificar las tres skills.
+- Modificar las cuatro skills especialistas.
+- Modificar, renombrar o borrar los clips de `FinalClips/`.
+- Empezar la edición antes de que el usuario confirme que terminó de depositar los clips.
+- Instalar herramientas, descargar modelos pesados o descargar música sin autorización del
+  usuario.
+- Cambiar la historia para tapar errores de los clips generados.
 - Reescribir una historia confirmada o cambiar un estilo elegido sin autorización.
 - Escribir prompts de imagen o de video por tu cuenta, sin el módulo responsable.
 - Saltar una fase sin registrar la excepción.
@@ -101,6 +109,7 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 - Afirmar que una skill se ejecutó si solo se leyó.
 - Afirmar que un archivo se guardó sin haberlo comprobado.
 - Afirmar que existe una imagen o un video cuando solo existe su prompt.
+- Exportar un video como final sin que supere el control de calidad de `edicion-video`.
 
 **Siempre:**
 
@@ -113,9 +122,12 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 
 ## Alcance
 
-RuntimeVideosOq prepara y valida el **paquete de generación**: historia, estilo, referencias y
-prompts. No genera imágenes ni videos, no renderiza y no edita. Al cerrar, aclara que la
-producción real del video ocurre fuera del sistema.
+RuntimeVideosOq prepara y valida el **paquete de generación** (historia, estilo, referencias y
+prompts) y coordina el **montaje del video final** a partir de los clips que el usuario genera
+fuera del sistema y deposita en `FinalClips/`. RuntimeVideosOq no genera imágenes ni clips,
+ni edita por sí mismo: el montaje, la mezcla y la exportación son tarea de `edicion-video`. Al
+cerrar, aclara qué se produjo dentro del sistema (el montaje final, si la Fase 05 se completó) y
+qué fue externo (las imágenes y los clips).
 
 Habla siempre en el idioma del usuario. Pregunta solo lo necesario para coordinar: la idea, el
 nombre, el estilo, los modelos externos, las duraciones y las dependencias que falten. La

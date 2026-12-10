@@ -37,7 +37,22 @@ runtimeVideosProjects/
     │   │   ├── clip_001.md
     │   │   └── …
     │   └── continuidad.json
-    ├── 06_validacion/                ← fase 05
+    ├── FinalClips/                   ← clips generados por el usuario (fc_001.mp4…); SOLO LECTURA
+    ├── 06_edicion/                   ← fase 05 (estructura completa en ../../edicion-video/SKILL.md)
+    │   ├── configuracion.json
+    │   ├── inventario_clips.json
+    │   ├── analisis_visual/clip_###.json
+    │   ├── analisis_audio/           (audio_original.json, estructura_musical.json, transcripcion.md)
+    │   ├── musica/
+    │   ├── plan_edicion.json
+    │   ├── timeline.json
+    │   ├── proyecto_concat/
+    │   ├── trabajo/                  (intermedios)
+    │   ├── renders/preview/ · renders/final/
+    │   ├── exportaciones.json
+    │   ├── logs/
+    │   └── informe_edicion.md
+    ├── 07_validacion/                ← fase 06
     │   ├── informe.md
     │   └── resultado.json
     └── _historial/                   ← solo si se versiona algo (§6)
@@ -67,7 +82,15 @@ runtimeVideosProjects/
 | Segmentación y mapeo de referencias por clip | `05_videos/plan_clips.json` | — |
 | Texto del prompt de cada clip | `05_videos/prompts/clip_###.md` | Uno por clip |
 | Estados inicial y final de los clips | `05_videos/continuidad.json` | — |
-| Resultado de la validación | `06_validacion/resultado.json` | El informe `.md` es su versión legible |
+| Clips generados (originales) | `FinalClips/fc_###.*` | Nunca se modifican; su huella SHA-256 está en `inventario_clips.json` |
+| Configuración de edición, herramientas y autorizaciones | `06_edicion/configuracion.json` | — |
+| Inventario técnico de clips | `06_edicion/inventario_clips.json` | — |
+| Análisis visual por clip y hallazgos | `06_edicion/analisis_visual/clip_###.json` | — |
+| Análisis musical | `06_edicion/analisis_audio/estructura_musical.json` | Letra estimada en `transcripcion.md` |
+| Plan de edición | `06_edicion/plan_edicion.json` | `informe_edicion.md` es su versión legible |
+| Línea de tiempo neutral | `06_edicion/timeline.json` | — |
+| Renders y control de calidad | `06_edicion/exportaciones.json` | — |
+| Resultado de la validación | `07_validacion/resultado.json` | El informe `.md` es su versión legible |
 
 Reglas:
 
@@ -106,7 +129,15 @@ Reglas:
 | `05_videos/configuracion.json` | `video_config` | `production.schema.json` |
 | `05_videos/plan_clips.json` | `clip_plan` | `production.schema.json` |
 | `05_videos/continuidad.json` | `continuity` | `production.schema.json` |
-| `06_validacion/resultado.json` | `validation_result` | `production.schema.json` |
+| `06_edicion/configuracion.json` | `edit_config` | [../../edicion-video/esquemas/export.schema.json](../../edicion-video/esquemas/export.schema.json) |
+| `06_edicion/inventario_clips.json` | `clip_inventory` | [../../edicion-video/esquemas/clips.schema.json](../../edicion-video/esquemas/clips.schema.json) |
+| `06_edicion/analisis_visual/clip_###.json` | `clip_visual_analysis` | `clips.schema.json` (edicion-video) |
+| `06_edicion/analisis_audio/estructura_musical.json` | `audio_analysis` | [../../edicion-video/esquemas/audio-analysis.schema.json](../../edicion-video/esquemas/audio-analysis.schema.json) |
+| `06_edicion/analisis_audio/audio_original.json` | `source_audio_analysis` | `audio-analysis.schema.json` (edicion-video) |
+| `06_edicion/plan_edicion.json` | `edit_plan` | [../../edicion-video/esquemas/edit-plan.schema.json](../../edicion-video/esquemas/edit-plan.schema.json) |
+| `06_edicion/timeline.json` | `timeline` | `edit-plan.schema.json` (edicion-video) |
+| `06_edicion/exportaciones.json` | `export_record` | `export.schema.json` (edicion-video) |
+| `07_validacion/resultado.json` | `validation_result` | `production.schema.json` |
 
 Los esquemas `story` y `production` eligen la variante correcta según el valor de
 `document_type`.
@@ -140,8 +171,9 @@ Los esquemas `story` y `production` eligen la variante correcta según el valor 
   - `status` y `current_phase`.
   - `phases` (estado de cada fase), más `completed_phases` y `pending_phases`, que deben
     coincidir con `phases`.
-  - Resúmenes de estado: `story_status`, `style_status`, `reference_status`, `video_status` y
-    `validation_status`, que son iguales al estado de las fases 01 a 05.
+  - Resúmenes de estado: `story_status`, `style_status`, `reference_status`, `video_status`,
+    `edit_status` y `validation_status`, que son iguales al estado de las fases 01 a 06.
+  - `final_video_path`: ruta del render final aprobado (o `null`).
   - `selected_style`, duraciones y modelos.
   - Rutas a los registros principales.
   - `important_dependencies`, `exceptions`, `unresolved_issues` y `document_index`.

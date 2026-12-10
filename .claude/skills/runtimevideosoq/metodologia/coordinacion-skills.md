@@ -1,6 +1,6 @@
 # Coordinación de skills
 
-Cómo RuntimeVideosOq carga las tres skills especialistas, les pasa el contexto del proyecto y recibe
+Cómo RuntimeVideosOq carga las cuatro skills especialistas, les pasa el contexto del proyecto y recibe
 sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodología.
 
 ---
@@ -13,6 +13,7 @@ sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodol
 | `estilos` | Identidad visual: rasgos fijos y variables | Estilo elegido y contexto de la historia | Ficha del estilo (solo lectura) |
 | `generacion-prompts` módulo 01 | Inventario de activos, hojas de referencia, grids de 24 celdas y prompts de imagen | Historia, estilo, restricciones, modelo de imagen y reglas de IDs y rutas del proyecto | Inventario, plan de grids, prompts de imagen, matriz de cobertura y registro |
 | `generacion-prompts` módulo 02 | Segmentación, prompts de video y continuidad entre clips | Historia, estilo, inventario, registro real, configuración de video e IDs | Plan de clips, un prompt por clip, continuidad y verificación |
+| `edicion-video` | Inventario y análisis de los clips, análisis musical, plan de edición, montaje, color, mezcla, previsualización y exportación final | Historia, estilo, inventario y registro de referencias, plan de clips, prompts, continuidad, `FinalClips/`, música y modo de trabajo | Todo `06_edicion/`, el render final y `informe_edicion.md` |
 
 ## 2. Protocolo antes de cada skill
 
@@ -80,6 +81,18 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
   - `02_historia/historia.json` (eventos y duraciones).
   - `05_videos/configuracion.json`.
 - Convenciones de §3 y rutas de destino en `05_videos/`.
+
+### 4.5 Para `edicion-video` (Fase 05)
+- Todo lo de §4.4, más:
+  - `05_videos/plan_clips.json`, `05_videos/prompts/` y `05_videos/continuidad.json`.
+  - `04_referencias/imagenes/` (referencias registradas, para comparar visualmente).
+  - La ruta de `FinalClips/` y la **confirmación del usuario** de que terminó de depositar los
+    clips (o la excepción que autoriza un subconjunto).
+  - La música: archivo local, enlace (solo con derechos confirmados) o «sin música».
+  - El modo de trabajo (`SUPERVISED` por defecto o `AUTOMATIC`) y el destino de entrega.
+- Rutas de destino en `06_edicion/`. `FinalClips/` es de solo lectura.
+- `edicion-video` ya usa las convenciones del proyecto (`CLIP_###`, `EVENT_###`, `rtvp_`): no
+  necesita adaptador.
 
 ## 5. Recepción de resultados (handoff)
 

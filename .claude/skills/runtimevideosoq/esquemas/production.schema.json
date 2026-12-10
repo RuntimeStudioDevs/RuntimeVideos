@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://runtimevideos.local/schemas/production.schema.json",
   "title": "RuntimeVideos — Documentos de producción",
-  "description": "Esquema v1.0.0. Variantes por document_type: grid_plan (04_referencias/plan_grids.json), reference_registry (04_referencias/registry.json), video_config (05_videos/configuracion.json), clip_plan (05_videos/plan_clips.json), continuity (05_videos/continuidad.json), validation_result (06_validacion/resultado.json).",
+  "description": "Esquema v1.0.0. Variantes por document_type: grid_plan (04_referencias/plan_grids.json), reference_registry (04_referencias/registry.json), video_config (05_videos/configuracion.json), clip_plan (05_videos/plan_clips.json), continuity (05_videos/continuidad.json), validation_result (07_validacion/resultado.json).",
   "oneOf": [
     { "$ref": "#/$defs/grid_plan" },
     { "$ref": "#/$defs/reference_registry" },
@@ -340,7 +340,7 @@
             "additionalProperties": false,
             "properties": {
               "check_id": { "type": "string", "pattern": "^[A-Z]+_[0-9]{2}$" },
-              "area": { "enum": ["FILES", "STORY", "STYLE", "REFERENCES", "CLIPS", "CONTINUITY"] },
+              "area": { "enum": ["FILES", "STORY", "STYLE", "REFERENCES", "CLIPS", "CONTINUITY", "EDIT", "EXPORT"] },
               "description": { "type": "string" },
               "result": { "enum": ["PASS", "WARNING", "FAIL"] },
               "details": { "type": ["string", "null"] },

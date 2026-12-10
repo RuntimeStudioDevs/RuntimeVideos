@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "edit_plan",
+  "project_id": "__PROJECT_ID__",
+  "version": 1,
+  "updated_at": "__NOW_ISO8601__",
+  "mode": "SUPERVISED",
+  "approval": {
+    "required": true,
+    "status": "PENDING",
+    "approved_at": null,
+    "notes": null
+  },
+  "engine": "FFMPEG",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "aspect_ratio": "9:16",
+    "container": "mp4",
+    "video_codec": "libx264",
+    "pix_fmt": "yuv420p",
+    "crf": 18,
+    "audio_codec": "aac",
+    "audio_bitrate_kbps": 320,
+    "audio_sample_rate": 48000,
+    "loudness_target_lufs": -14,
+    "true_peak_limit_dbtp": -1
+  },
+  "timeline_duration_seconds": 1,
+  "segments": [
+    {
+      "segment_id": "SEG_001",
+      "order": 1,
+      "source_clip_id": "CLIP_001",
+      "source_file": "FinalClips/fc_001.mp4",
+      "action": "KEEP",
+      "in_seconds": 0,
+      "out_seconds": 1,
+      "duration_seconds": 1,
+      "timeline_start_seconds": 0,
+      "speed": 1,
+      "stabilization": false,
+      "color": {
+        "scene_group": "__ESCENA__",
+        "technical": [],
+        "creative": []
+      },
+      "transition_in": {
+        "type": "CUT",
+        "duration_seconds": 0,
+        "engine_name": null,
+        "justification": "__JUSTIFICACION__"
+      },
+      "sync": [],
+      "event_ids": ["EVENT_001"],
+      "finding_refs": [],
+      "justification": "__JUSTIFICACION__"
+    }
+  ],
+  "discarded": [],
+  "audio": {
+    "original_audio": [
+      {
+        "segment_id": "SEG_001",
+        "treatment": "KEEP",
+        "gain_db": 0,
+        "justification": "__JUSTIFICACION__"
+      }
+    ],
+    "music": null,
+    "sfx": [],
+    "silences": []
+  },
+  "event_coverage": [
+    {
+      "event_id": "EVENT_001",
+      "covered": true,
+      "segment_ids": ["SEG_001"],
+      "absence_reason": null
+    }
+  ],
+  "risks": []
+}

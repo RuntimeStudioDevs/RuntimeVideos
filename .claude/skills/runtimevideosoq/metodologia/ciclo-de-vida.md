@@ -149,12 +149,71 @@ huecos y los controles de calidad del módulo 02 pasan.
 
 ---
 
-## FASE 05 — Validación y cierre (RuntimeVideosOq)
+## Espera de clips (entre la Fase 04 y la Fase 05)
+
+Cuando la Fase 04 se completa, el usuario genera los clips con su modelo de video y los
+deposita en `FinalClips/` como `fc_001.mp4`, `fc_002.mp4`, etc. El número coincide con el de
+`CLIP_###`.
+
+1. Crea la carpeta `FinalClips/` en el proyecto si no existe. Explica al usuario la convención
+   de nombres y la regla de que **esos archivos no se modificarán nunca**.
+2. Pon `phase_05` en `AWAITING_EXTERNAL_ASSET`.
+3. No empieces a editar hasta que el usuario diga que terminó de depositar los clips o autorice
+   de forma explícita trabajar con los que haya. Este último caso se registra como excepción.
+
+---
+
+## FASE 05 — Edición y montaje (`edicion-video`)
+
+1. Comprueba las dependencias (ver [control-de-fases.md](control-de-fases.md)): Fase 04
+   completada (o excepción) y clips depositados con la confirmación del usuario.
+2. Prepara el paquete de entrada ([coordinacion-skills.md](coordinacion-skills.md) §4.5):
+   historia, estilo, inventario y registro de referencias, plan de clips, prompts, continuidad,
+   `FinalClips/` y la música que aporte el usuario.
+3. Lee `../edicion-video/SKILL.md` y sigue su flujo:
+   1. Inventario de clips.
+   2. Análisis visual.
+   3. Continuidad.
+   4. Análisis musical.
+   5. Plan de edición.
+   6. Ejecución con FFmpeg o Concat.
+   7. Previsualización.
+   8. Exportación final con control de calidad.
+
+   Pregunta el modo de trabajo: **SUPERVISADO**, el modo por defecto, o **AUTOMÁTICO**.
+4. Guarda en `06_edicion/` lo que define la skill:
+   - `configuracion.json`, `inventario_clips.json`, `analisis_visual/`, `analisis_audio/` y
+     `musica/`.
+   - `plan_edicion.json`, `timeline.json` y `proyecto_concat/` (si se usa Concat).
+   - `trabajo/`, `renders/preview/`, `renders/final/`, `exportaciones.json`, `logs/` e
+     `informe_edicion.md`.
+5. Si la skill detecta clips inservibles, de otro evento o que faltan:
+   - la fase pasa a `AWAITING_USER`, para que el usuario decida si regenerar, aceptar u omitir;
+   - o a `AWAITING_EXTERNAL_ASSET`, si se van a regenerar clips.
+
+   Registra cada caso en `unresolved_issues` con `owner: edicion-video` o `user`. **La historia
+   no se cambia para tapar errores de generación.**
+6. Actualiza en `project.json`:
+   - `edit_status`;
+   - `final_video_path` (solo cuando exista un render final que superó el control de calidad);
+   - `document_index`.
+
+**Se completa cuando:**
+
+- Hay un render `FINAL` en `exportaciones.json` con estado `QC_PASSED` o `APPROVED`.
+- El archivo existe y se reproduce.
+- `informe_edicion.md` está escrito.
+- La comprobación SHA-256 confirma que `FinalClips/` está intacta.
+
+---
+
+## FASE 06 — Validación y cierre (RuntimeVideosOq)
 
 1. Ejecuta [validacion-global.md](validacion-global.md).
-2. Escribe `06_validacion/informe.md` (para leer) y `06_validacion/resultado.json` (estructurado).
+2. Escribe `07_validacion/informe.md` (para leer) y `07_validacion/resultado.json` (estructurado).
 3. Si hay errores críticos, marca como `NEEDS_REVISION` las fases afectadas y devuelve cada
    problema a la skill responsable.
-4. Sin errores críticos: `phase_05` pasa a `COMPLETED` y el proyecto a `COMPLETED`.
-5. Mensaje de cierre obligatorio: el **paquete de generación** está listo y validado; la
-   generación y el montaje del video ocurren fuera del sistema.
+4. Sin errores críticos: `phase_06` pasa a `COMPLETED` y el proyecto a `COMPLETED`.
+5. Mensaje de cierre obligatorio: indica qué se produjo dentro del sistema (el paquete de
+   generación y el **video final montado**, con su ruta) y qué fue externo (las imágenes y los
+   clips generados con los modelos del usuario).

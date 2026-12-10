@@ -1,4 +1,4 @@
-# Validación global y cierre (Fase 05)
+# Validación global y cierre (Fase 06)
 
 Control de calidad de todo el proyecto. Comprueba que los entregables de las fases encajan entre
 sí. No sustituye los controles internos de cada skill: los complementa revisando el proyecto de
@@ -70,13 +70,31 @@ Usa `continuidad.json`:
 - [ ] **Vehículos:** modelo, color, posición y orientación coherentes.
 - [ ] **Objetos:** cantidades conservadas y movimientos con causa.
 
-## 7. Resultado
+## 7. Edición y exportación
+
+Usa `06_edicion/` (el control de calidad detallado ya lo hizo `edicion-video`; aquí se
+comprueba que encaja con el resto del proyecto):
+
+- [ ] `configuracion.json`, `inventario_clips.json`, `plan_edicion.json`, `timeline.json` y
+      `exportaciones.json` se pueden leer y cumplen los esquemas de `edicion-video`.
+- [ ] Hay un render `FINAL` en estado `QC_PASSED` o `APPROVED`, su archivo existe y coincide con
+      `final_video_path` de `project.json`.
+- [ ] `originals_integrity.all_match_inventory` es `true`: `FinalClips/` no se modificó.
+- [ ] Cada clip descartado o recortado tiene un motivo registrado en el plan.
+- [ ] `event_coverage` cubre todos los `EVENT_###` de `historia.json`, o las ausencias están
+      aprobadas por el usuario.
+- [ ] El plan y el render final apuntan a la misma versión de plan y de línea de tiempo.
+- [ ] Toda descarga de música, instalación o descarga de modelos tiene autorización registrada
+      en `configuracion.json`.
+- [ ] `informe_edicion.md` existe.
+
+## 8. Resultado
 
 Escribe:
 
-- `06_validacion/resultado.json` (`document_type: validation_result`), con cada comprobación y
+- `07_validacion/resultado.json` (`document_type: validation_result`), con cada comprobación y
   su resultado, el resumen y la decisión.
-- `06_validacion/informe.md`, la versión legible: resumen, tabla de comprobaciones, `WARNING`
+- `07_validacion/informe.md`, la versión legible: resumen, tabla de comprobaciones, `WARNING`
   y su impacto, `FAIL` con la fase y la skill responsable, excepciones vigentes y siguientes
   pasos.
 
@@ -84,15 +102,17 @@ Decisión:
 
 | Resultado | Acción |
 | --- | --- |
-| Algún `FAIL` | `PHASE_05` queda en `NEEDS_REVISION`. Las fases de origen pasan a `NEEDS_REVISION`. Cada problema se registra en `unresolved_issues` con su responsable |
-| Solo `PASS` y `WARNING` | `PHASE_05` y el proyecto pasan a `COMPLETED` |
+| Algún `FAIL` | `PHASE_06` queda en `NEEDS_REVISION`. Las fases de origen pasan a `NEEDS_REVISION`. Cada problema se registra en `unresolved_issues` con su responsable |
+| Solo `PASS` y `WARNING` | `PHASE_06` y el proyecto pasan a `COMPLETED` |
 
-## 8. Mensaje de cierre
+## 9. Mensaje de cierre
 
 Debe decir de forma explícita:
 
 - Que el **paquete de generación** (historia, estilo, referencias y prompts) está listo y
   validado.
-- Qué referencias o clips siguen pendientes de generar fuera del sistema, si hay alguno.
-- Que **ningún video se ha producido** dentro de RuntimeVideos. La generación, el renderizado y el
-  montaje son externos.
+- La ruta del **video final montado** dentro del sistema (`final_video_path`) y su estado de
+  control de calidad.
+- Que las **imágenes de referencia y los clips** se generaron fuera del sistema, con los modelos
+  del usuario; RuntimeVideos solo los montó, sin modificar los originales.
+- Qué clips conviene regenerar o qué `WARNING` quedaron aceptadas, si hay alguno.

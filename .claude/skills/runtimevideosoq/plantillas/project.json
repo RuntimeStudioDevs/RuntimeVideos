@@ -17,18 +17,20 @@
     "PHASE_02": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
     "PHASE_03": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
     "PHASE_04": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
-    "PHASE_05": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null }
+    "PHASE_05": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null },
+    "PHASE_06": { "status": "NOT_STARTED", "started_at": null, "completed_at": null, "notes": null }
   },
   "phase_history": [
     { "at": "__NOW_ISO8601__", "phase": "PHASE_00", "from": "NOT_STARTED", "to": "COMPLETED", "reason": "Inicialización del proyecto" },
     { "at": "__NOW_ISO8601__", "phase": "PHASE_01", "from": "NOT_STARTED", "to": "IN_PROGRESS", "reason": "Inicio del desarrollo de la historia" }
   ],
   "completed_phases": ["PHASE_00"],
-  "pending_phases": ["PHASE_01", "PHASE_02", "PHASE_03", "PHASE_04", "PHASE_05"],
+  "pending_phases": ["PHASE_01", "PHASE_02", "PHASE_03", "PHASE_04", "PHASE_05", "PHASE_06"],
   "story_status": "IN_PROGRESS",
   "style_status": "NOT_STARTED",
   "reference_status": "NOT_STARTED",
   "video_status": "NOT_STARTED",
+  "edit_status": "NOT_STARTED",
   "validation_status": "NOT_STARTED",
   "selected_style": null,
   "story_duration": null,
@@ -39,11 +41,15 @@
   "reference_registry_path": null,
   "clip_plan_path": null,
   "continuity_path": null,
+  "final_clips_path": "FinalClips",
+  "edit_plan_path": null,
+  "final_video_path": null,
   "important_dependencies": [
     { "from": "PHASE_01", "to": "PHASE_03", "description": "Las referencias visuales requieren la historia confirmada" },
     { "from": "PHASE_02", "to": "PHASE_03", "description": "Las referencias visuales requieren el estilo seleccionado" },
     { "from": "PHASE_03", "to": "PHASE_04", "description": "Los prompts de video usan las imágenes de referencia registradas (o una excepción explícita)" },
-    { "from": "PHASE_04", "to": "PHASE_05", "description": "La validación requiere todos los prompts de clip" }
+    { "from": "PHASE_04", "to": "PHASE_05", "description": "La edición requiere los prompts de clip y los clips generados en FinalClips/, con confirmación del usuario de que el depósito está completo" },
+    { "from": "PHASE_05", "to": "PHASE_06", "description": "La validación global requiere el render final con control de calidad superado" }
   ],
   "exceptions": [],
   "unresolved_issues": [],

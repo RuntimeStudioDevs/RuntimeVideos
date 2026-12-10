@@ -14,7 +14,8 @@ excepciones.
 | `PHASE_02` | Estilo | `estilos` | `style_status` |
 | `PHASE_03` | Referencias visuales | `generacion-prompts` módulo 01 | `reference_status` |
 | `PHASE_04` | Prompts de video | `generacion-prompts` módulo 02 | `video_status` |
-| `PHASE_05` | Validación y cierre | RuntimeVideosOq | `validation_status` |
+| `PHASE_05` | Edición y montaje | `edicion-video` | `edit_status` |
+| `PHASE_06` | Validación y cierre | RuntimeVideosOq | `validation_status` |
 
 ## 2. Estados de fase
 
@@ -24,7 +25,7 @@ excepciones.
 | `IN_PROGRESS` | Se está trabajando |
 | `BLOCKED` | No puede avanzar por una dependencia o un conflicto sin resolver |
 | `AWAITING_USER` | Espera una respuesta o decisión del usuario |
-| `AWAITING_EXTERNAL_ASSET` | Espera recursos externos (imágenes generadas fuera del sistema) |
+| `AWAITING_EXTERNAL_ASSET` | Espera recursos externos (imágenes o clips generados fuera del sistema) |
 | `COMPLETED` | Entregable creado, revisado y guardado |
 | `NEEDS_REVISION` | Estaba completa, pero un cambio o la validación exige rehacer parte |
 
@@ -56,7 +57,7 @@ Cada transición:
 | --- | --- |
 | `ACTIVE` | Por defecto, mientras se trabaja |
 | `PAUSED` | El usuario lo pausa o lo deja para otro momento |
-| `COMPLETED` | `PHASE_05` en `COMPLETED` |
+| `COMPLETED` | `PHASE_06` en `COMPLETED` |
 | `ARCHIVED` | El usuario lo archiva (no se borra nada) |
 
 Si un proyecto `COMPLETED` recibe un cambio, vuelve a `ACTIVE` y la fase afectada pasa a
@@ -70,7 +71,8 @@ Si un proyecto `COMPLETED` recibe un cambio, vuelve a `ACTIVE` y la fase afectad
 | `PHASE_02` | Historia suficientemente definida (`PHASE_01` en `COMPLETED`). Puede **empezar antes** si el usuario lo pide; en ese caso se registra una excepción y la fase no se cierra hasta revisar los conflictos con la historia final |
 | `PHASE_03` | `PHASE_01` en `COMPLETED` y `PHASE_02` en `COMPLETED` |
 | `PHASE_04` | Historia confirmada, estilo seleccionado, duración de clip definida, modelo de video definido (o salida independiente del modelo aceptada de forma explícita) y `PHASE_03` en `COMPLETED` (o autorización explícita para seguir sin referencias generadas) |
-| `PHASE_05` | `PHASE_01` a `PHASE_04` en `COMPLETED`, o una excepción que explique cada faltante |
+| `PHASE_05` | `PHASE_04` en `COMPLETED` (o excepción), clips depositados en `FinalClips/` y **confirmación del usuario** de que terminó de depositarlos (o autorización explícita para trabajar con un subconjunto, registrada como excepción) |
+| `PHASE_06` | `PHASE_01` a `PHASE_05` en `COMPLETED`, o una excepción que explique cada faltante |
 
 Antes de empezar una fase, comprueba sus dependencias. Si falta alguna:
 
@@ -87,7 +89,8 @@ Antes de empezar una fase, comprueba sus dependencias. Si falta alguna:
 | `PHASE_02` | `estilo_seleccionado.json` válido y `estilo_aplicado.md` escrito; sin conflictos bloqueantes con la historia |
 | `PHASE_03` | Todos los activos con cobertura; prompts escritos para todos los grids; registro con todas las referencias requeridas en `REGISTERED` o `VALIDATED`, o excepción |
 | `PHASE_04` | `configuracion.json`, `plan_clips.json` y `continuidad.json` válidos; un `clip_###.md` por cada clip; cobertura temporal sin huecos ni solapes; control de calidad del módulo 02 superado |
-| `PHASE_05` | `informe.md` y `resultado.json` escritos; sin errores críticos |
+| `PHASE_05` | Render `FINAL` en `06_edicion/exportaciones.json` con estado `QC_PASSED` o `APPROVED`; archivo existente y reproducible; `informe_edicion.md` escrito; SHA-256 de `FinalClips/` igual al del inventario |
+| `PHASE_06` | `informe.md` y `resultado.json` escritos; sin errores críticos |
 
 **Invocar una skill no completa una fase.** Lo que la completa es el entregable revisado y
 guardado.

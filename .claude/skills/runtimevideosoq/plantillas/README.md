@@ -28,7 +28,8 @@ __PROJECT_DESCRIPTION__
 | 02 Estilo | estilos | __PHASE_02_STATUS__ |
 | 03 Referencias visuales | generacion-prompts · módulo 01 | __PHASE_03_STATUS__ |
 | 04 Prompts de video | generacion-prompts · módulo 02 | __PHASE_04_STATUS__ |
-| 05 Validación | RuntimeVideosOq | __PHASE_05_STATUS__ |
+| 05 Edición y montaje | edicion-video | __PHASE_05_STATUS__ |
+| 06 Validación | RuntimeVideosOq | __PHASE_06_STATUS__ |
 
 ## Documentos principales
 
@@ -50,5 +51,9 @@ __PENDING_ITEMS__
    (o usa el agente `runtimevideosoq`).
 2. RuntimeVideosOq leerá `project.json` y este README y continuará desde: **__NEXT_ACTION__**.
 
-> RuntimeVideos prepara el paquete de generación (historia, estilo, referencias y prompts). La
-> generación de imágenes y videos ocurre fuera del sistema.
+> RuntimeVideos prepara el paquete de generación (historia, estilo, referencias y prompts) y
+> monta el video final a partir de los clips que deposites en `FinalClips/` (`fc_001.mp4`,
+> `fc_002.mp4`…). La generación de imágenes y clips ocurre fuera del sistema; los clips
+> originales nunca se modifican.
+>
+> Video final: __FINAL_VIDEO_PATH__

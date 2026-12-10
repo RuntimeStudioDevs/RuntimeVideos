@@ -1,10 +1,11 @@
 # RuntimeVideos
 
 Sistema de producción audiovisual asistida por IA para Claude Code. Lleva una idea hasta un
-paquete de generación validado: historia, estilo, referencias visuales y prompts de video.
+paquete de generación validado (historia, estilo, referencias visuales y prompts de video) y
+monta el video final a partir de los clips generados.
 
 ```
-IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → VALIDACIÓN
+IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → (clips en FinalClips/) → EDICIÓN → VALIDACIÓN
 ```
 
 ## Componentes
@@ -16,6 +17,7 @@ IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → V
 | `desarrollo-historias` | `.claude/skills/desarrollo-historias/` | Convierte una idea en una historia completamente especificada mediante una entrevista creativa |
 | `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales (por ahora `estilo_01`) |
 | `generacion-prompts` | `.claude/skills/generacion-prompts/` | Hojas de referencia en grids de 24 celdas, prompts de imagen y prompts de video por clip con continuidad |
+| `edicion-video` | `.claude/skills/edicion-video/` | Inventaría y analiza los clips de `FinalClips/`, analiza la música, planifica la edición y la ejecuta con FFmpeg o Concat; color, mezcla, previsualización y exportación final con control de calidad |
 
 ## Uso
 
@@ -24,6 +26,7 @@ Abre este repositorio en Claude Code y escribe, por ejemplo:
 - «Nuevo proyecto: quiero un video de Papá Noel en Medellín»
 - «Lista mis proyectos»
 - «Continuemos el proyecto»
+- «Ya dejé los clips en FinalClips, edita el video con esta canción»
 
 Para usar el orquestador como agente principal de la sesión:
 
@@ -37,5 +40,11 @@ Cada proyecto se guarda en `runtimeVideosProjects/rtvp_<slug>/`. Su estado está
 `project.json` y su panel legible en `README.md`. Los formatos se definen con JSON Schema
 (Draft 2020-12) en `.claude/skills/runtimevideosoq/esquemas/`.
 
-> RuntimeVideos prepara los prompts y la documentación. Las imágenes y los videos se generan
-> fuera del sistema, con los modelos que elija el usuario.
+> RuntimeVideos prepara los prompts y la documentación y monta el video final. Las imágenes y
+> los clips se generan fuera del sistema, con los modelos que elija el usuario, y se depositan en
+> `runtimeVideosProjects/rtvp_<slug>/FinalClips/` como `fc_001.mp4`, `fc_002.mp4`… Los clips
+> originales nunca se modifican.
+>
+> Herramientas para la edición (se detectan; no se instalan sin autorización): FFmpeg/FFprobe
+> (imprescindible), y opcionalmente Concat, OpenCV, PySceneDetect, Librosa, Essentia,
+> Whisper/faster-whisper, Demucs y yt-dlp.

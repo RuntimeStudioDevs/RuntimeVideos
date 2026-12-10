@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "timeline",
+  "project_id": "__PROJECT_ID__",
+  "version": 1,
+  "updated_at": "__NOW_ISO8601__",
+  "plan_version": 1,
+  "fps": 24,
+  "duration_seconds": 1,
+  "concat_project_path": null,
+  "tracks": [
+    {
+      "track_id": "V1",
+      "kind": "VIDEO",
+      "items": [
+        {
+          "item_id": "ITM_001",
+          "segment_id": "SEG_001",
+          "source": "06_edicion/trabajo/seg_001.mov",
+          "source_in_seconds": 0,
+          "source_out_seconds": 1,
+          "timeline_in_seconds": 0,
+          "timeline_out_seconds": 1,
+          "speed": 1,
+          "gain_db": null,
+          "keyframes": [],
+          "effects": [],
+          "transition_in": null
+        }
+      ]
+    },
+    {
+      "track_id": "A1",
+      "kind": "AUDIO",
+      "items": [
+        {
+          "item_id": "ITM_002",
+          "segment_id": "SEG_001",
+          "source": "06_edicion/trabajo/seg_001.mov",
+          "source_in_seconds": 0,
+          "source_out_seconds": 1,
+          "timeline_in_seconds": 0,
+          "timeline_out_seconds": 1,
+          "speed": 1,
+          "gain_db": 0,
+          "keyframes": [],
+          "effects": [],
+          "transition_in": null
+        }
+      ]
+    }
+  ]
+}

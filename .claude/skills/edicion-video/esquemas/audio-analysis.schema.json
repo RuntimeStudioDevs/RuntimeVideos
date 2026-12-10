@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/edicion/audio-analysis.schema.json",
+  "title": "RuntimeVideos · edicion-video — Análisis de audio",
+  "description": "Esquema v1.0.0. Variantes por document_type: audio_analysis (06_edicion/analisis_audio/estructura_musical.json) y source_audio_analysis (06_edicion/analisis_audio/audio_original.json).",
+  "oneOf": [
+    { "$ref": "#/$defs/audio_analysis" },
+    { "$ref": "#/$defs/source_audio_analysis" }
+  ],
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "project_id": { "type": "string", "pattern": "^rtvp_[a-z][a-z0-9_]*$" },
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "nullable_datetime": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/datetime" }] },
+    "confidence": { "enum": ["HIGH", "MEDIUM", "LOW", "ESTIMATED"] },
+    "seconds_list": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+    "loudness": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "integrated_lufs": { "type": "number" },
+        "loudness_range_lu": { "type": ["number", "null"] },
+        "true_peak_dbtp": { "type": ["number", "null"] }
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": ["schema_version", "document_type", "project_id", "version", "updated_at"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/semver" },
+        "project_id": { "$ref": "#/$defs/project_id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "updated_at": { "$ref": "#/$defs/datetime" }
+      }
+    },
+
+    "audio_analysis": {
+      "title": "estructura_musical.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["source", "tools_used"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "audio_analysis" },
+        "source": {
+          "type": "object",
+          "required": ["type", "file_path", "rights_confirmed_by_user"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["LOCAL_FILE", "URL_DOWNLOAD", "NONE"] },
+            "original_reference": { "type": ["string", "null"], "description": "Ruta original del archivo aportado o URL de origen." },
+            "file_path": { "type": ["string", "null"], "pattern": "^06_edicion/musica/" },
+            "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+            "original_format": { "type": ["string", "null"] },
+            "original_bitrate_kbps": { "type": ["number", "null"] },
+            "lossy_source": { "type": ["boolean", "null"] },
+            "rights_confirmed_by_user": { "type": "boolean" },
+            "rights_note": { "type": ["string", "null"] },
+            "confirmed_at": { "$ref": "#/$defs/nullable_datetime" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "type": { "const": "URL_DOWNLOAD" } } },
+              "then": { "properties": { "rights_confirmed_by_user": { "const": true } } }
+            }
+          ]
+        },
+        "duration_seconds": { "type": ["number", "null"] },
+        "sample_rate": { "type": ["integer", "null"] },
+        "channels": { "type": ["integer", "null"] },
+        "loudness": { "$ref": "#/$defs/loudness" },
+        "tempo": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "bpm": { "type": "number", "exclusiveMinimum": 0 },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "stable": { "type": "boolean" },
+            "changes": { "type": "array", "items": { "type": "object", "required": ["at_seconds", "bpm"], "additionalProperties": false, "properties": { "at_seconds": { "type": "number" }, "bpm": { "type": "number" } } } }
+          }
+        },
+        "time_signature": { "type": ["string", "null"], "pattern": "^[0-9]+/[0-9]+$" },
+        "key": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": "string" },
+            "confidence": { "$ref": "#/$defs/confidence" }
+          }
+        },
+        "beats": { "$ref": "#/$defs/seconds_list" },
+        "downbeats": { "$ref": "#/$defs/seconds_list" },
+        "downbeats_estimated": { "type": "boolean" },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["section_id", "label", "start_seconds", "end_seconds", "confidence"],
+            "additionalProperties": false,
+            "properties": {
+              "section_id": { "type": "string", "pattern": "^SEC_[0-9]{3}$" },
+              "label": { "enum": ["INTRO", "VERSE", "PRECHORUS", "CHORUS", "BRIDGE", "BREAK", "INSTRUMENTAL", "CLIMAX", "OUTRO", "OTHER"] },
+              "start_seconds": { "type": "number", "minimum": 0 },
+              "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "energy": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+              "vocal": { "type": ["boolean", "null"] },
+              "confidence": { "$ref": "#/$defs/confidence" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "energy_curve": {
+          "type": "array",
+          "items": { "type": "object", "required": ["t", "value"], "additionalProperties": false, "properties": { "t": { "type": "number" }, "value": { "type": "number", "minimum": 0, "maximum": 1 } } }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["marker_id", "time_seconds", "type", "strength"],
+            "additionalProperties": false,
+            "properties": {
+              "marker_id": { "type": "string", "pattern": "^MRK_[0-9]{3}$" },
+              "time_seconds": { "type": "number", "minimum": 0 },
+              "type": { "enum": ["ACCENT", "HIT", "PAUSE", "SILENCE", "BUILDUP", "DROP", "VOCAL_IN", "VOCAL_OUT", "SECTION_CHANGE", "CLIMAX", "ENDING"] },
+              "strength": { "type": "number", "minimum": 0, "maximum": 1 },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "vocals": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "present": { "type": "boolean" },
+            "segments": { "type": "array", "items": { "type": "object", "required": ["in_seconds", "out_seconds"], "additionalProperties": false, "properties": { "in_seconds": { "type": "number" }, "out_seconds": { "type": "number" } } } }
+          }
+        },
+        "instruments": { "type": "array", "items": { "type": "string" } },
+        "mood": {
+          "type": "array",
+          "description": "Interpretación; no es una medida.",
+          "items": { "type": "string" }
+        },
+        "emotional_arc": { "type": ["string", "null"] },
+        "lyrics": {
+          "type": "object",
+          "required": ["status", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "enum": ["NOT_APPLICABLE", "NOT_AVAILABLE", "ESTIMATED", "REVIEWED_BY_USER"] },
+            "path": { "oneOf": [{ "type": "null" }, { "const": "06_edicion/analisis_audio/transcripcion.md" }] },
+            "language": { "type": ["string", "null"] },
+            "semantic_summary": { "type": ["string", "null"] }
+          }
+        },
+        "conflicts_with_clip_audio": { "type": "array", "items": { "type": "string" } },
+        "stems": {
+          "type": "array",
+          "description": "Pistas separadas (Demucs), solo si se autorizó.",
+          "items": { "type": "object", "required": ["stem", "path"], "additionalProperties": false, "properties": { "stem": { "enum": ["vocals", "drums", "bass", "other"] }, "path": { "type": "string" } } }
+        },
+        "tools_used": {
+          "type": "array",
+          "items": { "type": "object", "required": ["tool", "version"], "additionalProperties": false, "properties": { "tool": { "type": "string" }, "version": { "type": ["string", "null"] } } }
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "source_audio_analysis": {
+      "title": "audio_original.json",
+      "allOf": [{ "$ref": "#/$defs/header" }],
+      "type": "object",
+      "required": ["clips"],
+      "properties": {
+        "schema_version": true, "project_id": true, "version": true, "updated_at": true,
+        "document_type": { "const": "source_audio_analysis" },
+        "clips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["clip_id", "has_audio", "classification", "usable"],
+            "additionalProperties": false,
+            "properties": {
+              "clip_id": { "type": "string", "pattern": "^CLIP_[0-9]{3}$" },
+              "has_audio": { "type": "boolean" },
+              "loudness": { "$ref": "#/$defs/loudness" },
+              "classification": { "enum": ["DIALOGUE", "NARRATIVE_SFX", "AMBIENCE", "NOISE_OR_ARTIFACT", "SILENT", "MIXED"] },
+              "speech_detected": { "type": ["boolean", "null"] },
+              "transcript_excerpt": { "type": ["string", "null"], "description": "Estimado; ver transcripcion.md." },
+              "usable": { "type": "boolean" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

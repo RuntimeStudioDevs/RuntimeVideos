@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "clip_inventory",
+  "project_id": "__PROJECT_ID__",
+  "version": 1,
+  "updated_at": "__NOW_ISO8601__",
+  "clips_folder": "FinalClips",
+  "deposit_status": {
+    "user_confirmed_complete": false,
+    "authorized_partial": false,
+    "confirmed_at": null
+  },
+  "clips": [
+    {
+      "clip_id": "CLIP_001",
+      "sequence": 1,
+      "file_name": "fc_001.mp4",
+      "file_path": "FinalClips/fc_001.mp4",
+      "sha256": "__SHA256__",
+      "size_bytes": 0,
+      "decodable": false,
+      "decode_errors": [],
+      "expected_duration_seconds": null,
+      "video": {
+        "duration_seconds": 0,
+        "width": 1,
+        "height": 1,
+        "fps": 1,
+        "variable_frame_rate": false,
+        "display_aspect_ratio": null,
+        "sample_aspect_ratio": null,
+        "codec": "__CODEC__",
+        "profile": null,
+        "pix_fmt": null,
+        "bit_rate": null,
+        "rotation": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_space": null
+      },
+      "audio": null,
+      "technical_issues": [],
+      "ffprobe_log": "06_edicion/logs/ffprobe_fc_001.json",
+      "status": "RECEIVED"
+    }
+  ],
+  "missing_sequences": [],
+  "unexpected_files": [],
+  "normalization_needed": []
+}
