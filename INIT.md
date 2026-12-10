@@ -111,19 +111,25 @@ SIGUIENTE PASO: <fase> (empieza ahora)
 
 ### 6. Herramientas locales disponibles
 
-| Herramienta | Uso | Cómo se llama | Estado |
-| --- | --- | --- | --- |
-| FFmpeg / FFprobe | Medición, edición, render | `ffmpeg`, `ffprobe` | Instalado |
-| faster-whisper 1.2.1 (MIT) | Transcribir voz o letra para subtítulos (resultado `ESTIMADO` hasta revisión) | `.venv/Scripts/python` con `from faster_whisper import WhisperModel` | Instalado en `.venv/` con el modelo `small` descargado. Sin GPU: usa CPU (`device="cpu", compute_type="int8"`) |
-| Piper 1.9.0 (GPL-3.0, uso local) | Voz en off TTS local | `.venv/Scripts/python -m piper -m herramientas/modelos/piper/es_MX-claude-high.onnx -i texto.txt -f salida.wav` | Instalado en `.venv/` con la voz `es_MX-claude-high` (Apache-2.0) |
+Lo que está instalado en **este** equipo no se escribe aquí: se comprueba con
+`python -I herramientas/panel/doctor.py --json` (o en el panel `herramientas/panel/panel.pyw`).
+La lista de herramientas, cómo detectarlas y cómo instalarlas está en
+`herramientas/panel/catalogo.json`.
 
-**Modelos descargados** (2026-12-09, en `herramientas/modelos/`, excluido de git): Whisper
-`small` (464 MB, de Systran/faster-whisper-small) y la voz de Piper `es_MX-claude-high` (63 MB,
-licencia Apache-2.0). Cualquier otro modelo o voz requiere una nueva autorización del usuario,
+| Herramienta | Uso | Cómo se llama |
+| --- | --- | --- |
+| FFmpeg / FFprobe | Medición, edición, render | `ffmpeg`, `ffprobe` |
+| faster-whisper 1.2.1 (MIT) | Transcribir voz o letra para subtítulos (resultado `ESTIMADO` hasta revisión) | `.venv/Scripts/python` con `from faster_whisper import WhisperModel`. Sin GPU: usa CPU (`device="cpu", compute_type="int8"`) |
+| Piper 1.9.0 (GPL-3.0, uso local) | Voz en off TTS local | `.venv/Scripts/python -m piper -m herramientas/modelos/piper/es_MX-claude-high.onnx -i texto.txt -f salida.wav` |
+
+**Modelos** (en `herramientas/modelos/`, excluido de git): Whisper `small` (464 MB, de
+Systran/faster-whisper-small) y la voz de Piper `es_MX-claude-high` (63 MB, licencia
+Apache-2.0). Cualquier otro modelo o voz requiere una nueva autorización del usuario,
 indicando nombre, tamaño y origen. Las guías [subtitulos-y-letras.md](banco-skills/propios/subtitulos-y-letras.md) y
 [voz-en-off.md](banco-skills/propios/voz-en-off.md) dicen cómo usarlas.
 
-Si el entorno `.venv/` no existe en este equipo, se recrea con autorización del usuario:
+Si el entorno `.venv/` o los modelos no existen en este equipo, el usuario puede instalarlos con
+un clic desde el panel o, con su autorización, así:
 
 ```powershell
 python -m venv .venv; .venv\Scripts\python -m pip install -r herramientas/requirements.txt

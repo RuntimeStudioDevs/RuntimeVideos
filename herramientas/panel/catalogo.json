@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "verificado": "2026-12-10",
+  "nota": "Fuente única de las herramientas que comprueba e instala el panel (doctor.py). Identificadores de winget verificados con «winget show --id <id> --exact» y paquetes de PyPI con «pip index versions» el 2026-12-10. Rutas relativas a la raíz del repositorio.",
+  "herramientas": [
+    {
+      "id": "python",
+      "nombre": "Python 3",
+      "nivel": "OBLIGATORIA",
+      "para": "Scripts de las skills y este panel",
+      "detectar": { "tipo": "python_sistema" },
+      "instalar": { "tipo": "manual", "texto": "Instala Python 3.10 o superior desde python.org o con «winget install --id Python.Python.3.12 -e» (id verificado 2026-12-10), marcando «Add to PATH»." },
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "git",
+      "nombre": "Git",
+      "nivel": "OBLIGATORIA",
+      "para": "Clonar y actualizar el repositorio",
+      "detectar": { "tipo": "comando", "cmd": ["git", "--version"], "version": "git version ([^\\s]+)" },
+      "instalar": { "tipo": "winget", "id": "Git.Git" },
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "ffmpeg",
+      "nombre": "FFmpeg y FFprobe",
+      "nivel": "OBLIGATORIA",
+      "para": "Medición, cortes, edición y exportación de video",
+      "detectar": { "tipo": "comando", "cmd": ["ffmpeg", "-version"], "version": "ffmpeg version ([^\\s]+)", "tambien": ["ffprobe", "-version"], "aviso_duplicados": "winget instala «yt-dlp.FFmpeg» junto con yt-dlp; para usar otra copia, cambia el orden del PATH." },
+      "instalar": { "tipo": "winget", "id": "Gyan.FFmpeg" },
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "yt-dlp",
+      "nombre": "yt-dlp",
+      "nivel": "RECOMENDADA",
+      "para": "Descargar referencias y música desde un enlace",
+      "detectar": { "tipo": "comando", "cmd": ["yt-dlp", "--version"], "version": "([^\\s]+)" },
+      "instalar": { "tipo": "winget", "id": "yt-dlp.yt-dlp" },
+      "tamano_aprox": "DESCONOCIDO (winget instala también yt-dlp.FFmpeg)"
+    },
+    {
+      "id": "venv",
+      "nombre": "Entorno .venv",
+      "nivel": "RECOMENDADA",
+      "para": "Entorno Python aislado para las herramientas locales",
+      "detectar": { "tipo": "archivo", "ruta": ".venv/Scripts/python.exe" },
+      "instalar": { "tipo": "crear_venv" },
+      "tamano_aprox": "~20 MB vacío"
+    },
+    {
+      "id": "requisitos",
+      "nombre": "faster-whisper, Piper y av",
+      "nivel": "RECOMENDADA",
+      "para": "Transcripción de voz y letras; voz en off local",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["faster-whisper", "piper-tts", "av"] },
+      "instalar": { "tipo": "pip", "args": ["-r", "herramientas/requirements.txt"] },
+      "requiere": "venv",
+      "tamano_aprox": "~340 MB"
+    },
+    {
+      "id": "modelo-whisper",
+      "nombre": "Modelo Whisper small",
+      "nivel": "RECOMENDADA",
+      "para": "Modelo de transcripción (Systran/faster-whisper-small)",
+      "detectar": { "tipo": "archivo", "ruta": "herramientas/modelos/whisper/models--Systran--faster-whisper-small/snapshots/*/model.bin" },
+      "instalar": { "tipo": "venv_python", "args": ["-c", "from faster_whisper.utils import download_model; download_model('small', cache_dir='herramientas/modelos/whisper')"] },
+      "requiere": "requisitos",
+      "tamano_aprox": "464 MB"
+    },
+    {
+      "id": "voz-piper",
+      "nombre": "Voz Piper es_MX-claude-high",
+      "nivel": "RECOMENDADA",
+      "para": "Voz en off en español (licencia Apache-2.0)",
+      "detectar": { "tipo": "archivo", "ruta": "herramientas/modelos/piper/es_MX-claude-high.onnx" },
+      "instalar": { "tipo": "venv_python", "args": ["-m", "piper_tts.download_voices", "es_MX-claude-high", "--download-dir", "herramientas/modelos/piper"] },
+      "requiere": "requisitos",
+      "tamano_aprox": "63 MB"
+    },
+    {
+      "id": "opencv",
+      "nombre": "OpenCV",
+      "nivel": "OPCIONAL",
+      "para": "Análisis de fotogramas y movimiento (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["opencv-python"] },
+      "instalar": { "tipo": "pip", "args": ["opencv-python"] },
+      "requiere": "venv",
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "scenedetect",
+      "nombre": "PySceneDetect",
+      "nivel": "OPCIONAL",
+      "para": "Cambios de escena y puntos de corte (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["scenedetect"] },
+      "instalar": { "tipo": "pip", "args": ["scenedetect"] },
+      "requiere": "venv",
+      "tamano_aprox": "~0.2 MB (más dependencias)"
+    },
+    {
+      "id": "librosa",
+      "nombre": "Librosa",
+      "nivel": "OPCIONAL",
+      "para": "Tempo, beats y energía de la música (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["librosa"] },
+      "instalar": { "tipo": "pip", "args": ["librosa"] },
+      "requiere": "venv",
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "demucs",
+      "nombre": "Demucs",
+      "nivel": "OPCIONAL",
+      "para": "Separar voz e instrumentos (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["demucs"] },
+      "instalar": { "tipo": "pip", "args": ["demucs"] },
+      "requiere": "venv",
+      "tamano_aprox": "DESCONOCIDO (descarga PyTorch, varios GB)"
+    },
+    {
+      "id": "essentia",
+      "nombre": "Essentia",
+      "nivel": "OPCIONAL",
+      "para": "Ritmo, tonalidad y descriptores avanzados (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["essentia"] },
+      "instalar": { "tipo": "manual", "texto": "Instalación no trivial en Windows; ver la documentación oficial de Essentia. Sin ella, edicion-video usa Librosa o FFmpeg." },
+      "tamano_aprox": "DESCONOCIDO"
+    },
+    {
+      "id": "concat",
+      "nombre": "Concat",
+      "nivel": "OPCIONAL",
+      "para": "Editor de línea de tiempo automatizable (edicion-video)",
+      "detectar": { "tipo": "ninguno" },
+      "instalar": { "tipo": "manual", "texto": "Ver .claude/skills/edicion-video/metodologia/automatizacion-con-concat.md. FFmpeg es el motor de referencia; Concat es opcional." },
+      "tamano_aprox": "DESCONOCIDO"
+    }
+  ],
+  "ubicaciones": [
+    { "id": "proyectos", "nombre": "Proyectos de video", "ruta": "runtimeVideosProjects" },
+    { "id": "perfil", "nombre": "Perfil del usuario (learn-about-me)", "ruta": ".claude/skills/learn-about-me/knowledge" },
+    { "id": "perfil-logs", "nombre": "Registro del perfil", "ruta": ".claude/skills/learn-about-me/logs" },
+    { "id": "venv", "nombre": "Entorno Python (.venv)", "ruta": ".venv" },
+    { "id": "modelos", "nombre": "Modelos (Whisper, Piper)", "ruta": "herramientas/modelos" },
+    { "id": "externos", "nombre": "Skills externas (banco-skills)", "ruta": "banco-skills/externos" },
+    { "id": "configuracion", "nombre": "Configuración local (claves cifradas, panel)", "ruta": "configuracion" }
+  ]
+}

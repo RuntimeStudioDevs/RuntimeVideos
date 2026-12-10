@@ -64,8 +64,8 @@ ficha** con el mismo material preparado; nunca se envían todos los fotogramas.
 | --- | --- | --- |
 | **Claude** | Claude abre la hoja de contactos y los fotogramas y rellena la ficha | Ninguno |
 | **Gemini manual** | `motor_externo.py prompt` genera el prompt; el usuario lo pega en Gemini con los adjuntos y trae la respuesta; `motor_externo.py importar` la valida y la fusiona | Cuenta corporativa aprobada |
-| **Gemini API** | `motor_externo.py gemini --modelo <id>` envía hojas de contactos (y el video completo con `--video`) | Variable `GOOGLE_API_KEY` o `GEMINI_API_KEY`; aprobación corporativa; modelo de la tabla de límites |
-| **Groq API** | `motor_externo.py groq --modelo <id>` envía hasta 3 hojas de contactos (no admite video) | Variable `GROQ_API_KEY`; aprobación corporativa; modelo de la tabla de límites |
+| **Gemini API** | `motor_externo.py gemini --modelo <id>` envía hojas de contactos (y el video completo con `--video`) | Clave `GOOGLE_API_KEY` o `GEMINI_API_KEY` (panel o variable de entorno); aprobación corporativa; modelo de la tabla de límites |
+| **Groq API** | `motor_externo.py groq --modelo <id>` envía hasta 3 hojas de contactos (no admite video) | Clave `GROQ_API_KEY` (panel o variable de entorno); aprobación corporativa; modelo de la tabla de límites |
 
 Recomendación al preguntar: para video, Gemini (manual o API) ve movimiento y audio de forma
 nativa; Claude y Groq trabajan con fotogramas. Con varios motores, el resultado se cruza

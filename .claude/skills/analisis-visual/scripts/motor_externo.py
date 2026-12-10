@@ -10,8 +10,9 @@ se fusiona en la ficha pre-rellenada por preparar_referencia.py, se valida y se 
   groq     → llama a la Groq API (chat/completions; máximo 3 imágenes: hojas de contactos)
 
 Datos de cada API: banco-skills/propios/limites-de-modelos-de-analisis.md (verificado 2026-12-10).
-Las claves se leen SOLO de variables de entorno (GOOGLE_API_KEY o GEMINI_API_KEY; GROQ_API_KEY) y
-nunca se escriben ni se imprimen. Las llamadas exigen --confirmo-privacidad: el agente debe haber
+Las claves (GOOGLE_API_KEY o GEMINI_API_KEY; GROQ_API_KEY) se leen en este orden: Administrador de
+credenciales de Windows, configuracion/claves.json cifrado con DPAPI (ambos los escribe el panel
+herramientas/panel/panel.pyw) y variable de entorno. Nunca se escriben ni se imprimen. Las llamadas exigen --confirmo-privacidad: el agente debe haber
 recordado al usuario la cuenta corporativa y la anonimización antes de enviar nada.
 
 Uso:
@@ -188,11 +189,19 @@ def mime(path):
 
 
 def key_from_env(names):
-    for n in names:
-        if os.environ.get(n):
-            return os.environ[n]
-    sys.exit(f"Falta la clave: define la variable de entorno {' o '.join(names)} (nunca en archivos del proyecto). "
-             "Sin clave, usa otro motor (Claude solo o Gemini manual).")
+    """Clave API: credenciales de Windows → JSON cifrado → variable de entorno (herramientas/panel)."""
+    raiz = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+    try:
+        sys.path.insert(0, os.path.join(raiz, "herramientas", "panel"))
+        import credenciales  # noqa: E402
+        valor, _fuente, _nombre = credenciales.resolver_primera(names)
+    except ImportError:
+        valor = next((os.environ[n] for n in names if os.environ.get(n)), None)
+    if valor:
+        return valor
+    sys.exit(f"Falta la clave {' o '.join(names)}: guárdala con el panel (herramientas/panel/panel.pyw) o en una "
+             "variable de entorno, nunca en archivos del proyecto. Sin clave, usa otro motor (Claude solo o "
+             "Gemini manual).")
 
 
 def gemini_upload(path, key):

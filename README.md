@@ -81,7 +81,8 @@ RuntimeVideos/
 ├── banco-skills/            ← conocimiento de apoyo: guías propias y referencias de terceros
 │   ├── MAPA.md              ← qué leer, cuándo y para qué skill
 │   └── propios/             ← guías verificadas (límites de modelos, subtítulos, audio, color…)
-├── herramientas/            ← requirements de las herramientas locales (modelos fuera de git)
+├── herramientas/            ← requirements de las herramientas locales y panel/ (modelos fuera de git)
+├── configuracion/           ← local: claves API cifradas y ajustes del panel (fuera de git)
 ├── marca/                   ← logo, banners e identidad visual
 └── runtimeVideosProjects/   ← tus proyectos (rtvp_<slug>/); se crea con el primero
 ```
@@ -104,6 +105,14 @@ python -m venv .venv; .venv\Scripts\python -m pip install -r herramientas/requir
 
 Herramientas opcionales para la edición (se detectan; no se instalan sin autorización): Concat,
 OpenCV, PySceneDetect, Librosa, Essentia, Demucs y yt-dlp.
+
+### Panel de configuración (Windows)
+
+Doble clic en [`herramientas/panel/panel.pyw`](herramientas/panel/README.md): una ventana pequeña
+(unos 40 MB de RAM, sin nada que instalar) para ver qué herramientas tienes y cuáles faltan, e
+instalarlas con un clic; guardar las claves API de Groq y Gemini cifradas por Windows; ver tus
+proyectos y en qué fase va cada uno, y abrir las carpetas de datos locales. El mismo diagnóstico,
+sin ventana: `python -I herramientas/panel/doctor.py` (añade `--json` para agentes).
 
 ## Banco de skills de apoyo
 

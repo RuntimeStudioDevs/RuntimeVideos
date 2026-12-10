@@ -12,3 +12,6 @@ herramientas/modelos/
 
 # Proyectos de video: clips, música, referencias y posibles datos de clientes. Nunca se suben.
 runtimeVideosProjects/
+
+# Configuración local del panel (claves API cifradas con DPAPI, ajustes de ventana). Nunca se sube.
+configuracion/
