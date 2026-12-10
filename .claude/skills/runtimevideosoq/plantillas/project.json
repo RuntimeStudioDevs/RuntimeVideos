@@ -41,6 +41,7 @@
   "reference_registry_path": null,
   "clip_plan_path": null,
   "continuity_path": null,
+  "reference_analysis_path": null,
   "final_clips_path": "FinalClips",
   "edit_plan_path": null,
   "final_video_path": null,

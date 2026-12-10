@@ -33,6 +33,7 @@
       "additionalProperties": false,
       "properties": {
         "PHASE_00": { "$ref": "#/$defs/phase_state" },
+        "PHASE_00R": { "$ref": "#/$defs/phase_state", "description": "Opcional: solo en proyectos que parten de una referencia (analisis-visual)." },
         "PHASE_01": { "$ref": "#/$defs/phase_state" },
         "PHASE_02": { "$ref": "#/$defs/phase_state" },
         "PHASE_03": { "$ref": "#/$defs/phase_state" },
@@ -88,6 +89,7 @@
     "clip_plan_path": { "$ref": "#/$defs/nullable_relpath" },
     "continuity_path": { "$ref": "#/$defs/nullable_relpath" },
     "final_clips_path": { "$ref": "#/$defs/nullable_relpath" },
+    "reference_analysis_path": { "$ref": "#/$defs/nullable_relpath", "description": "00_referencia/analisis.json si hubo Fase 00R." },
     "edit_plan_path": { "$ref": "#/$defs/nullable_relpath" },
     "final_video_path": { "$ref": "#/$defs/nullable_relpath", "description": "Render FINAL con control de calidad superado (06_edicion/renders/final/...). null hasta entonces." },
     "important_dependencies": {
@@ -133,7 +135,7 @@
           "source": { "type": "string" },
           "description": { "type": "string" },
           "severity": { "enum": ["CRITICAL", "MAJOR", "MINOR"] },
-          "owner": { "enum": ["user", "runtimevideosoq", "desarrollo-historias", "estilos", "generacion-prompts", "edicion-video"] },
+          "owner": { "enum": ["user", "runtimevideosoq", "analisis-visual", "desarrollo-historias", "estilos", "generacion-prompts", "edicion-video"] },
           "created_at": { "$ref": "#/$defs/datetime" },
           "resolved": { "type": "boolean" }
         }
@@ -141,7 +143,7 @@
     },
     "document_index": {
       "type": "object",
-      "description": "Clave lógica → documento vigente. Claves recomendadas: readme, idea_original, brief, story_working, story_final, story_data, spec_sheet, style_selected, style_applied, asset_inventory, grid_plan, image_prompts, reference_registry, video_config, clip_plan, continuity, edit_config, clip_inventory, music_analysis, edit_plan, timeline, export_record, edit_report, final_video, validation_report, validation_result.",
+      "description": "Clave lógica → documento vigente. Claves recomendadas: readme, idea_original, brief, reference_analysis, reference_report, story_working, story_final, story_data, spec_sheet, style_selected, style_applied, asset_inventory, grid_plan, image_prompts, reference_registry, video_config, clip_plan, continuity, edit_config, clip_inventory, music_analysis, edit_plan, timeline, export_record, edit_report, final_video, validation_report, validation_result.",
       "additionalProperties": {
         "type": "object",
         "required": ["path", "version", "updated_at"],
@@ -165,7 +167,7 @@
     "nullable_datetime": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/datetime" }] },
     "relpath": { "type": "string", "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*\\.\\.)[^\\s].*$" },
     "nullable_relpath": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/relpath" }] },
-    "phase_id": { "enum": ["PHASE_00", "PHASE_01", "PHASE_02", "PHASE_03", "PHASE_04", "PHASE_05", "PHASE_06"] },
+    "phase_id": { "enum": ["PHASE_00", "PHASE_00R", "PHASE_01", "PHASE_02", "PHASE_03", "PHASE_04", "PHASE_05", "PHASE_06"] },
     "phase_status": {
       "enum": ["NOT_STARTED", "IN_PROGRESS", "BLOCKED", "AWAITING_USER", "AWAITING_EXTERNAL_ASSET", "COMPLETED", "NEEDS_REVISION"]
     },

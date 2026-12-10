@@ -25,11 +25,48 @@ Rutas relativas a `runtimeVideosProjects/rtvp_<slug>/`.
 8. Guarda en `01_idea/idea_original.md` la idea **literal** del usuario, con fecha.
 9. Crea `01_idea/brief.json` con nombre, idea resumida y datos ya dados (duración, modelos,
    estilo deseado). Solo incluye lo que el usuario dijo.
-10. Marca `phase_00` como `COMPLETED`, pon `current_phase` en `PHASE_01` y `phase_01` en
-    `IN_PROGRESS`.
+10. Pregunta si el usuario tiene una **imagen o un video de referencia** del que quiera sacar el
+    estilo. Si la tiene, ve a la Fase 00R. Si no, marca `phase_00` como `COMPLETED`, pon
+    `current_phase` en `PHASE_01` y `phase_01` en `IN_PROGRESS`.
 
 **Se completa cuando** existen y son válidos `project.json`, `README.md`,
 `01_idea/idea_original.md` y `01_idea/brief.json`.
+
+---
+
+## FASE 00R — Análisis de referencia (`analisis-visual`, opcional)
+
+Solo si el usuario aporta imágenes o videos de referencia para tomar su estilo (o la idea).
+
+1. Añade `PHASE_00R` a `phases` en `IN_PROGRESS` (la clave solo existe en los proyectos que usan
+   esta fase) y crea `00_referencia/`.
+2. Lee `../analisis-visual/SKILL.md` y sigue su flujo:
+   1. Registro de referencias (`VREF_###`), revisión de privacidad y derechos.
+   2. Mediciones con FFmpeg.
+   3. Análisis de 18 bloques.
+   4. ADN frente a contenido.
+   5. Recetas de recreación.
+   6. Prompt para la IA externa y, si el usuario trae la respuesta, el cruce de resultados.
+3. Guarda en `00_referencia/`:
+   - `originales/`, `fotogramas/` y `mediciones/`;
+   - `analisis_VREF_###.md` y `analisis.json`;
+   - `prompt_externo.md` y `analisis_externo.md` (si existe).
+4. Si el usuario confirma guardarlo como estilo, `analisis-visual` crea
+   `.claude/skills/estilos/estilo_XX/` con el procedimiento propio de `estilos`. Registra el ID
+   en `analisis.json` → `style_output` y en `brief.json` como estilo deseado.
+5. Si la referencia también aporta **contenido** (qué pasa, quién aparece) y el usuario quiere
+   usarlo como idea, añádelo a `01_idea/idea_original.md` como «Idea derivada de la referencia
+   VREF_###». La historia sigue siendo trabajo de `desarrollo-historias`.
+
+**Se completa cuando:**
+
+- Hay al menos un informe con `visually_inspected: true`, o un prompt externo entregado y su
+  respuesta cruzada, en el modo `PROMPT_ONLY`.
+- `analisis.json` es válido.
+- Se resolvió la pregunta de guardarlo como estilo (creado o rechazado).
+
+Después pasa a la Fase 01. En la Fase 02, el estilo creado aquí se propone como primera opción,
+pero el usuario sigue eligiendo.
 
 ---
 
@@ -66,7 +103,8 @@ Si falta algo, la fase sigue en `IN_PROGRESS` o pasa a `AWAITING_USER`.
 
 ## FASE 02 — Estilo (`estilos`)
 
-1. Lee el catálogo `../estilos/SKILL.md` y lista los estilos disponibles.
+1. Lee el catálogo `../estilos/SKILL.md` y lista los estilos disponibles. Si la Fase 00R creó un
+   estilo, propónlo primero.
 2. Si el usuario no eligió uno, muestra las opciones con su resumen y pregunta. **No elijas por
    el usuario**, salvo que te lo delegue de forma explícita; en ese caso, regístralo.
 3. Lee la ficha completa del estilo (`estilo_XX/ESTILO.md`). Lee `analisis_referencia.md` solo

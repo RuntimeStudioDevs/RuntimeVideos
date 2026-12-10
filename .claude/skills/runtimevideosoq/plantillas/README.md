@@ -24,6 +24,7 @@ __PROJECT_DESCRIPTION__
 | Fase | Responsable | Estado |
 | --- | --- | --- |
 | 00 Inicialización | RuntimeVideosOq | __PHASE_00_STATUS__ |
+| 00R Análisis de referencia (opcional) | analisis-visual | __PHASE_00R_STATUS__ (o «No aplica») |
 | 01 Historia | desarrollo-historias | __PHASE_01_STATUS__ |
 | 02 Estilo | estilos | __PHASE_02_STATUS__ |
 | 03 Referencias visuales | generacion-prompts · módulo 01 | __PHASE_03_STATUS__ |

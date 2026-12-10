@@ -13,6 +13,14 @@ runtimeVideosProjects/
 └── rtvp_<slug>/
     ├── project.json                  ← manifiesto (fase 00)
     ├── README.md                     ← panel legible (fase 00)
+    ├── 00_referencia/                ← fase 00R (opcional, analisis-visual)
+    │   ├── originales/               (copias de las referencias; no se editan)
+    │   ├── fotogramas/VREF_###/
+    │   ├── mediciones/VREF_###.json
+    │   ├── analisis_VREF_###.md
+    │   ├── analisis.json
+    │   ├── prompt_externo.md
+    │   └── analisis_externo.md       (respuesta de la IA externa, si existe)
     ├── 01_idea/                      ← fase 00
     │   ├── idea_original.md
     │   └── brief.json
@@ -69,6 +77,7 @@ runtimeVideosProjects/
 | Estado, fases, excepciones, problemas abiertos e índice de documentos | `project.json` | El README es solo un reflejo |
 | Idea original | `01_idea/idea_original.md` | Literal, nunca se edita |
 | Datos iniciales del brief | `01_idea/brief.json` | — |
+| Análisis de referencias, ADN y recetas | `00_referencia/analisis.json` | El informe legible es `analisis_VREF_###.md`; si se guardó como estilo, la ficha canónica pasa a ser `estilos/estilo_XX/ESTILO.md` |
 | Narrativa completa y descripción creativa | `02_historia/historia_final.md` | Documento íntegro de `desarrollo-historias` |
 | Eventos, duraciones, formato y estado de la historia | `02_historia/historia.json` | Remite a `historia_final.md` |
 | Entidades de la historia con ID y atributos clave | `02_historia/ficha_especificaciones.json` | Primera asignación de IDs |
@@ -120,6 +129,7 @@ Reglas:
 | --- | --- | --- |
 | `project.json` | `project` | [project.schema.json](../esquemas/project.schema.json) |
 | `01_idea/brief.json` | `brief` | `project.schema.json#/$defs/brief` |
+| `00_referencia/analisis.json` | `visual_analysis` | [../../analisis-visual/esquemas/visual-analysis.schema.json](../../analisis-visual/esquemas/visual-analysis.schema.json) |
 | `02_historia/historia.json` | `story` | [story.schema.json](../esquemas/story.schema.json) |
 | `02_historia/ficha_especificaciones.json` | `spec_sheet` | `story.schema.json` |
 | `03_estilo/estilo_seleccionado.json` | `style` | [style.schema.json](../esquemas/style.schema.json) |

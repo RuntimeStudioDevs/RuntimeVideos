@@ -10,6 +10,7 @@ excepciones.
 | ID | Nombre | Responsable | Campo de resumen en `project.json` |
 | --- | --- | --- | --- |
 | `PHASE_00` | Inicialización | RuntimeVideosOq | — (solo en `phases`) |
+| `PHASE_00R` | Análisis de referencia (**opcional**) | `analisis-visual` | — (solo en `phases`, si se usa) |
 | `PHASE_01` | Historia | `desarrollo-historias` | `story_status` |
 | `PHASE_02` | Estilo | `estilos` | `style_status` |
 | `PHASE_03` | Referencias visuales | `generacion-prompts` módulo 01 | `reference_status` |
@@ -67,7 +68,8 @@ Si un proyecto `COMPLETED` recibe un cambio, vuelve a `ACTIVE` y la fase afectad
 
 | Fase | Requiere |
 | --- | --- |
-| `PHASE_01` | `PHASE_00` en `COMPLETED` |
+| `PHASE_00R` | `PHASE_00` en `COMPLETED` y al menos una referencia aportada por el usuario |
+| `PHASE_01` | `PHASE_00` en `COMPLETED`. Si existe `PHASE_00R`, debe estar en `COMPLETED` o haber una excepción (por ejemplo, el usuario quiere avanzar la historia mientras espera la respuesta de la IA externa) |
 | `PHASE_02` | Historia suficientemente definida (`PHASE_01` en `COMPLETED`). Puede **empezar antes** si el usuario lo pide; en ese caso se registra una excepción y la fase no se cierra hasta revisar los conflictos con la historia final |
 | `PHASE_03` | `PHASE_01` en `COMPLETED` y `PHASE_02` en `COMPLETED` |
 | `PHASE_04` | Historia confirmada, estilo seleccionado, duración de clip definida, modelo de video definido (o salida independiente del modelo aceptada de forma explícita) y `PHASE_03` en `COMPLETED` (o autorización explícita para seguir sin referencias generadas) |
@@ -85,6 +87,7 @@ Antes de empezar una fase, comprueba sus dependencias. Si falta alguna:
 | Fase | Cierre |
 | --- | --- |
 | `PHASE_00` | Existen `project.json`, `README.md`, `idea_original.md` y `brief.json`, todos válidos |
+| `PHASE_00R` | `00_referencia/analisis.json` válido; al menos un informe con `visually_inspected: true`, o el modo `PROMPT_ONLY` con la respuesta externa cruzada; decisión sobre guardar el estilo registrada en `style_output` |
 | `PHASE_01` | Existe `historia_final.md` completo; `historia.json` y `ficha_especificaciones.json` son válidos; narrativa, personajes, locaciones, vehículos, objetos, acciones y cronología están definidos; duración definida o pendiente explícita; continuidad revisada por la skill; ningún dato esencial en `PROPOSED` o `PENDING` |
 | `PHASE_02` | `estilo_seleccionado.json` válido y `estilo_aplicado.md` escrito; sin conflictos bloqueantes con la historia |
 | `PHASE_03` | Todos los activos con cobertura; prompts escritos para todos los grids; registro con todas las referencias requeridas en `REGISTERED` o `VALIDATED`, o excepción |

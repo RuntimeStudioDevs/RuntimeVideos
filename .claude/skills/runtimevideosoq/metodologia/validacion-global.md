@@ -34,6 +34,8 @@ Cada punto se califica:
 ## 3. Estilo
 
 - [ ] `estilo_seleccionado.json` apunta a una ficha existente en `.claude/skills/estilos/`.
+- [ ] Si hubo Fase 00R y se creó un estilo, `00_referencia/analisis.json` → `style_output` apunta
+      a la misma ficha, y el estilo está en el catálogo de `estilos`.
 - [ ] La versión de estilo usada en los prompts de imagen y de video es la vigente.
 - [ ] Los rasgos fijos del estilo aparecen en `prompts_imagenes.md` y en cada `clip_###.md`.
 

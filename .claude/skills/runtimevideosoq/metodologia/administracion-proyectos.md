@@ -69,6 +69,7 @@ Para peticiones como «continuemos el proyecto» o «sigamos»:
    | Estado de la fase actual | Siguiente acción |
    | --- | --- |
    | `IN_PROGRESS` en la Fase 01 | Leer `02_historia/ficha_trabajo.md` y pedir a `desarrollo-historias` que continúe desde la etapa pendiente, sin repetir preguntas respondidas |
+   | `AWAITING_EXTERNAL_ASSET` en la Fase 00R | Preguntar si ya trae la respuesta de la IA externa para cruzarla |
    | `AWAITING_EXTERNAL_ASSET` en la Fase 03 | Preguntar qué imágenes ya se generaron y registrarlas |
    | `AWAITING_EXTERNAL_ASSET` en la Fase 05 | Preguntar si ya terminó de depositar los clips en `FinalClips/`; no empezar a editar sin su confirmación |
    | `IN_PROGRESS` en la Fase 05 | Leer `06_edicion/` (inventario, plan y exportaciones) y retomar desde el último paso de `edicion-video` registrado en los logs |
@@ -96,6 +97,7 @@ Antes de regenerar, calcula qué depende de lo que cambia:
 | Sección de la historia (evento, acción) | `historia.json` → clips que cubren ese evento → continuidad de los clips vecinos → validación |
 | Apariencia de un personaje, vehículo u objeto | `ficha_especificaciones.json` → su entrada en `inventario.json` → grid y prompt de imagen que lo contienen → referencia (`NEEDS_REVISION`) → clips donde aparece → validación |
 | Locación | Igual que el anterior, para la locación y sus grids |
+| Nueva referencia o reanálisis (Fase 00R) | `00_referencia/analisis.json` → si cambia el ADN, nueva versión del estilo creado → todo lo que depende del estilo (ver la fila siguiente) |
 | Estilo (nueva versión) | `estilo_seleccionado.json` (nueva versión) → **todos** los prompts de imagen y referencias → todos los clips → validación |
 | Duración de clip o modelo de video | `configuracion.json` → `plan_clips.json` → todos los prompts de clip → continuidad → validación |
 | Una sola imagen de referencia | Su registro → clips que la usan (solo la sección C, salvo que cambie el aspecto) |

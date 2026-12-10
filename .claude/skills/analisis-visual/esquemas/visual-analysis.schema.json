@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/analisis-visual/visual-analysis.schema.json",
+  "title": "RuntimeVideos · analisis-visual — Registro del análisis de referencias",
+  "description": "Esquema v1.0.0. 00_referencia/analisis.json (o analisis_referencias/<slug>/analisis.json fuera de un proyecto). document_type: visual_analysis.",
+  "type": "object",
+  "required": ["schema_version", "document_type", "project_id", "version", "updated_at", "mode", "references", "synthesis", "recipes", "external_analysis", "style_output"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "document_type": { "const": "visual_analysis" },
+    "project_id": {
+      "oneOf": [
+        { "type": "null", "description": "Análisis fuera de un proyecto." },
+        { "type": "string", "pattern": "^rtvp_[a-z][a-z0-9_]*$" }
+      ]
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "updated_at": { "$ref": "#/$defs/datetime" },
+    "mode": { "enum": ["FULL", "CLAUDE_ONLY", "PROMPT_ONLY"] },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["vref_id", "type", "original_path", "copy_path", "sha256", "source_note", "rights_confirmed", "privacy_checked", "visually_inspected", "measurements_path", "report_path"],
+        "additionalProperties": false,
+        "properties": {
+          "vref_id": { "type": "string", "pattern": "^VREF_[0-9]{3}$" },
+          "type": { "enum": ["IMAGE", "VIDEO"] },
+          "original_path": { "type": ["string", "null"], "description": "null si llegó solo como adjunto del chat." },
+          "copy_path": { "type": ["string", "null"] },
+          "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+          "source_note": { "type": "string", "description": "Origen declarado por el usuario (propia, encargada, de internet…)." },
+          "rights_confirmed": { "type": "boolean" },
+          "privacy_checked": { "type": "boolean", "description": "Se revisaron personas identificables, datos de clientes o información interna." },
+          "anonymized": { "type": "boolean" },
+          "visually_inspected": { "type": "boolean", "description": "Claude vio la imagen o los fotogramas. Sin esto no hay análisis propio." },
+          "frames_dir": { "type": ["string", "null"] },
+          "key_frames": { "type": "array", "items": { "type": "string" } },
+          "measurements_path": { "type": ["string", "null"] },
+          "report_path": { "type": ["string", "null"] }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "visually_inspected": { "const": false } } },
+            "then": { "properties": { "report_path": { "type": "null" } } }
+          }
+        ]
+      }
+    },
+    "synthesis": {
+      "type": "object",
+      "required": ["visual_formula", "dna", "content", "flexible", "palette", "lighting_summary", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "visual_formula": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+        "dna": { "type": "array", "items": { "type": "string" } },
+        "content": { "type": "array", "items": { "type": "string" } },
+        "flexible": { "type": "array", "items": { "type": "string" } },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["hex", "role", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "share_pct": { "type": ["number", "null"] },
+              "role": { "enum": ["DOMINANT", "SECONDARY", "ACCENT"] },
+              "evidence": { "enum": ["MED", "OBS", "EST"] }
+            }
+          }
+        },
+        "lighting_summary": { "type": "string" },
+        "time_of_day": { "type": ["string", "null"] },
+        "aspect_ratio": { "type": ["string", "null"] },
+        "likely_origin": { "enum": ["PHOTO", "VIDEO_CAPTURE", "RENDER", "COMPOSITE", "AI_GENERATED", "UNCERTAIN"] },
+        "confidence": { "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "limitations": { "type": "array", "items": { "type": "string" } },
+        "common_traits_across_refs": { "type": "array", "items": { "type": "string" }, "description": "Solo si hay varias referencias." }
+      }
+    },
+    "recipes": {
+      "type": "object",
+      "required": ["image_prompt", "negative_prompt", "video_prompt", "lightroom", "ffmpeg_filter", "lighting_setup", "camera_setup", "checklist"],
+      "additionalProperties": false,
+      "properties": {
+        "image_prompt": { "type": "string", "description": "Prompt maestro en inglés con [SUBJECT], [ACTION], [LOCATION]." },
+        "negative_prompt": { "type": "string" },
+        "video_prompt": { "type": ["string", "null"] },
+        "lightroom": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["panel", "setting", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "panel": { "type": "string" },
+              "setting": { "type": "string" },
+              "value": { "type": ["string", "number"] },
+              "reason": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "ffmpeg_filter": { "type": ["string", "null"] },
+        "lighting_setup": { "type": "string" },
+        "camera_setup": { "type": "string" },
+        "edit_grammar": { "type": ["string", "null"], "description": "Solo para video: duración de plano, transiciones, relación con la música." },
+        "checklist": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "external_analysis": {
+      "type": "object",
+      "required": ["prompt_delivered", "prompt_path", "response_path", "model_declared", "cross_check_done"],
+      "additionalProperties": false,
+      "properties": {
+        "prompt_delivered": { "type": "boolean" },
+        "prompt_path": { "type": ["string", "null"] },
+        "response_path": { "type": ["string", "null"] },
+        "model_declared": { "type": ["string", "null"], "description": "Modelo que el usuario dice haber usado (p. ej. Gemini Pro)." },
+        "cross_check_done": { "type": "boolean" },
+        "discrepancies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["block", "claude", "external", "resolution"],
+            "additionalProperties": false,
+            "properties": {
+              "block": { "type": "string" },
+              "claude": { "type": "string" },
+              "external": { "type": "string" },
+              "resolution": { "type": "string" }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "cross_check_done": { "const": true } } },
+          "then": { "properties": { "response_path": { "type": "string" } } }
+        }
+      ]
+    },
+    "style_output": {
+      "type": "object",
+      "required": ["requested", "style_id", "style_path", "confirmed_by_user"],
+      "additionalProperties": false,
+      "properties": {
+        "requested": { "type": "boolean" },
+        "style_id": { "type": ["string", "null"], "pattern": "^estilo_[0-9]{2,}$" },
+        "style_name": { "type": ["string", "null"] },
+        "style_path": { "type": ["string", "null"] },
+        "confirmed_by_user": { "type": "boolean" },
+        "created_at": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/datetime" }] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "style_id": { "type": "string" } }, "required": ["style_id"] },
+          "then": { "properties": { "confirmed_by_user": { "const": true } } }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "datetime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  }
+}

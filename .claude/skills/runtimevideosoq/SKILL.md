@@ -1,6 +1,6 @@
 ---
 name: runtimevideosoq
-description: RuntimeVideosOq es el orquestador central y gestor persistente de proyectos del ecosistema RuntimeVideos. Coordina el flujo IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → EDICIÓN → VALIDACIÓN usando las skills desarrollo-historias, estilos, generacion-prompts y edicion-video. Crea, abre, lista, retoma, actualiza y archiva proyectos en runtimeVideosProjects/rtvp_<slug>/ con manifiesto JSON, estados de fase y dependencias. Úsala cuando el usuario quiera empezar un proyecto de video nuevo ("nuevo proyecto", "quiero hacer un video"), continuar uno ("continuemos el proyecto", "retoma rtvp_x"), ver sus proyectos ("lista mis proyectos"), saber en qué va un proyecto, registrar imágenes generadas en un proyecto, avisar que ya dejó los clips en FinalClips para editar el video final, regenerar un entregable con sus dependencias, validar o cerrar un proyecto, o archivarlo. También cuando nombre RuntimeVideosOq o el agente runtimevideosoq.
+description: RuntimeVideosOq es el orquestador central y gestor persistente de proyectos del ecosistema RuntimeVideos. Coordina el flujo (REFERENCIA) → IDEA → HISTORIA → ESTILO → REFERENCIAS VISUALES → PROMPTS DE VIDEO → EDICIÓN → VALIDACIÓN usando las skills analisis-visual, desarrollo-historias, estilos, generacion-prompts y edicion-video. Crea, abre, lista, retoma, actualiza y archiva proyectos en runtimeVideosProjects/rtvp_<slug>/ con manifiesto JSON, estados de fase y dependencias. Úsala cuando el usuario quiera empezar un proyecto de video nuevo (también a partir de una imagen o video de referencia cuyo estilo quiera copiar) ("nuevo proyecto", "quiero hacer un video"), continuar uno ("continuemos el proyecto", "retoma rtvp_x"), ver sus proyectos ("lista mis proyectos"), saber en qué va un proyecto, registrar imágenes generadas en un proyecto, avisar que ya dejó los clips en FinalClips para editar el video final, regenerar un entregable con sus dependencias, validar o cerrar un proyecto, o archivarlo. También cuando nombre RuntimeVideosOq o el agente runtimevideosoq.
 ---
 
 # RuntimeVideosOq — Orquestador central de RuntimeVideos
@@ -16,6 +16,7 @@ estilos y no escribe prompts de imagen ni de video.
 
 | Fase | Skill responsable | Entrada |
 | --- | --- | --- |
+| 00R Análisis de referencia (opcional) | `analisis-visual` | [../analisis-visual/SKILL.md](../analisis-visual/SKILL.md) |
 | 01 Historia | `desarrollo-historias` | [../desarrollo-historias/SKILL.md](../desarrollo-historias/SKILL.md) |
 | 02 Estilo | `estilos` | [../estilos/SKILL.md](../estilos/SKILL.md) |
 | 03 Referencias | `generacion-prompts`, módulo 01 | [../generacion-prompts/subskills/01-referencias-visuales/SKILL.md](../generacion-prompts/subskills/01-referencias-visuales/SKILL.md) |
@@ -23,7 +24,9 @@ estilos y no escribe prompts de imagen ni de video.
 | 05 Edición | `edicion-video` | [../edicion-video/SKILL.md](../edicion-video/SKILL.md) |
 | 00 Inicio y 06 Validación | RuntimeVideosOq | Esta skill |
 
-Nunca modifiques los archivos de estas cuatro skills.
+Nunca modifiques los archivos de estas cinco skills. Única excepción: `analisis-visual` puede
+añadir un estilo nuevo a `estilos` (carpeta `estilo_XX/` y una fila en su catálogo), porque así
+lo define el propio procedimiento de `estilos`, y solo con la confirmación del usuario.
 
 ## Documentación de apoyo (carga solo lo que necesites)
 
@@ -41,7 +44,7 @@ Nunca modifiques los archivos de estas cuatro skills.
 ## Fases
 
 ```
-00 INICIALIZACIÓN → 01 HISTORIA → 02 ESTILO → 03 REFERENCIAS ⏸ (imágenes externas)
+00 INICIALIZACIÓN → [00R ANÁLISIS DE REFERENCIA, opcional] → 01 HISTORIA → 02 ESTILO → 03 REFERENCIAS ⏸ (imágenes externas)
    → 04 PROMPTS DE VIDEO ⏸ (clips externos en FinalClips/) → 05 EDICIÓN → 06 VALIDACIÓN
 ```
 
@@ -90,7 +93,8 @@ El detalle completo está en [persistencia-datos.md](metodologia/persistencia-da
 
 **Nunca:**
 
-- Modificar las cuatro skills especialistas.
+- Modificar las cinco skills especialistas (salvo la excepción de estilos nuevos descrita arriba).
+- Subir una referencia a una IA externa sin recordar anonimizarla y usar la cuenta corporativa.
 - Modificar, renombrar o borrar los clips de `FinalClips/`.
 - Empezar la edición antes de que el usuario confirme que terminó de depositar los clips.
 - Instalar herramientas, descargar modelos pesados o descargar música sin autorización del

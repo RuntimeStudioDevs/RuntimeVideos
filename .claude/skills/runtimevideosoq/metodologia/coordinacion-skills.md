@@ -1,6 +1,6 @@
 # Coordinación de skills
 
-Cómo RuntimeVideosOq carga las cuatro skills especialistas, les pasa el contexto del proyecto y recibe
+Cómo RuntimeVideosOq carga las cinco skills especialistas, les pasa el contexto del proyecto y recibe
 sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodología.
 
 ---
@@ -9,6 +9,7 @@ sus resultados. RuntimeVideosOq **coordina**; no reemplaza ni duplica su metodol
 
 | Skill | Autoridad exclusiva sobre | RuntimeVideosOq le entrega | RuntimeVideosOq recibe |
 | --- | --- | --- | --- |
+| `analisis-visual` | Análisis de imágenes y videos de referencia, recetas de recreación, prompt para IA externa y creación de estilos nuevos a partir de referencias | Referencias del usuario, nota de origen y derechos, modo de trabajo | `00_referencia/` y, si se confirma, `estilos/estilo_XX/` |
 | `desarrollo-historias` | Historia: narrativa, personajes, locaciones, vehículos, objetos, acciones, cronología y continuidad narrativa | Idea, brief y ficha de trabajo previa | Documento final con sus 13 secciones y la ficha de trabajo |
 | `estilos` | Identidad visual: rasgos fijos y variables | Estilo elegido y contexto de la historia | Ficha del estilo (solo lectura) |
 | `generacion-prompts` módulo 01 | Inventario de activos, hojas de referencia, grids de 24 celdas y prompts de imagen | Historia, estilo, restricciones, modelo de imagen y reglas de IDs y rutas del proyecto | Inventario, plan de grids, prompts de imagen, matriz de cobertura y registro |
@@ -60,8 +61,17 @@ entidad propia (por ejemplo, `SPECIAL_###`). Cada ID nuevo se avisa.
 
 ## 4. Paquetes de entrada
 
+### 4.0 Para `analisis-visual` (Fase 00R)
+- Rutas de las referencias (o adjuntos del chat), su origen y la confirmación de derechos.
+- Modo: `FULL` (por defecto), `CLAUDE_ONLY` o `PROMPT_ONLY`.
+- Destino: `00_referencia/`. Si se crea un estilo, el siguiente `estilo_XX` libre de `estilos`.
+- Recordatorio de privacidad: anonimizar antes de usar una IA externa y usar solo la cuenta
+  corporativa aprobada.
+
 ### 4.1 Para `desarrollo-historias` (Fase 01)
 - Contenido de `01_idea/idea_original.md` y `01_idea/brief.json`.
+- Si hubo Fase 00R: el resumen de contenido de la referencia, solo como inspiración, sin copiar
+  personajes ni obras con derechos.
 - Si se retoma: `02_historia/ficha_trabajo.md` y la etapa en la que quedó.
 - Recordatorio: la skill conduce su entrevista. RuntimeVideosOq solo guarda.
 
