@@ -61,7 +61,7 @@ con tu modelo de video.
 | **RuntimeVideosOq** (agente) | `.claude/agents/runtimevideosoq.md` | Agente del proyecto que ejecuta la skill orquestadora |
 | `analisis-visual` | `.claude/skills/analisis-visual/` | Fase 0 opcional: analiza al máximo detalle una imagen o video de referencia (contenido, cámara, luz, color, edición), entrega recetas para recrearlo y un prompt para Gemini u otra IA, y puede guardarlo como estilo nuevo |
 | `desarrollo-historias` | `.claude/skills/desarrollo-historias/` | Convierte una idea en una historia completamente especificada mediante una entrevista creativa |
-| `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales (por ahora `estilo_01`) |
+| `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales: `estilo_01` (surrealismo navideño nocturno), `estilo_02` (Navidad cinematográfica de los 90) y `estilo_03` (found footage urbano de criatura colosal) |
 | `generacion-prompts` | `.claude/skills/generacion-prompts/` | Hojas de referencia en grids de 24 celdas, prompts de imagen y prompts de video por clip con continuidad |
 | `learn-about-me` (transversal) | `.claude/skills/learn-about-me/` | Aprende tus reglas, preferencias y criterios con procedencia y confianza, y entrega a cada skill solo lo pertinente. Tu perfil es local (no se sube a git) |
 | `edicion-video` | `.claude/skills/edicion-video/` | Inventaría y analiza los clips de `FinalClips/`, analiza la música, planifica la edición y la ejecuta con FFmpeg o Concat; color, mezcla, previsualización y exportación final con control de calidad |
