@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 30 840 486" width="840" height="486" role="img" aria-label="RuntimeVideos">
+<!-- RuntimeVideos · isotipo. Recreación vectorial del logo original (marca/logo/runtimevideos-logo-original.jpg). Capas con id para animación. -->
+  <defs>
+    <linearGradient id="rtv-purple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6E32B8"/><stop offset="1" stop-color="#9B51E0"/>
+    </linearGradient>
+  </defs>
+  <polygon id="layer-bracket-left" fill="#FFF" points="232,128 232,190 100,273 232,356 232,418 32,304 32,242"/>
+  <path id="layer-play-white" fill="#FFF" fill-rule="evenodd" d="M278,40 L681,273 L278,506 Z M335,143 L335,403 L560,273 Z"/>
+  <g id="layer-wave-purple" fill="url(#rtv-purple)">
+    <polygon points="418,191 484,159 681,273 484,387 418,355 560,273"/>
+    <polygon points="418,191 600,103 600,166 500,214"/>
+    <polygon points="418,355 600,443 600,380 500,332"/>
+  </g>
+  <polygon id="layer-bracket-right" fill="#FFF" points="652,128 652,190 784,273 652,356 652,418 852,304 852,242"/>
+</svg>

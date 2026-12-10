@@ -19,7 +19,17 @@
    - b) TTS **ya instalado** y autorizado;
    - c) servicio externo autorizado por el usuario.
 
-   Hoy no hay ningún TTS instalado: instalarlo requiere autorización.
+   **Piper 1.9.0** (GPL-3.0, uso local) está instalado en `.venv/` con la voz
+   `es_MX-claude-high` (español de México, licencia Apache-2.0) en `herramientas/modelos/piper/`
+   (2026-12-09). Otras voces requieren autorización. Voz sintética: se declara como TTS en el
+   informe.
+
+   ```
+   .venv/Scripts/python -m piper.download_voices <voz> --download-dir herramientas/modelos/piper
+   .venv/Scripts/python -m piper -m herramientas/modelos/piper/<voz>.onnx -i 06_edicion/voz/frase_01.txt -f 06_edicion/voz/frase_01.wav
+   ```
+
+   `--length-scale` ajusta la velocidad (> 1 más lento). Respeta el límite de 1,1× de las reglas.
 
 ## Procedimiento
 

@@ -1,0 +1,6 @@
+# Herramientas locales de RuntimeVideos (entorno .venv/ del proyecto).
+# Reinstalar: python -m venv .venv ; .venv\Scripts\python -m pip install -r herramientas/requirements.txt
+faster-whisper==1.2.1
+piper-tts==1.9.0
+# av 19.x rompe faster-whisper 1.2.1 (TypeError: metadata_errors). Probado OK con 16.1.0 el 2026-12-09.
+av==16.1.0

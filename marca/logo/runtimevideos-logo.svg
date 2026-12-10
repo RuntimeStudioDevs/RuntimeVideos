@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="RuntimeVideos">
+<!-- RuntimeVideos · logo completo. El texto usa la fuente instalada (Poppins/Montserrat/Inter Bold); para uso exacto, usar los PNG. -->
+  <defs>
+    <linearGradient id="rtv-purple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6E32B8"/><stop offset="1" stop-color="#9B51E0"/>
+    </linearGradient>
+  </defs>
+  <linearGradient id="rtv-text" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="800" y2="0"><stop offset="0" stop-color="#6E32B8"/><stop offset="1" stop-color="#9B51E0"/></linearGradient>
+  <rect width="1000" height="1000" fill="#000"/>
+  <g id="layer-isotipo" transform="translate(296,315) scale(0.48)"><g transform="translate(-22,-30)"><polygon id="logo-layer-bracket-left" fill="#FFF" points="232,128 232,190 100,273 232,356 232,418 32,304 32,242"/>
+  <path id="logo-layer-play-white" fill="#FFF" fill-rule="evenodd" d="M278,40 L681,273 L278,506 Z M335,143 L335,403 L560,273 Z"/>
+  <g id="logo-layer-wave-purple" fill="url(#rtv-purple)">
+    <polygon points="418,191 484,159 681,273 484,387 418,355 560,273"/>
+    <polygon points="418,191 600,103 600,166 500,214"/>
+    <polygon points="418,355 600,443 600,380 500,332"/>
+  </g>
+  <polygon id="logo-layer-bracket-right" fill="#FFF" points="652,128 652,190 784,273 652,356 652,418 852,304 852,242"/>
+</g></g>
+  <text id="layer-wordmark" x="500" y="650" text-anchor="middle" font-family="Poppins, Montserrat, Inter, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="92" letter-spacing="-2"><tspan fill="#FFFFFF">Runtime</tspan><tspan fill="url(#rtv-text)">Videos</tspan></text>
+</svg>

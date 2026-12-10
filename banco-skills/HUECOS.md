@@ -12,9 +12,9 @@ propia · 🟡 cubierto en parte (qué falta) · ⬜ abierto.
 | 4 | Hojas de locación y vehículo en varias vistas | 🟠 | ✅ | [hojas-de-locacion-vehiculo-y-personaje.md](propios/hojas-de-locacion-vehiculo-y-personaje.md) |
 | 5 | Negativos de video y su paso a positivo | 🟠 | ✅ | [negativos-de-video.md](propios/negativos-de-video.md) (qué modelo tiene campo negativo: en límites) |
 | 6 | Vocabulario de cámara en español | 🟢 | ✅ | [glosario-de-camara.md](propios/glosario-de-camara.md) |
-| 7 | Subtítulos y letras temporizadas | 🔴 | 🟡 | [subtitulos-y-letras.md](propios/subtitulos-y-letras.md). Falta: transcripción automática (no hay herramienta instalada; instalarla requiere tu autorización) |
+| 7 | Subtítulos y letras temporizadas | 🔴 | ✅ | [subtitulos-y-letras.md](propios/subtitulos-y-letras.md). faster-whisper con el modelo `small` instalado en `.venv/` |
 | 8 | Videoclip guiado por la letra y la estructura | 🔴 | ✅ | [videoclip-guiado-por-cancion.md](propios/videoclip-guiado-por-cancion.md) |
-| 9 | Voz en off y TTS local | 🟠 | 🟡 | [voz-en-off.md](propios/voz-en-off.md). Falta: un TTS local instalado (requiere tu autorización) |
+| 9 | Voz en off y TTS local | 🟠 | ✅ | [voz-en-off.md](propios/voz-en-off.md). Piper con la voz `es_MX-claude-high` instalado en `.venv/` |
 | 10 | Diseño sonoro con recetas | 🟠 | 🟡 | [diseno-sonoro.md](propios/diseno-sonoro.md). Falta: una biblioteca de efectos con licencia libre aportada por ti |
 | 11 | LUTs libres e igualación de color | 🟠 | 🟡 | [color-luts-e-igualacion.md](propios/color-luts-e-igualacion.md). Falta: LUTs `.cube` con licencia, aportados por ti |
 | 12 | Mejora local (interpolación, escalado, estabilización) | 🟠 | ✅ | [mejora-local-de-clips.md](propios/mejora-local-de-clips.md) con FFmpeg. Herramientas de IA (RIFE, Real-ESRGAN): solo con autorización |

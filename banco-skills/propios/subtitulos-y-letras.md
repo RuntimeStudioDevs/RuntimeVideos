@@ -15,8 +15,20 @@
    - b) transcripción con una herramienta instalada y autorizada (faster-whisper u otra),
      marcada como `ESTIMADA` hasta que el usuario la revise.
 
-   Si no hay texto ni herramienta, **no hay subtítulos**: se informa. Ninguna herramienta de
-   transcripción está instalada ahora; instalarla requiere autorización.
+   Si no hay texto ni herramienta, **no hay subtítulos**: se informa.
+
+   **faster-whisper 1.2.1** está instalado en `.venv/` con el modelo `small` descargado en
+   `herramientas/modelos/whisper/` (2026-12-09). Otro tamaño de modelo requiere autorización.
+   Sin GPU, se usa la CPU:
+
+   ```
+   .venv/Scripts/python -c "from faster_whisper import WhisperModel; m=WhisperModel('small', device='cpu', compute_type='int8', download_root='herramientas/modelos/whisper'); segs,_=m.transcribe('06_edicion/musica/music.mp3', language='es', word_timestamps=True); [print(f'{s.start:.2f} {s.end:.2f} {s.text}') for s in segs]"
+   ```
+
+   El modelo instalado es `small`. El resultado es siempre
+   `ESTIMADO` hasta su revisión. En canciones, la música reduce la precisión. En la prueba
+   de instalación, `small` transcribió mal un nombre propio y una palabra de una frase limpia:
+   la revisión humana es obligatoria.
 2. Para las letras de canciones: la confirmación del usuario de que tiene derecho a mostrar la
    letra en el video.
 3. El formato de salida del plan de edición (resolución y aspecto).

@@ -1,0 +1,8 @@
+color=black:s=1600x480,format=rgb24,geq=r='110*0.30*exp(-(pow(X-1180,2)/(2*pow(420,2))+pow(Y-240,2)/(2*pow(220,2))))':g='50*0.30*exp(-(pow(X-1180,2)/(2*pow(420,2))+pow(Y-240,2)/(2*pow(220,2))))':b='184*0.30*exp(-(pow(X-1180,2)/(2*pow(420,2))+pow(Y-240,2)/(2*pow(220,2))))',noise=alls=3:allf=u[bg];
+color=black:s=1600x480,format=rgb24[c];
+[2:v]scale=640:-1:flags=lanczos,format=rgb24[w];[c][w]overlay=780:120[wl];
+[bg][wl]blend=all_mode=lighten[bw];
+[1:v]scale=440:-1:flags=lanczos[i];[bw][i]overlay=200:(H-h)/2-6[bi];
+[bi]drawtext=fontfile=f_light.ttf:textfile=texto-lema.txt:fontsize=32:fontcolor=0xE6E6E6:x=782:y=232,
+drawtext=fontfile=f_reg.ttf:textfile=texto-fases.txt:fontsize=17:fontcolor=0x9B51E0:x=784:y=300,
+drawbox=x=782:y=284:w=120:h=3:color=0x9B51E0:t=fill,format=rgb24[out]
