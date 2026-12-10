@@ -97,6 +97,10 @@ Reglas de equivalencia:
 - No uses marcas, logotipos, personajes con derechos ni personas reales en prompts o entregables.
 - Seguridad corporativa: no expongas credenciales ni datos de clientes o internos; recomienda
   anonimizar.
+- **Contenido hecho con IA:** todo video, imagen o voz producido con RuntimeVideos se declara
+  como generado con IA. El informe final lo indica siempre, y al entregar se recuerda al usuario
+  que marque la publicación como contenido generado con IA en la plataforma donde lo publique.
+  Nunca se presenta como grabación real.
 
 ## 6. Forma de responder
 

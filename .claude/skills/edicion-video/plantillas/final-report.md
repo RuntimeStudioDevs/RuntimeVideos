@@ -15,6 +15,7 @@
 | Modo | SUPERVISADO / AUTOMÁTICO |
 | Motor | FFmpeg / Concat / mixto |
 | Estado | QC_PASSED / APPROVED / QC_FAILED |
+| Origen | **Contenido generado con IA** (AGENTS.md §5). Márcalo como tal al publicarlo |
 
 ## 2. Clips recibidos
 

@@ -9,3 +9,6 @@ herramientas/modelos/
 # Perfil personal de learn-about-me: local de cada usuario, nunca se sube.
 .claude/skills/learn-about-me/knowledge/
 .claude/skills/learn-about-me/logs/
+
+# Proyectos de video: clips, música, referencias y posibles datos de clientes. Nunca se suben.
+runtimeVideosProjects/
