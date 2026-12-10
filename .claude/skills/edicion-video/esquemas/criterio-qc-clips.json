@@ -1,0 +1,57 @@
+{
+  "criteria_version": "1.0",
+  "approved": "BORRADOR: pendiente de aprobación del usuario. Calibrado el 2026-12-10 con 4 clips reales (rtvp_querido_xantaaa fc_001-003 y rtvp_big_hamster_in_medellin clip_001; 720x1280, 24 fps, 10 s, generados con Gemini / Google Flow).",
+  "description": "Umbrales del control de calidad automático de clips (metodologia/control-de-calidad-de-clips.md). Solo FFmpeg. Las medidas son [MED]; la severidad es una propuesta para revisar, no un juicio estético. Si cambias un umbral, sube criteria_version.",
+  "design_reference": "Diseño inspirado en shot-qc de mojomast/open-higgsfield-skills (MIT, Copyright (c) 2026 Kyle Durepos, commit 5a1a2d4). Código propio; umbrales recalibrados: los originales (scene>0.35, parpadeo>12) no detectaron los 3 cortes reales de fc_001/fc_002 y marcaban transiciones normales como defecto.",
+  "rules": {
+    "duration": {
+      "tolerance_ratio": 0.10,
+      "severity": "MAJOR",
+      "origin": "±10 % de recepcion-y-validacion-de-clips.md §5."
+    },
+    "aspect": {
+      "tolerance_ratio": 0.03,
+      "severity": "MAJOR",
+      "origin": "Proporción ancho/alto frente a la esperada; 3 % absorbe redondeos de resolución."
+    },
+    "freeze": {
+      "filter": "freezedetect=n=0.003:d=0.5",
+      "severity": "MAJOR",
+      "origin": "Valores de shot-qc. Ninguno de los 4 clips de calibración tiene congelados. Se omite con --estatico (plano fijo intencional)."
+    },
+    "black": {
+      "filter": "blackdetect=d=0.1:pix_th=0.10",
+      "severity": "MAJOR",
+      "origin": "Valores de shot-qc. Ninguno de los 4 clips de calibración tiene negros."
+    },
+    "internal_cut": {
+      "metric": "scdet score (0-100)",
+      "threshold": 6.0,
+      "severity": "MINOR",
+      "origin": "Cortes reales verificados a ojo: 10.7-13.4. Movimiento sin corte: máximo 3.2. Umbral en medio, con margen. Un corte interno no es un defecto en sí: se informa con su segundo exacto para planificar la edición."
+    },
+    "flicker": {
+      "metric": "p95 del salto de luminancia media (YAVG, 0-255) entre fotogramas consecutivos, excluyendo los cortes internos",
+      "threshold": 3.0,
+      "severity": "MAJOR",
+      "origin": "Clips sin parpadeo: p95 0.43-0.84, máximo 1.52. 3.0 deja margen; no hay aún ningún clip con parpadeo real para confirmarlo."
+    },
+    "soft": {
+      "metric": "mediana de blurdetect",
+      "threshold": 8.0,
+      "severity": "MINOR",
+      "origin": "Valor de shot-qc. Clips nítidos de calibración: mediana 5.31-6.38 (p90 ≤ 6.94). Depende de la resolución y del contenido (niebla, desenfoque artístico): revisar a ojo antes de descartar."
+    },
+    "clipping": {
+      "metric": "porcentaje de fotogramas con YMAX >= 250 (quemado) o YMIN <= 5 (aplastado)",
+      "threshold_percent": 5.0,
+      "severity": "MINOR",
+      "origin": "Valores de shot-qc. Clips de calibración: 0 %. Puede ser intencional en un estilo de alto contraste."
+    },
+    "audio": {
+      "severity": "MINOR",
+      "origin": "Solo se marca con --con-audio (cuando el plan espera audio en el clip)."
+    }
+  },
+  "status_rule": "decodificación fallida → UNUSABLE; algún hallazgo MAJOR → ISSUES; solo MINOR o ninguno → VALID. Es una propuesta: el estado final del inventario lo decide la revisión visual (analisis-audiovisual.md)."
+}

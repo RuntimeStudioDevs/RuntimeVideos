@@ -27,6 +27,23 @@ mejora la historia o si distraen.
   límites de sección.
 - Nivel base por debajo de las voces. Atenuación de unos 8–12 dB cuando hay diálogo, por
   ejemplo con `sidechaincompress` o con automatización de volumen.
+- **Valores de partida para `sidechaincompress`:** normaliza **antes** la voz a −16 LUFS
+  (`loudnorm=I=-16:TP=-1.5`) y usa la voz como cadena lateral de la música:
+
+  ```
+  ffmpeg -i musica.wav -i voz.wav -filter_complex "[0:a][1:a]sidechaincompress=threshold=0.05:ratio=8:attack=20:release=400[m]" -map "[m]" musica_atenuada.wav
+  ```
+
+  - **Medido el 2026-12-10** con una voz de Piper a −16 LUFS y música a −22 LUFS:
+    - `threshold=0.05:ratio=8` atenúa unos 8,5 dB;
+    - `threshold=0.03:ratio=20:release=300`, unos 10,7 dB;
+    - `threshold=0.02`, más de 15 dB (demasiado).
+  - Con una voz más baja que −16 LUFS, `threshold=0.05` **no actúa**: en una prueba con la voz
+    a unos −37 dB, la atenuación fue 0 dB.
+  - **Comprueba siempre la atenuación real.** Mide con `volumedetect` el volumen medio de la
+    música en un tramo sin voz y en otro con voz, y anota la diferencia en dB.
+  - Origen de los valores: `film-assembly` de mojomast/open-higgsfield-skills (MIT),
+    verificados aquí antes de adoptarlos.
 - No cortes la música a mitad de frase musical salvo con un fundido justificado.
 
 ## 3. Silencios y efectos

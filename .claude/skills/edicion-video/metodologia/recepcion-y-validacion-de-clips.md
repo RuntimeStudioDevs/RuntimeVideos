@@ -85,6 +85,17 @@ El estado de cada clip es uno de estos: `RECEIVED` (inventariado), `VALID` (sin 
 técnicos), `ISSUES` (utilizable con correcciones), `UNUSABLE` (no se puede usar) o `DISCARDED`
 (descartado después de forma justificada).
 
+## 5 bis. Control de calidad automático
+
+Ejecuta [control-de-calidad-de-clips.md](control-de-calidad-de-clips.md):
+
+```
+python -I .claude/skills/edicion-video/scripts/qc_clips.py --proyecto runtimeVideosProjects/rtvp_<slug> --aspecto 9:16
+```
+
+Copia `technical_issues` de cada clip del informe a su entrada del inventario y usa
+`proposed_status` como propuesta de estado. El estado final lo confirma el análisis visual.
+
 ## 6. Resultado
 
 - `inventario_clips.json` escrito y validado contra el esquema.

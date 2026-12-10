@@ -36,6 +36,26 @@
 1. **Fuente:** guarda el texto en `06_edicion/subtitulos/texto_fuente.md`, con su origen.
 2. **Temporización:**
    - Con transcripción por palabras: agrupa según las reglas de abajo.
+   - **Texto del usuario + Whisper (lo más fiable):** si el usuario aportó el texto (guion o
+     letra), el subtítulo muestra **ese texto**, no lo que Whisper entendió. Whisper solo pone
+     los tiempos:
+     1. Transcribe con `word_timestamps=True`.
+     2. Normaliza las dos listas de palabras: minúsculas, sin signos ni tildes, solo para
+        comparar.
+     3. Alinéalas con `difflib.SequenceMatcher` (biblioteca estándar). Cada palabra del texto
+        que coincide toma el tiempo de la palabra de Whisper. Las que no coinciden se
+        interpolan entre sus vecinas con tiempo y se marcan `ESTIMADO`.
+     4. Agrupa en subtítulos con las reglas de abajo, usando el texto original con su
+        ortografía.
+     5. Si coincide menos del 60 % de las palabras (umbral propuesto, sin calibrar), el texto y
+        el audio probablemente no corresponden (otra versión de la letra, otro idioma): avisa
+        y no alinees.
+     6. Para voz hablada, un filtro previo `highpass=f=180,lowpass=f=3800` sobre la copia que se
+        transcribe puede reducir ruido. Es una sugerencia sin medir aquí: compruébalo con el
+        audio real.
+
+     Idea tomada de `higgsfield-faceless-video/scripts/audio_to_captions.py`
+     (`higgsfield-ai/skills`, MIT; revisado el 2026-12-10).
    - Sin transcripción: el usuario da los tiempos, o se aproximan con los marcadores de sección
      de `estructura_musical.json` y con `silencedetect`, marcados como `ESTIMADO` para revisar.
 

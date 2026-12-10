@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://runtimevideos.local/schemas/edicion/qc-clips.schema.json",
+  "title": "RuntimeVideos · edicion-video — Control de calidad automático de clips",
+  "description": "Esquema v1.0.0 de 06_edicion/qc/qc_clips.json, generado por scripts/qc_clips.py con los umbrales de criterio-qc-clips.json. Todas las medidas son [MED].",
+  "type": "object",
+  "required": ["schema_version", "document_type", "project_id", "criteria_version", "criteria_approved", "generated_at", "ffmpeg_version", "ignored_files", "clips"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "document_type": { "const": "clip_qc" },
+    "project_id": { "type": ["string", "null"], "pattern": "^rtvp_[a-z][a-z0-9_]*$" },
+    "criteria_version": { "type": "string" },
+    "criteria_approved": { "type": "boolean", "description": "false mientras los umbrales sean BORRADOR." },
+    "generated_at": { "type": "string" },
+    "ffmpeg_version": { "type": "string" },
+    "ignored_files": { "type": "array", "items": { "type": "string" } },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file_path", "clip_id", "expected_duration_seconds", "plan_event_count", "measured", "findings", "technical_issues", "proposed_status"],
+        "additionalProperties": false,
+        "properties": {
+          "file_path": { "type": "string" },
+          "clip_id": { "type": ["string", "null"], "pattern": "^CLIP_[0-9]{3}$" },
+          "expected_duration_seconds": { "type": ["number", "null"] },
+          "plan_event_count": { "type": ["integer", "null"] },
+          "measured": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "duration_seconds": { "type": "number" },
+              "width": { "type": "integer" },
+              "height": { "type": "integer" },
+              "fps": { "type": ["number", "null"] },
+              "has_audio": { "type": "boolean" },
+              "frames": { "type": "integer" },
+              "freezes": { "type": "array", "items": { "type": "object" } },
+              "blacks": { "type": "array", "items": { "type": "object" } },
+              "internal_cuts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["time_seconds", "score"],
+                  "additionalProperties": false,
+                  "properties": { "time_seconds": { "type": "number" }, "score": { "type": "number" } }
+                }
+              },
+              "scenes": {
+                "type": "array",
+                "description": "Tramos entre cortes internos; mismo formato que clip_visual_analysis.scenes.",
+                "items": {
+                  "type": "object",
+                  "required": ["in_seconds", "out_seconds"],
+                  "additionalProperties": false,
+                  "properties": { "in_seconds": { "type": "number" }, "out_seconds": { "type": "number" } }
+                }
+              },
+              "flicker_p95": { "type": ["number", "null"] },
+              "blur_median": { "type": ["number", "null"] },
+              "clipped_high_percent": { "type": ["number", "null"] },
+              "clipped_low_percent": { "type": ["number", "null"] }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "severity", "description", "evidence", "time_range"],
+              "additionalProperties": false,
+              "properties": {
+                "type": { "enum": ["DECODE", "DURATION", "ASPECT", "AUDIO", "FREEZE", "BLACK", "INTERNAL_CUT", "FLICKER", "SOFT", "CLIPPING"] },
+                "severity": { "enum": ["CRITICAL", "MAJOR", "MINOR"] },
+                "description": { "type": "string" },
+                "evidence": { "type": "string" },
+                "time_range": {
+                  "type": ["object", "null"],
+                  "additionalProperties": false,
+                  "properties": { "in_seconds": { "type": "number" }, "out_seconds": { "type": "number" } }
+                }
+              }
+            }
+          },
+          "technical_issues": { "type": "array", "items": { "type": "string" }, "description": "Listo para copiar a inventario_clips.json → clips[].technical_issues." },
+          "proposed_status": { "enum": ["VALID", "ISSUES", "UNUSABLE"] }
+        }
+      }
+    }
+  }
+}

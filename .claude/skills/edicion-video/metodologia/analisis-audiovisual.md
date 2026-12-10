@@ -57,10 +57,12 @@ Extrae fotogramas en `06_edicion/analisis_visual/frames/clip_###/`:
   ffmpeg -v error -i FinalClips/fc_001.mp4 -vf "signalstats,metadata=print:file=06_edicion/logs/stats_fc_001.txt" -f null -
   ```
 
-- **Diferencias entre fotogramas** con OpenCV, si está disponible. Detecta saltos bruscos,
-  parpadeo (flicker) y deformaciones: picos en la diferencia absoluta media o en la correlación
-  de histogramas.
-- **Fotogramas negros o congelados**, con los filtros `blackdetect` y `freezedetect` de FFmpeg.
+- **Parpadeo, cortes internos, fotogramas negros o congelados, nitidez y recorte de luces:** ya
+  están medidos en `06_edicion/qc/qc_clips.json` ([control-de-calidad-de-clips.md](control-de-calidad-de-clips.md)).
+  Sus `measured.scenes` rellenan `scenes`, y sus hallazgos se convierten en `findings` de tipo
+  `TECHNICAL` o `ARTIFACT` después de verlos.
+- **Diferencias entre fotogramas** con OpenCV, si está disponible y hace falta más detalle
+  (deformaciones): picos en la diferencia absoluta media o en la correlación de histogramas.
 
 Las medidas sirven para **comparar clips entre sí** en la corrección de color
 ([correccion-de-color.md](correccion-de-color.md)). No son un juicio estético.

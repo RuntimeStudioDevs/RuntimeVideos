@@ -69,7 +69,7 @@ una línea `CANDIDATA LAM:` con el formato de
 
 | Paso | Archivo |
 | --- | --- |
-| 1 Recepción e inventario | [metodologia/recepcion-y-validacion-de-clips.md](metodologia/recepcion-y-validacion-de-clips.md) |
+| 1 Recepción e inventario | [metodologia/recepcion-y-validacion-de-clips.md](metodologia/recepcion-y-validacion-de-clips.md) · [metodologia/control-de-calidad-de-clips.md](metodologia/control-de-calidad-de-clips.md) |
 | 2 Análisis visual de cada clip | [metodologia/analisis-audiovisual.md](metodologia/analisis-audiovisual.md) |
 | 3 Análisis narrativo y de continuidad | [metodologia/continuidad-visual-y-narrativa.md](metodologia/continuidad-visual-y-narrativa.md) |
 | 4 Análisis musical y sonoro | [metodologia/analisis-musical.md](metodologia/analisis-musical.md) |
@@ -91,7 +91,9 @@ una línea `CANDIDATA LAM:` con el formato de
    - Revisa qué herramientas están instaladas (§Herramientas).
    - Guárdalo todo en `configuracion.json`.
 1. **Recepción e inventario.** Detecta los archivos `fc_###`, ordénalos por número, comprueba
-   que se pueden decodificar y extrae sus metadatos.
+   que se pueden decodificar y extrae sus metadatos. Después ejecuta el control de calidad
+   automático (`scripts/qc_clips.py --proyecto <proyecto>`): congelados, negros, cortes internos
+   con su segundo exacto, parpadeo, nitidez y recorte de luces.
 2. **Análisis visual de cada clip:** fotogramas representativos, cambios de escena, acciones,
    personajes, escenario, movimiento, color y problemas.
 3. **Análisis narrativo y de continuidad.** Compara cada clip con su prompt, la historia, las

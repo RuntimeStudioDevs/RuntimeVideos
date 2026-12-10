@@ -11,6 +11,7 @@
   "repos": [
     { "id": "awesome-claude-video-skills", "repo": "zhuyansen/awesome-claude-video-skills", "category": "01-edicion-y-motion", "license": "NOASSERTION", "supports": ["edicion-video", "generacion-prompts"] },
     { "id": "hyperframes", "repo": "heygen-com/hyperframes", "category": "01-edicion-y-motion", "license": "Apache-2.0", "supports": ["edicion-video"] },
+    { "id": "open-higgsfield-skills", "repo": "mojomast/open-higgsfield-skills", "category": "01-edicion-y-motion", "license": "MIT", "supports": ["edicion-video", "generacion-medios", "generacion-prompts"] },
     { "id": "OpenMontage", "repo": "OpenMontageInc/OpenMontage", "category": "01-edicion-y-motion", "license": "AGPL-3.0", "supports": ["edicion-video", "runtimevideosoq"] },
     { "id": "remotion-skills", "repo": "remotion-dev/skills", "category": "01-edicion-y-motion", "license": "NONE", "supports": ["edicion-video"] },
     { "id": "motion-skills", "repo": "iart-ai/motion-skills", "category": "01-edicion-y-motion", "license": "MIT", "supports": ["edicion-video"] },
@@ -24,6 +25,7 @@
     { "id": "claude-content-skills", "repo": "Ootto-AI/claude-content-skills", "category": "03-contenido", "license": "MIT", "supports": ["desarrollo-historias", "edicion-video"] },
     { "id": "contentskills", "repo": "blotato/contentskills", "category": "03-contenido", "license": "MIT", "supports": ["desarrollo-historias", "edicion-video"] },
     { "id": "khanof89-video-prompts", "repo": "khanof89/awesome-video-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "analisis-visual"] },
+    { "id": "higgsfield-skills", "repo": "higgsfield-ai/skills", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "edicion-video", "generacion-medios"] },
     { "id": "geekjourneyx-video-prompts", "repo": "geekjourneyx/awesome-ai-video-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "analisis-visual"] },
     { "id": "ofoxai-video-prompts", "repo": "ofoxai/awesome-ai-video-prompts", "category": "04-prompts-video", "license": "CC0-1.0", "supports": ["generacion-prompts"] },
     { "id": "ai-shortfilm-prompts", "repo": "jnMetaCode/ai-shortfilm-prompts", "category": "04-prompts-video", "license": "MIT", "supports": ["generacion-prompts", "desarrollo-historias"] },

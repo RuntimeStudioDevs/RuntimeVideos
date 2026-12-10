@@ -104,6 +104,14 @@ Reglas:
   negativas genéricas.
 - Adapta el formato al modelo, por ejemplo con marcas de tiempo literales o con una progresión
   narrativa por fases. La intención temporal se conserva en ambos casos.
+- **Imagen a video (con fotograma inicial):** la imagen ya fija el aspecto. El prompt describe
+  sobre todo **lo que cambia**: el movimiento de cámara primero, después la acción y el estado
+  final. No describas otra vez lo que la imagen ya muestra con palabras distintas, porque el
+  modelo puede intentar «corregir» la imagen y romper la continuidad. La especificación canónica
+  de los activos sigue siendo obligatoria (regla de arriba), pero como ancla de identidad, no
+  como descripción de la escena. Igual en imagen a imagen: describe solo el cambio. Fuente:
+  práctica documentada por Higgsfield (`higgsfield-ai/skills`,
+  `higgsfield-generate/references/prompt-engineering.md`, MIT; revisado el 2026-12-10).
 
 ### Paso 6 — Registro de continuidad
 Llena [registro-de-continuidad.md](../../plantillas/registro-de-continuidad.md) clip por clip y
