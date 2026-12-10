@@ -31,6 +31,7 @@ una línea `CANDIDATA LAM:` con el formato de
 | Estilo_01 | Surrealismo navideño nocturno (clip vertical de celular) | Objeto absurdo protagonista (p. ej. un sedán celeste) suspendido en el aire sobre techos nevados de noche; luz fría ambiental + acentos cálidos navideños y rojos; estética candid de Reel/TikTok vertical. | [estilo_01/ESTILO.md](estilo_01/ESTILO.md) |
 | Estilo_02 | Navidad cinematográfica de los 90: luces bokeh cálidas y grano de película | Escena navideña de noche o interior, luz baja y cálida, guirnaldas desenfocadas en bokeh circular, acento de rojo saturado y grano de película de los años 90; sin nieve ni luz fría. | [estilo_02/ESTILO.md](estilo_02/ESTILO.md) |
 | Estilo_03 | Found footage urbano diurno de criatura colosal (celular vertical) | Captura vertical de celular a nivel de calle en día nublado, gran angular en cañón de edificios altos, criatura gigante realista con reflejos en vidrio, tráfico/peatones abajo como escala y textura espontánea de clip viral. | [estilo_03/ESTILO.md](estilo_03/ESTILO.md) |
+| Estilo_04 | Cinta descolorida con animal antropomorfo (viñetas urbanas en mano) | Animal antropomorfo de talla humana haciendo vida corriente en espacios urbanos reales sin que nadie reaccione; cámara en mano a la altura del animal, clave baja, contraste bajo, cálido descolorido, grano grueso y montaje de viñetas de ~1,9 s sin raccord. | [estilo_04/ESTILO.md](estilo_04/ESTILO.md) |
 
 ## Cómo usar esta skill
 
