@@ -1,29 +1,30 @@
 # TODO — RuntimeVideos
 
-Última actualización: 2026-12-11 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
+Última actualización: 2026-12-11 08:42 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
 («ts.infmoreno.ai», influencer de Instagram `@imBengal.ai`). Solo imágenes, sin video.
 
 ## Pendiente — fase 03, hojas de referencia del personaje
 
-Estado: 41 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`).
-Ya están en la cola `04_referencias/cola_gemini.json` (estado PENDIENTE):
+Estado: 44 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía.
 
-- [ ] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
-- [ ] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
-- [ ] Repetir `BOARD_CHAR_03/C02` con el teléfono actualizado → se guarda como `C02_v2.png`.
-- [ ] Repetir `BOARD_CHAR_04/C04` con el teléfono actualizado → `C04_v2.png`.
-- [ ] Repetir `BOARD_CHAR_04/C05` con el teléfono actualizado → `C05_v2.png`.
+- [x] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
+- [x] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
+- [x] Repetir `BOARD_CHAR_03/C02` con el teléfono actualizado → se guardó como `C02.jpg` (el `.png` sigue).
+- [x] Repetir `BOARD_CHAR_04/C04` con el teléfono actualizado → `C04.jpg`.
+- [x] Repetir `BOARD_CHAR_04/C05` con el teléfono actualizado → `C05.jpg`.
 
 Después:
 
-- [ ] **Decisión del usuario:** ¿repetir `BOARD_CHAR_05` C01–C04 (fila de flash)? Salieron con luz
+- [x] **Decisión del usuario (2026-12-11): sí.** ¿Repetir `BOARD_CHAR_05` C01–C04 (fila de flash)? Salieron con luz
       suave de estudio sobre negro; no se lee el flash directo del estilo (sombra dura, punto quemado,
       eyeshine). Recomendado: sí, reforzando el bloque de flash en su prompt.
-- [ ] Revisar las vistas nuevas y que el usuario elija entre `Cxx.png` y `Cxx_v2.png` en las del
+- [x] Revisar las vistas nuevas y que el usuario elija (eligió las tres `.jpg` nuevas) entre `Cxx.png` y `Cxx_v2.png` en las del
       teléfono. **Nunca borrar** la versión descartada sin su permiso.
-- [ ] Montar las 5 hojas (`montar-hoja`, ver abajo) y revisarlas.
-- [ ] Actualizar `04_referencias/registry.json`, `project.json` y `README.md` del proyecto;
-      cerrar la fase 03 si todo está aprobado.
+- [x] Montar las hojas 01–04 y revisarlas (desde copia de las vistas elegidas).
+- [ ] Aprobar el bloque de flash reforzado para `BOARD_CHAR_05` C01–C04, regenerarlas y revisarlas.
+- [ ] Montar la hoja 05 y revisarla.
+- [x] Actualizar `04_referencias/registry.json`, `project.json` y `README.md` (2026-12-11).
+- [ ] Cerrar la fase 03 cuando el usuario apruebe las 5 hojas.
 
 Más adelante (no empezar sin que el usuario lo pida):
 
