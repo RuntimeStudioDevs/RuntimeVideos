@@ -42,6 +42,8 @@ Después:
       C01 (v2), C05, C06 y C08 (v2). Resultado anotado en el estilo §9.10 y en `estilo_05`: lo borroso
       (movimiento y autofoco) no sale en Gemini. `C02_v2` rechazada por Gemini 3 veces.
 - [x] Hoja 09 aprobada con las 12 vistas (todas las versiones); fase 03 cerrada con 9 hojas (2026-12-11).
+- [x] Modo ojo de pez circular añadido al estilo y a `estilo_05`: regla IA/edición y receta FFmpeg; la variante 9:16
+      (`04_referencias/pruebas_efectos/09_C07_ojo_de_pez_v4.jpg`) aprobada por el usuario (2026-12-11).
 - [ ] Aprobación formal del estilo para cerrar la fase 02.
 
 Más adelante (no empezar sin que el usuario lo pida):

@@ -212,7 +212,7 @@ ffmpeg -i ENTRADA.jpg -filter_complex "[0]split=3[a][b][c];[c]scale=2336:2336,gb
 Fallos encontrados al probar: si la franja de color se aplica a toda la imagen, dobla los ojos y las
 rayas del gato; si no se cuadra antes la foto vertical, el círculo sale deformado o hace demasiado zoom.
 
-**Variante 9:16, la más parecida a la referencia** (`pruebas_efectos/09_C07_ojo_de_pez_v4.jpg`, 1314×2336 `[MED]`): cuadrado de `2600` con la foto centrada, para dejar aire bajo los pies; círculo `w=1240:h=1240`; fondo `crop=1314:2336`; círculo desplazado `+90` px hacia abajo; `rgbashift=rh=-8:bh=8`. El resto, igual.
+**Variante 9:16, aprobada por el usuario (2026-12-11) como la versión de referencia del ojo de pez, la más parecida a la imagen original** (`pruebas_efectos/09_C07_ojo_de_pez_v4.jpg`, 1314×2336 `[MED]`): cuadrado de `2600` con la foto centrada, para dejar aire bajo los pies; círculo `w=1240:h=1240`; fondo `crop=1314:2336`; círculo desplazado `+90` px hacia abajo; `rgbashift=rh=-8:bh=8`. El resto, igual.
 
 **Cuándo con IA y cuándo en edición** (regla aprobada por el usuario, 2026-12-11):
 
