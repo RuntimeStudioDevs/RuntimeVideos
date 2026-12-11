@@ -1,11 +1,11 @@
 # TODO — RuntimeVideos
 
-Última actualización: 2026-12-11 08:42 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
+Última actualización: 2026-12-11 10:21 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
 («ts.infmoreno.ai», influencer de Instagram `@imBengal.ai`). Solo imágenes, sin video.
 
 ## Pendiente — fase 03, hojas de referencia del personaje
 
-Estado: 44 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 5 hojas aprobadas.
+Estado: 60 de 60 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 7 hojas aprobadas.
 
 - [x] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
 - [x] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
@@ -26,6 +26,12 @@ Después:
 - [x] Actualizar `04_referencias/registry.json`, `project.json` y `README.md` (2026-12-11).
 - [x] Repetir `BOARD_CHAR_03/C02` con el teléfono a escala (`C02_v3.jpg`, hoja `BOARD_CHAR_03_hoja_v2.png`).
 - [x] Cerrar la fase 03: el usuario aprobó las 5 hojas (2026-12-11).
+- [x] Hoja nueva `BOARD_CHAR_06` (placas de reemplazo): proxys grises, estudio blanco con cruces y maniquíes
+      sin rasgos (bloque de maniquíes v2). Repetidas C05 (correr erguido) y C07. Aprobada.
+- [x] Hoja nueva `BOARD_CHAR_07` (escala y perspectiva): ciudad, coches y muebles de bloque, y maniquíes.
+      Repetidas C01, C03 (hasta v5) y C08 (v4) por escala. C03 y C08 se corrigieron con un análisis de
+      escala hecho por Gemini, y C03_v5 adjuntando C01_v2 y C03_v4 como referencias de escala. Aprobada.
+- [x] Cerrar de nuevo la fase 03 con las 7 hojas (2026-12-11).
 
 Más adelante (no empezar sin que el usuario lo pida):
 
