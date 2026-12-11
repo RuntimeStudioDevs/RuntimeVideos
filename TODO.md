@@ -5,7 +5,7 @@
 
 ## Pendiente — fase 03, hojas de referencia del personaje
 
-Estado: 60 de 60 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. Fase 03 reabierta: 7 hojas aprobadas y la 08 en curso.
+Estado: 71 de 71 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 8 hojas aprobadas.
 
 - [x] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
 - [x] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
@@ -32,11 +32,10 @@ Después:
       Repetidas C01, C03 (hasta v5) y C08 (v4) por escala. C03 y C08 se corrigieron con un análisis de
       escala hecho por Gemini, y C03_v5 adjuntando C01_v2 y C03_v4 como referencias de escala. Aprobada.
 - [x] Cerrar de nuevo la fase 03 con las 7 hojas (2026-12-11).
-- [ ] Hoja nueva `BOARD_CHAR_08` (tomas de móvil), planificada con el usuario (estudio blanco con cruces,
-      flash y luz disponible alternos, zoom digital con grano). Generadas C01–C04; **C05–C08 pendientes**:
-      la cuenta /u/1 llegó a su límite diario de Gemini (PARADA). Relanzar cuando se reinicie el límite:
-      `ejecutar --proyecto runtimeVideosProjects/rtvp_ts_infmoreno_ai --pestanas 2 --cuenta 1`.
-- [ ] Revisar las 8, que el usuario las apruebe, montar `BOARD_CHAR_08_hoja.png` y cerrar la fase 03.
+- [x] Hoja nueva `BOARD_CHAR_08` (tomas de móvil): estudio blanco con cruces, flash y luz disponible alternos,
+      zoom digital con grano. C02, C04 y C05 repetidas con el prompt reforzado; el usuario aprobó las dos
+      versiones de cada una. Hoja 4×3 con 11 vistas. C05–C08 se generaron con la cuenta /u/0 (la /u/1 llegó a su límite).
+- [x] Cerrar la fase 03 con 8 hojas (2026-12-11).
 
 Más adelante (no empezar sin que el usuario lo pida):
 
