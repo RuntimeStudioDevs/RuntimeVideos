@@ -7,7 +7,7 @@ Requisitos: Edge abierto con el perfil dedicado y sesión iniciada por el usuari
   msedge.exe --remote-debugging-port=9333 --user-data-dir=%LOCALAPPDATA%\\RuntimeVideos\\edge_gemini
 
 Comandos:
-  cola     --proyecto P [--referencia IMG] [--hojas BOARD_CHAR_01,...] [--celdas C02,C03]
+  cola     --proyecto P [--referencia IMG] [--hojas BOARD_CHAR_01,...] [--celdas C02,C03] [--excluir BOARD_CHAR_01_C01]
            Crea P/04_referencias/cola_gemini.json desde prompts_boards.md (no sobrescribe sin --rehacer).
   ejecutar --proyecto P [--pestanas 2] [--max N] [--timeout 300]
            Procesa los trabajos PENDIENTE/ERROR. Nunca sobrescribe: si el destino existe, añade _v2, _v3…
@@ -37,6 +37,7 @@ def cmd_cola(a):
     md = io.open(os.path.join(ref_dir, "prompts_boards.md"), encoding="utf-8").read()
     hojas = set(a.hojas.split(",")) if a.hojas else None
     celdas = set(a.celdas.split(",")) if a.celdas else None
+    excluir = set(a.excluir.split(",")) if a.excluir else set()
     trabajos = []
     for h in re.finditer(r"^## (BOARD_CHAR_\d\d)", md, re.M):
         hid = h.group(1)
@@ -46,6 +47,7 @@ def cmd_cola(a):
         for m in re.finditer(r"\*\*(C\d\d) · ([^*]+)\*\*\n\n```text\n(.*?)```", vistas, re.S):
             cid = m.group(1)
             if celdas and cid not in celdas: continue
+            if f"{hid}_{cid}" in excluir: continue
             trabajos.append({"id": f"{hid}_{cid}", "hoja": hid, "celda": cid, "titulo": m.group(2).strip(),
                 "ratio": RATIO.get(hid, "3:4"), "prompt": m.group(3).strip(),
                 "referencia": os.path.abspath(a.referencia) if a.referencia else None,
@@ -179,7 +181,7 @@ def cmd_estado(a):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
-    c = sp.add_parser("cola"); c.add_argument("--proyecto", required=True); c.add_argument("--referencia"); c.add_argument("--hojas"); c.add_argument("--celdas"); c.add_argument("--rehacer", action="store_true")
+    c = sp.add_parser("cola"); c.add_argument("--proyecto", required=True); c.add_argument("--referencia"); c.add_argument("--hojas"); c.add_argument("--celdas"); c.add_argument("--rehacer", action="store_true"); c.add_argument("--excluir", help="IDs a omitir, p. ej. BOARD_CHAR_01_C01")
     e = sp.add_parser("ejecutar"); e.add_argument("--proyecto", required=True); e.add_argument("--pestanas", type=int, default=2); e.add_argument("--max", type=int); e.add_argument("--timeout", type=int, default=300)
     s = sp.add_parser("estado"); s.add_argument("--proyecto", required=True)
     a = ap.parse_args(); {"cola": cmd_cola, "ejecutar": cmd_ejecutar, "estado": cmd_estado}[a.cmd](a)
