@@ -15,3 +15,6 @@ runtimeVideosProjects/
 
 # Configuración local del panel (claves API cifradas con DPAPI, ajustes de ventana). Nunca se sube.
 configuracion/
+
+# Caché de Python
+__pycache__/
