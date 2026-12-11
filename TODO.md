@@ -36,12 +36,16 @@ Después:
       zoom digital con grano. C02, C04 y C05 repetidas con el prompt reforzado; el usuario aprobó las dos
       versiones de cada una. Hoja 4×3 con 11 vistas. C05–C08 se generaron con la cuenta /u/0 (la /u/1 llegó a su límite).
 - [x] Cerrar la fase 03 con 8 hojas (2026-12-11).
+- [x] Estilo ampliado con el lenguaje de metraje encontrado (conversación del usuario con Gemini):
+      `03_estilo/estilo_aplicado.md` §9 y guardado en la biblioteca como `estilo_05` (cierra ISSUE_009).
+- [ ] Hoja de prueba `BOARD_CHAR_09` con los efectos nuevos del estilo: 8 tomas propuestas, falta que el
+      usuario las apruebe antes de generar.
+- [ ] Aprobación formal del estilo para cerrar la fase 02.
 
 Más adelante (no empezar sin que el usuario lo pida):
 
 - [ ] Planificar las 9 primeras fotos de la cuadrícula de Instagram (storyboard de contenido).
 - [ ] Diseñar las pertenencias: cadena, reloj, placa (ISSUE_011).
-- [ ] Decidir si el estilo «Testigo con móvil» se guarda como `estilo_05` (ISSUE_009).
 - [ ] `analisis.json` formal de las referencias de estilo (ISSUE_008).
 
 ---
