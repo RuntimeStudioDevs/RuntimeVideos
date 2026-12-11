@@ -5,7 +5,7 @@
 
 ## Pendiente — fase 03, hojas de referencia del personaje
 
-Estado: 71 de 71 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 8 hojas aprobadas.
+Estado: 83 de 83 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 9 hojas aprobadas.
 
 - [x] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
 - [x] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
@@ -41,7 +41,7 @@ Después:
 - [x] Hoja de prueba `BOARD_CHAR_09` (efectos de metraje encontrado, lugares reales) generada; repetidas
       C01 (v2), C05, C06 y C08 (v2). Resultado anotado en el estilo §9.10 y en `estilo_05`: lo borroso
       (movimiento y autofoco) no sale en Gemini. `C02_v2` rechazada por Gemini 3 veces.
-- [ ] Que el usuario elija versiones de la hoja 09, montarla y cerrar la fase 03.
+- [x] Hoja 09 aprobada con las 12 vistas (todas las versiones); fase 03 cerrada con 9 hojas (2026-12-11).
 - [ ] Aprobación formal del estilo para cerrar la fase 02.
 
 Más adelante (no empezar sin que el usuario lo pida):
