@@ -21,6 +21,11 @@ CUENTA = "0"  # índice de la cuenta de Google en Gemini (/u/<n>/); se fija con 
 EDITOR = "div.ql-editor[contenteditable=true]"
 # Proporción por hoja: la de la maestra (3:4) para cuerpo entero, 1:1 para cabeza y detalles.
 RATIO = {"BOARD_CHAR_01": "3:4", "BOARD_CHAR_02": "1:1", "BOARD_CHAR_03": "1:1", "BOARD_CHAR_04": "3:4", "BOARD_CHAR_05": "3:4"}
+# Nombres de botones en varias variantes de idioma de Gemini (es-ES, es-419, en)
+HERRAMIENTAS = re.compile(r"^(Subidas|Cargas) y herramientas|^Upload.*tools|^Tools", re.I)
+CREAR_IMAGEN = re.compile(r"^(Crear imagen|Create image)", re.I)
+SUBIR_TXT = re.compile(r"^(Subir archivos|Upload files)", re.I)  # aparece duplicado: la copia pulsable es la última
+ENVIAR = re.compile(r"^(Enviar mensaje|Send message)", re.I)
 ERRORES_GEMINI = ["no puedo crear", "no puedo generar", "can't create", "can't generate", "límite", "limit", "inténtalo más tarde", "try again later"]
 
 def ahora(): return datetime.now().astimezone().isoformat(timespec="seconds")
@@ -97,18 +102,19 @@ def menu(pg, boton, opcion, rol="menuitemradio"):
 
 def enviar(pg, t):
     pg.goto(f"https://gemini.google.com/u/{CUENTA}/app"); pg.wait_for_selector(EDITOR, timeout=30000); pg.wait_for_timeout(1500)
-    pg.get_by_role("button", name="Subidas y herramientas").click(); pg.wait_for_timeout(600)
-    pg.get_by_role("menuitemcheckbox", name="Crear imagen").click(); pg.wait_for_timeout(1000)
+    # Primero la referencia: en algunas cuentas, con «Crear imagen» activo el menú ya no ofrece «Subir archivos».
     if t.get("referencia"):
-        pg.get_by_role("button", name="Subidas y herramientas").click(); pg.wait_for_timeout(600)
+        pg.get_by_role("button", name=HERRAMIENTAS).first.click(); pg.wait_for_timeout(700)
         with pg.expect_file_chooser(timeout=15000) as fc:
-            pg.get_by_role("menuitem", name=re.compile(r"^Subir archivos")).click()
+            pg.get_by_role("menuitem", name=SUBIR_TXT).last.click()
         fc.value.set_files(t["referencia"]); pg.wait_for_timeout(4000)
+    pg.get_by_role("button", name=HERRAMIENTAS).first.click(); pg.wait_for_timeout(700)
+    pg.get_by_role("menuitemcheckbox", name=CREAR_IMAGEN).first.click(); pg.wait_for_timeout(1000)
     antes = set(pg.evaluate(IMGS))
     ed = pg.locator(EDITOR); ed.click(); ed.fill(t["prompt"]); pg.wait_for_timeout(800); ed.click()
     menu(pg, "Relación de aspecto", t["ratio"]); ed.click()
     menu(pg, "Formato", "Imagen"); ed.click()
-    pg.get_by_role("button", name="Enviar mensaje").click()
+    pg.get_by_role("button", name=ENVIAR).first.click()
     return antes
 
 def revisar(pg, antes):
