@@ -1,6 +1,6 @@
 # TODO — RuntimeVideos
 
-Última actualización: 2026-12-11 10:21 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
+Última actualización: 2026-12-11 10:21 · Proyecto activo: `runtimeVideosProjects/rtvp_imbengal_ai`
 («ts.infmoreno.ai», influencer de Instagram `@imBengal.ai`). Solo imágenes, sin video.
 
 ## Pendiente — fase 03, hojas de referencia del personaje
@@ -59,7 +59,7 @@ Más adelante (no empezar sin que el usuario lo pida):
 Copia y pega esto en Claude Code, dentro de la carpeta del repositorio:
 
 ```text
-/runtimevideosoq Retoma el proyecto rtvp_ts_infmoreno_ai (influencer @imBengal.ai), fase 03.
+/runtimevideosoq Retoma el proyecto rtvp_imbengal_ai (influencer @imBengal.ai), fase 03.
 Lee TODO.md y luego, en este orden: project.json y README.md del proyecto,
 02_personaje/CHARACTER_001.md (v5: la fuente de verdad visual es la imagen maestra
 04_referencias/BOARD_CHAR_01/C01.jpg; si la ficha y la maestra discrepan, manda la maestra),
@@ -82,7 +82,7 @@ Cómo se genera (no lo cambies sin preguntarme):
   sobrescribir (si existe, _v2). Registro: 04_referencias/registro_gemini.jsonl.
 - Antes del lote, prueba 1 trabajo:
   .venv/Scripts/python.exe -I herramientas/gemini_web/gemini_web.py ejecutar
-  --proyecto runtimeVideosProjects/rtvp_ts_infmoreno_ai --pestanas 1 --max 1 --cuenta 1
+  --proyecto runtimeVideosProjects/rtvp_imbengal_ai --pestanas 1 --max 1 --cuenta 1
   Comprueba que la imagen se guardó a tamaño completo (la descarga a tamaño completo se
   corrigió al final de la sesión anterior y aún no se ha probado en un lote) y ábrela para
   verificar que es el mismo gato.
@@ -104,8 +104,8 @@ Recuerda la decisión pendiente sobre repetir la fila de flash de BOARD_CHAR_05.
 ### Referencias rápidas
 
 - Montar una hoja (modo vistas):
-  `.venv\Scripts\python.exe -I .claude\skills\generacion-medios\scripts\generar_imagen.py montar-hoja --carpeta runtimeVideosProjects\rtvp_ts_infmoreno_ai\04_referencias\BOARD_CHAR_01 --salida runtimeVideosProjects\rtvp_ts_infmoreno_ai\04_referencias\BOARD_CHAR_01_hoja.png --cols 4`
+  `.venv\Scripts\python.exe -I .claude\skills\generacion-medios\scripts\generar_imagen.py montar-hoja --carpeta runtimeVideosProjects\rtvp_imbengal_ai\04_referencias\BOARD_CHAR_01 --salida runtimeVideosProjects\rtvp_imbengal_ai\04_referencias\BOARD_CHAR_01_hoja.png --cols 4`
   (comprobar antes cómo encaja imágenes 3:4 y su opción `--lado`).
 - Ver el estado de la cola:
-  `.venv\Scripts\python.exe -I herramientas\gemini_web\gemini_web.py estado --proyecto runtimeVideosProjects\rtvp_ts_infmoreno_ai`
+  `.venv\Scripts\python.exe -I herramientas\gemini_web\gemini_web.py estado --proyecto runtimeVideosProjects\rtvp_imbengal_ai`
 - Selectores de Gemini y particularidades: comentarios al principio de `herramientas/gemini_web/gemini_web.py`.
