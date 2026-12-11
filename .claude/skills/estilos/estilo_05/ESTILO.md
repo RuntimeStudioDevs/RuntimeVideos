@@ -189,9 +189,20 @@ digits in a corner.
 genérica inventada**, sin logotipos, sin nombres de plataformas ni de usuarios y sin texto legible.
 Sin plantilla probada.
 
-**Lo que funcionó y lo que no con Gemini web `[OBS]`:** los tamaños se respetan mejor si se
-describen en relación con el cuerpo del sujeto o con una persona en contacto con él; el zoom
-digital y el selfie salen bien; el desenfoque del autofoco **no** salió en dos intentos.
+**Lo que funcionó y lo que no con Gemini web `[OBS]`** (prueba de 2026-12-11):
+
+- **Funcionan:** selfie, zoom digital, móvil apoyado, cámara de seguridad, visión nocturna, flash
+  con arrastre y exposición quemada (si se pide que el sujeto quede subexpuesto).
+- **No funcionan:** el desenfoque de movimiento del sujeto (2 intentos) y la imagen borrosa por
+  autofoco (4 intentos): Gemini devuelve un sujeto nítido, a veces con fondo de modo retrato. Lo
+  borroso se añade en postproducción, no se pide al generador.
+- **Móvil apoyado:** decir que la imagen **es** lo que graba ese móvil y que el móvil no se ve; si
+  no, lo dibuja grabando dentro del cuadro.
+- **Sin posar:** Gemini tiende a poner al sujeto de frente mirando a cámara. Añadir siempre
+  `busy with something and does not look at the camera: not posing, caught in the middle of what
+  it is doing.`
+- **Escala:** los tamaños se respetan mejor si se describen en relación con el cuerpo del sujeto o
+  con una persona en contacto con él, o adjuntando una imagen anterior con la escala correcta.
 
 ## 11. Prompt negativo
 
@@ -225,6 +236,7 @@ quality`) funcionan peor que describir la causa física del fallo.
 - [ ] Se entiende de dónde sale la imagen: selfie, otra persona, POV, móvil apoyado o cámara fija.
 - [ ] Un solo punto de vista; la cámara está en un sitio posible.
 - [ ] Un solo modo de luz; nada parece iluminado por un fotógrafo.
+- [ ] El sujeto no posa ni mira a cámara, salvo en los selfies.
 - [ ] Horizonte algo torcido y sujeto descentrado, sin repetir el mismo ángulo dos veces seguidas.
 - [ ] Todo enfocado, salvo un fallo de autofoco buscado.
 - [ ] El sujeto es lo más saturado del cuadro.

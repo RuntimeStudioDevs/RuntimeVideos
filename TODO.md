@@ -38,8 +38,10 @@ Después:
 - [x] Cerrar la fase 03 con 8 hojas (2026-12-11).
 - [x] Estilo ampliado con el lenguaje de metraje encontrado (conversación del usuario con Gemini):
       `03_estilo/estilo_aplicado.md` §9 y guardado en la biblioteca como `estilo_05` (cierra ISSUE_009).
-- [ ] Hoja de prueba `BOARD_CHAR_09` con los efectos nuevos del estilo: 8 tomas propuestas, falta que el
-      usuario las apruebe antes de generar.
+- [x] Hoja de prueba `BOARD_CHAR_09` (efectos de metraje encontrado, lugares reales) generada; repetidas
+      C01 (v2), C05, C06 y C08 (v2). Resultado anotado en el estilo §9.10 y en `estilo_05`: lo borroso
+      (movimiento y autofoco) no sale en Gemini. `C02_v2` rechazada por Gemini 3 veces.
+- [ ] Que el usuario elija versiones de la hoja 09, montarla y cerrar la fase 03.
 - [ ] Aprobación formal del estilo para cerrar la fase 02.
 
 Más adelante (no empezar sin que el usuario lo pida):
