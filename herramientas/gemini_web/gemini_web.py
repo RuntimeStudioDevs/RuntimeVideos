@@ -26,7 +26,8 @@ HERRAMIENTAS = re.compile(r"^(Subidas|Cargas) y herramientas|^Upload.*tools|^Too
 CREAR_IMAGEN = re.compile(r"^(Crear imagen|Create image)", re.I)
 SUBIR_TXT = re.compile(r"^(Subir archivos|Upload files)", re.I)  # aparece duplicado: la copia pulsable es la última
 ENVIAR = re.compile(r"^(Enviar mensaje|Send message)", re.I)
-ERRORES_GEMINI = ["no puedo crear", "no puedo generar", "can't create", "can't generate", "límite", "limit", "inténtalo más tarde", "try again later"]
+ERRORES_GEMINI = ["me está costando", "me esta costando", "puedo ayudarte con otra cosa", "having a hard time", "help with something else",
+                  "no puedo crear", "no puedo generar", "can't create", "can't generate", "límite", "limit", "inténtalo más tarde", "try again later"]
 
 def ahora(): return datetime.now().astimezone().isoformat(timespec="seconds")
 def rutas(p):
