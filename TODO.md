@@ -5,7 +5,7 @@
 
 ## Pendiente — fase 03, hojas de referencia del personaje
 
-Estado: 44 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. Las 5 hojas están montadas y esperan la aprobación del usuario.
+Estado: 44 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`). Cola vacía. **Fase 03 cerrada:** 5 hojas aprobadas.
 
 - [x] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
 - [x] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
@@ -24,7 +24,8 @@ Después:
 - [x] Aprobar el bloque de flash reforzado para `BOARD_CHAR_05` C01–C04, regenerarlas y revisarlas.
 - [x] Montar la hoja 05 y revisarla.
 - [x] Actualizar `04_referencias/registry.json`, `project.json` y `README.md` (2026-12-11).
-- [ ] Cerrar la fase 03 cuando el usuario apruebe las 5 hojas.
+- [x] Repetir `BOARD_CHAR_03/C02` con el teléfono a escala (`C02_v3.jpg`, hoja `BOARD_CHAR_03_hoja_v2.png`).
+- [x] Cerrar la fase 03: el usuario aprobó las 5 hojas (2026-12-11).
 
 Más adelante (no empezar sin que el usuario lo pida):
 
