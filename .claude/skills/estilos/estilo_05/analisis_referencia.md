@@ -252,3 +252,45 @@ reales y espontáneos? ¿el movimiento y el sonido acompañan sin trucos imposib
 | Tomado al estilo | No tomado |
 | --- | --- |
 | Diégesis y motivo de la cámara; cámara apoyada o fija; profundidad de campo amplia; enfoque que busca; exposición quemada; desenfoque de movimiento y *rolling shutter*; zoom brusco como recorte digital; visión nocturna; *screenlife* con interfaz genérica; su checklist | Las marcas de cámaras que cita (no van en prompts); el rango 14–26 mm (se mantiene ≈ 24–28 mm `[EST]` de la investigación); el sonido y los cortes, que pasan solo a la gramática de video (§14 de la ficha) como `[INF]` |
+
+## 4. Ojo de pez circular: imagen del usuario y conversación con Gemini (2026-12-11)
+
+**Imagen de referencia del usuario** `[OBS]`: escena casera vertical (563×1000 `[MED]`) metida en un
+círculo central, exterior casi negro con un fantasma tenue de la escena, franjas de aberración
+cromática roja y cian en el borde, color cálido, imagen blanda y con grano. Objetivo real o filtro
+de app: **DESCONOCIDO**.
+
+> Lo que sigue es un **resumen fiel** de la respuesta de Gemini, **sin verificar** `[INF]`.
+
+- **Qué es:** un gran angular extremo, a menudo de unos 180°, con proyección no rectilínea: curva
+  las líneas rectas y exagera la escala de lo cercano frente a lo lejano.
+- **Tipos:** *circular* (un círculo dentro del cuadro, con zonas negras alrededor) y *diagonal* o
+  de cuadro completo (llena el rectángulo, sin bordes negros, con curvatura fuerte).
+- **Parámetros:**
+  - **radio:** depende de la focal y del círculo de imagen frente al sensor, o del radio del filtro;
+    con menos radio queda más margen oscuro;
+  - **curvatura:** la da la proyección, o el parámetro de distorsión;
+  - **bordes:** la caída de luz o la máscara circular, con halos o aberración cromática en el borde;
+  - **transición:** borde marcado o difuminado.
+- **Cómo recrearlo:**
+  - grabando, con lentes de clip para móvil o con cámaras de acción;
+  - en edición, con un filtro de distorsión de lente, viñeta, aberración cromática en el borde y
+    grano;
+  - en un prompt: `circular fisheye lens`, `dark vignette borders`, `chromatic aberration along the
+    edge`, `candid personal camera`, `raw imperfect framing`.
+- **Dónde funciona:** videoclips, clips callejeros, skate, comedia y metraje encontrado, cuando se
+  busca cercanía, energía y sensación de cámara personal.
+
+**Enlaces que dio Gemini** (no abiertos ni comprobados; solo como posibles ejemplos visuales):
+
+- <https://joshuacripps.com/nikon-nikkor-8-15-fisheye-sample-photos/>: ojo de pez circular frente
+  a cuadro completo.
+- <https://luminous-landscape.com/circular-fisheye-photography/>: composición dentro del círculo.
+- <https://thephotographytoolkit.com/this-unique-lens-captures-a-completely-different-view-of-the-world/>:
+  franjas de color en el borde y zonas negras.
+- <https://www.towinlens.com/types-of-fisheye-lenses.html>: circular frente a diagonal.
+
+**Qué se tomó:** el ojo de pez **circular** como modo especial, con su borde negro y la aberración
+cromática. **Qué no:** las marcas de objetivos (no van en prompts) y el sonido (el proyecto es solo
+de imágenes).
+

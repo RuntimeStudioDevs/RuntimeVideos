@@ -76,7 +76,7 @@ Ninguna fuente debe parecer añadida por un fotógrafo.
 
 - Móvil o compacta doméstica en mano, sin estabilizador; o apoyada en una superficie.
 - Gran angular de móvil, equivalente ≈ 24–28 mm `[EST]`; perspectiva forzada en los selfies, **no
-  ojo de pez**.
+  ojo de pez**. El ojo de pez circular existe solo como modo especial (§10).
 - Profundidad de campo amplia: casi todo nítido. Sin desenfoque de retrato.
 - Zoom solo **digital** y brusco: recorte con grano y detalle emborronado.
 - Alturas de cámara variadas y justificadas por quién graba: el suelo, la cadera, el pecho, por
@@ -183,7 +183,14 @@ glowing bright white from the infrared light, heavy grain, soft detail, darker e
 SEGURIDAD: fixed security camera still, mounted high in a corner looking down, wide lens with
 curved edges, flat washed-out low-resolution image, compression blocks, plain white timestamp
 digits in a corner.
+OJO DE PEZ CIRCULAR: shot through a circular fisheye lens: the whole scene squeezed inside a round image in the
+middle of the frame, straight lines bending strongly around the center, the nearest things
+bulging toward the lens and the background shrinking away. Outside the circle the frame is dark,
+almost black, with only a faint ghost of the scene. A thin rainbow fringe of chromatic aberration,
+red and cyan, along the edge of the circle. Slightly soft, warm, grainy.
 ```
+
+**Ojo de pez circular:** es el único modo en el que se permite `fisheye`, que sigue en el negativo para todo lo demás. Sin probar con Gemini; se puede hacer también en edición sobre una imagen aprobada (`v360`, `geq`, `rgbashift`, `vignette`, receta pendiente). Origen en `analisis_referencia.md` §4.
 
 **Pantalla (*screenlife*):** captura de una videollamada o de un directo, **solo con interfaz
 genérica inventada**, sin logotipos, sin nombres de plataformas ni de usuarios y sin texto legible.
