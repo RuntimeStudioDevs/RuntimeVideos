@@ -1,0 +1,91 @@
+# TODO — RuntimeVideos
+
+Última actualización: 2026-12-11 · Proyecto activo: `runtimeVideosProjects/rtvp_ts_infmoreno_ai`
+(«ts.infmoreno.ai», influencer de Instagram `@imBengal.ai`). Solo imágenes, sin video.
+
+## Pendiente — fase 03, hojas de referencia del personaje
+
+Estado: 41 de 44 vistas guardadas y revisadas (`04_referencias/revision_vistas.json`).
+Ya están en la cola `04_referencias/cola_gemini.json` (estado PENDIENTE):
+
+- [ ] Generar `BOARD_CHAR_05/C07` (luz disponible, cabeza).
+- [ ] Generar `BOARD_CHAR_05/C08` (luz disponible, sentado relajado).
+- [ ] Repetir `BOARD_CHAR_03/C02` con el teléfono actualizado → se guarda como `C02_v2.png`.
+- [ ] Repetir `BOARD_CHAR_04/C04` con el teléfono actualizado → `C04_v2.png`.
+- [ ] Repetir `BOARD_CHAR_04/C05` con el teléfono actualizado → `C05_v2.png`.
+
+Después:
+
+- [ ] **Decisión del usuario:** ¿repetir `BOARD_CHAR_05` C01–C04 (fila de flash)? Salieron con luz
+      suave de estudio sobre negro; no se lee el flash directo del estilo (sombra dura, punto quemado,
+      eyeshine). Recomendado: sí, reforzando el bloque de flash en su prompt.
+- [ ] Revisar las vistas nuevas y que el usuario elija entre `Cxx.png` y `Cxx_v2.png` en las del
+      teléfono. **Nunca borrar** la versión descartada sin su permiso.
+- [ ] Montar las 5 hojas (`montar-hoja`, ver abajo) y revisarlas.
+- [ ] Actualizar `04_referencias/registry.json`, `project.json` y `README.md` del proyecto;
+      cerrar la fase 03 si todo está aprobado.
+
+Más adelante (no empezar sin que el usuario lo pida):
+
+- [ ] Planificar las 9 primeras fotos de la cuadrícula de Instagram (storyboard de contenido).
+- [ ] Diseñar las pertenencias: cadena, reloj, placa (ISSUE_011).
+- [ ] Decidir si el estilo «Testigo con móvil» se guarda como `estilo_05` (ISSUE_009).
+- [ ] `analisis.json` formal de las referencias de estilo (ISSUE_008).
+
+---
+
+## Prompt para retomar en una sesión nueva
+
+Copia y pega esto en Claude Code, dentro de la carpeta del repositorio:
+
+```text
+/runtimevideosoq Retoma el proyecto rtvp_ts_infmoreno_ai (influencer @imBengal.ai), fase 03.
+Lee TODO.md y luego, en este orden: project.json y README.md del proyecto,
+02_personaje/CHARACTER_001.md (v5: la fuente de verdad visual es la imagen maestra
+04_referencias/BOARD_CHAR_01/C01.jpg; si la ficha y la maestra discrepan, manda la maestra),
+03_estilo/estilo_aplicado.md, 04_referencias/revision_vistas.json y
+04_referencias/cola_gemini.json. No reescribas la ficha, el estilo ni los prompts
+sin mi autorización.
+
+Cómo se genera (no lo cambies sin preguntarme):
+- Herramienta: herramientas/gemini_web/gemini_web.py (Playwright conectado a Edge), sin tokens
+  por imagen. Gemini web en Edge con el perfil dedicado
+  %LOCALAPPDATA%\RuntimeVideos\edge_gemini y el puerto 9333. Si no responde en
+  http://127.0.0.1:9333/json/version, abre Edge así:
+  "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --remote-debugging-port=9333
+  --user-data-dir=%LOCALAPPDATA%\RuntimeVideos\edge_gemini --no-first-run https://gemini.google.com/u/1/app
+  y espera a que yo confirme que la sesión está iniciada. Nunca manejes contraseñas.
+- Cuenta: la de la posición /u/1 (--cuenta 1). La /u/0 agotó su límite diario.
+- Cada trabajo adjunta la maestra, activa «Crear imagen», elige la relación de aspecto
+  (3:4 cuerpo entero, 1:1 cabeza y detalles) y el formato Imagen, envía, descarga a tamaño
+  completo y un hilo guardador lo mueve a 04_referencias/BOARD_CHAR_0X/C0Y.png sin
+  sobrescribir (si existe, _v2). Registro: 04_referencias/registro_gemini.jsonl.
+- Antes del lote, prueba 1 trabajo:
+  .venv/Scripts/python.exe -I herramientas/gemini_web/gemini_web.py ejecutar
+  --proyecto runtimeVideosProjects/rtvp_ts_infmoreno_ai --pestanas 1 --max 1 --cuenta 1
+  Comprueba que la imagen se guardó a tamaño completo (la descarga a tamaño completo se
+  corrigió al final de la sesión anterior y aún no se ha probado en un lote) y ábrela para
+  verificar que es el mismo gato.
+- Después lanza el resto con un subagente ligero (modelo haiku) que solo ejecute el comando
+  en segundo plano con --pestanas 2 --cuenta 1 y me resuma el estado. Si imprime PARADA
+  (3 fallos seguidos: límite de Gemini, rechazo o cambio de la web), no reintentes: avísame.
+- No cierres ni uses las pestañas que abre el script.
+
+Reglas del personaje que no se pueden romper: gato de aspecto real (no peluche), atigrado
+con rayas (no rosetas), muy gordo, 60 cm, bípedo, sentado erguido en reposo, patas sin dedos
+humanos, desnudo. En los prompts no se nombran marcas ni modelos (el teléfono va como el
+bloque PHONE de la ficha §7.6, sin logo). Todo se declara como contenido generado con IA.
+
+Cuando termine lo pendiente, haz la revisión visual de las vistas nuevas, pregúntame cuál
+versión del teléfono me quedo, monta las hojas y actualiza el estado del proyecto.
+Recuerda la decisión pendiente sobre repetir la fila de flash de BOARD_CHAR_05.
+```
+
+### Referencias rápidas
+
+- Montar una hoja (modo vistas):
+  `.venv\Scripts\python.exe -I .claude\skills\generacion-medios\scripts\generar_imagen.py montar-hoja --carpeta runtimeVideosProjects\rtvp_ts_infmoreno_ai\04_referencias\BOARD_CHAR_01 --salida runtimeVideosProjects\rtvp_ts_infmoreno_ai\04_referencias\BOARD_CHAR_01_hoja.png --cols 4`
+  (comprobar antes cómo encaja imágenes 3:4 y su opción `--lado`).
+- Ver el estado de la cola:
+  `.venv\Scripts\python.exe -I herramientas\gemini_web\gemini_web.py estado --proyecto runtimeVideosProjects\rtvp_ts_infmoreno_ai`
+- Selectores de Gemini y particularidades: comentarios al principio de `herramientas/gemini_web/gemini_web.py`.
