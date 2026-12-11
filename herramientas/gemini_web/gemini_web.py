@@ -9,7 +9,7 @@ Requisitos: Edge abierto con el perfil dedicado y sesión iniciada por el usuari
 Comandos:
   cola     --proyecto P [--referencia IMG] [--hojas BOARD_CHAR_01,...] [--celdas C02,C03] [--excluir BOARD_CHAR_01_C01]
            Crea P/04_referencias/cola_gemini.json desde prompts_boards.md (no sobrescribe sin --rehacer).
-  ejecutar --proyecto P [--pestanas 2] [--max N] [--timeout 300]
+  ejecutar --proyecto P [--pestanas 2] [--max N] [--timeout 300] [--cuenta 1]
            Procesa los trabajos PENDIENTE/ERROR. Nunca sobrescribe: si el destino existe, añade _v2, _v3…
   estado   --proyecto P
 """
@@ -17,6 +17,7 @@ import argparse, base64, io, json, os, queue, re, subprocess, sys, threading, ti
 from datetime import datetime
 
 PUERTO = "9333"
+CUENTA = "0"  # índice de la cuenta de Google en Gemini (/u/<n>/); se fija con --cuenta
 EDITOR = "div.ql-editor[contenteditable=true]"
 # Proporción por hoja: la de la maestra (3:4) para cuerpo entero, 1:1 para cabeza y detalles.
 RATIO = {"BOARD_CHAR_01": "3:4", "BOARD_CHAR_02": "1:1", "BOARD_CHAR_03": "1:1", "BOARD_CHAR_04": "3:4", "BOARD_CHAR_05": "3:4"}
@@ -95,7 +96,7 @@ def menu(pg, boton, opcion, rol="menuitemradio"):
     pg.get_by_role(rol, name=opcion, exact=True).first.click(); pg.wait_for_timeout(500)
 
 def enviar(pg, t):
-    pg.goto("https://gemini.google.com/app"); pg.wait_for_selector(EDITOR, timeout=30000); pg.wait_for_timeout(1500)
+    pg.goto(f"https://gemini.google.com/u/{CUENTA}/app"); pg.wait_for_selector(EDITOR, timeout=30000); pg.wait_for_timeout(1500)
     pg.get_by_role("button", name="Subidas y herramientas").click(); pg.wait_for_timeout(600)
     pg.get_by_role("menuitemcheckbox", name="Crear imagen").click(); pg.wait_for_timeout(1000)
     if t.get("referencia"):
@@ -122,6 +123,7 @@ def revisar(pg, antes):
     return None
 
 def cmd_ejecutar(a):
+    global CUENTA; CUENTA = str(a.cuenta)
     from playwright.sync_api import sync_playwright
     _, fcola, freg = rutas(a.proyecto)
     cola = leer(fcola); cola["_f"] = fcola
@@ -182,6 +184,6 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
     c = sp.add_parser("cola"); c.add_argument("--proyecto", required=True); c.add_argument("--referencia"); c.add_argument("--hojas"); c.add_argument("--celdas"); c.add_argument("--rehacer", action="store_true"); c.add_argument("--excluir", help="IDs a omitir, p. ej. BOARD_CHAR_01_C01")
-    e = sp.add_parser("ejecutar"); e.add_argument("--proyecto", required=True); e.add_argument("--pestanas", type=int, default=2); e.add_argument("--max", type=int); e.add_argument("--timeout", type=int, default=300)
+    e = sp.add_parser("ejecutar"); e.add_argument("--proyecto", required=True); e.add_argument("--pestanas", type=int, default=2); e.add_argument("--max", type=int); e.add_argument("--timeout", type=int, default=300); e.add_argument("--cuenta", type=int, default=0, help="cuenta de Google en Gemini: 0 la primera, 1 la segunda…")
     s = sp.add_parser("estado"); s.add_argument("--proyecto", required=True)
     a = ap.parse_args(); {"cola": cmd_cola, "ejecutar": cmd_ejecutar, "estado": cmd_estado}[a.cmd](a)
