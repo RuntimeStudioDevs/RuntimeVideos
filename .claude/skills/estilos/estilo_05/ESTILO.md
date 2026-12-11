@@ -190,7 +190,39 @@ almost black, with only a faint ghost of the scene. A thin rainbow fringe of chr
 red and cyan, along the edge of the circle. Slightly soft, warm, grainy.
 ```
 
-**Ojo de pez circular:** es el único modo en el que se permite `fisheye`, que sigue en el negativo para todo lo demás. Sin probar con Gemini; se puede hacer también en edición sobre una imagen aprobada (`v360`, `geq`, `rgbashift`, `vignette`, receta pendiente). Origen en `analisis_referencia.md` §4.
+**Ojo de pez circular:** es el único modo en el que se permite `fisheye`, que sigue en el negativo para todo lo demás. Sin probar con Gemini; se puede hacer también en edición sobre una imagen aprobada (probada: receta y ajustes justo debajo). Origen en `analisis_referencia.md` §4.
+
+
+**Receta probada en edición** (2026-12-11, sobre `BOARD_CHAR_09/C07.jpg` → `04_referencias/pruebas_efectos/09_C07_ojo_de_pez_v3.jpg`) `[MED]`:
+
+```
+ffmpeg -i ENTRADA.jpg -filter_complex "[0]split=3[a][b][c];[c]scale=2336:2336,gblur=sigma=30,eq=brightness=-0.25[sq];[sq][a]overlay=(W-w)/2:0[sqi];[sqi]v360=input=flat:output=fisheye:ih_fov=150:iv_fov=150:h_fov=150:v_fov=150:w=1640:h=1640,split=2[s][t];[t]rgbashift=rh=-9:bh=9,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip((hypot(X-W/2,Y-H/2)-W/2*0.80)*2.5,0,255)'[ring];[s][ring]overlay,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='clip((W/2*0.985-hypot(X-W/2,Y-H/2))*6,0,255)'[fe];[b]gblur=sigma=40,eq=brightness=-0.40:saturation=0.6[bg];[bg][fe]overlay=(W-w)/2:(H-h)/2+60,colorbalance=rs=0.03:bs=-0.03,vignette=PI/5,noise=alls=7:allf=t" -q:v 2 SALIDA.jpg
+```
+
+| Paso | Qué hace | Ajuste |
+| --- | --- | --- |
+| `scale` + `gblur` + `overlay` | Convierte la foto vertical (1752×2336) en un cuadrado con los lados rellenos de la misma escena desenfocada, para que el círculo no la recorte arriba y abajo | Para otra resolución, cambiar `2336` por la altura |
+| `v360 … fisheye` | La curvatura del ojo de pez | `ih_fov`/`h_fov`: más alto, más curvatura y más escena dentro |
+| `w=1640:h=1640` | Tamaño del círculo | Más pequeño, más margen oscuro (la referencia tiene más margen) |
+| `rgbashift` en el anillo exterior | Franjas rojo-cian **solo en el borde**, no sobre el sujeto | `rh`/`bh`: separación; `0.80`: dónde empieza el anillo |
+| Máscara `geq … 0.985 … *6` | Borde del círculo, suave | El `6`: más alto, borde más duro |
+| Fondo `gblur` + `eq` | El fantasma oscuro de la escena fuera del círculo | `brightness`: más negativo, más negro |
+| `colorbalance`, `vignette`, `noise` | Tono cálido, caída de luz y grano | Grano siempre al final |
+
+Fallos encontrados al probar: si la franja de color se aplica a toda la imagen, dobla los ojos y las
+rayas del gato; si no se cuadra antes la foto vertical, el círculo sale deformado o hace demasiado zoom.
+
+**Cuándo con IA y cuándo en edición** (regla aprobada por el usuario, 2026-12-11):
+
+| Caso | Cómo se hace | Por qué |
+| --- | --- | --- |
+| **Video** (p. ej. 2 s de ojo de pez dentro de un clip) | **Siempre en edición** | Controla cuándo entra y sale, la transición y que sea igual en todos los clips. Pedirlo al generador deforma el clip entero y cada clip saldría distinto |
+| **Foto, por defecto** | **En edición**, sobre una foto ya aprobada | Mantiene la identidad exacta del sujeto y da el mismo círculo, borde y franjas en todas las fotos |
+| **Foto con geometría real de ojo de pez** (sujeto pegado al objetivo, nariz enorme, selfie extremo) | **Con IA**, con el bloque de arriba | La edición curva una foto existente, pero no inventa la perspectiva de estar a 5 cm. Se acepta probar y que falle |
+
+**Si se va a aplicar en edición, la imagen o el clip generados se preparan así** (sin pedir el
+efecto): sujeto **centrado** y con aire alrededor, cámara **cerca** (el ojo de pez exagera lo
+cercano) y nada importante en las esquinas, porque el círculo las recorta.
 
 **Pantalla (*screenlife*):** captura de una videollamada o de un directo, **solo con interfaz
 genérica inventada**, sin logotipos, sin nombres de plataformas ni de usuarios y sin texto legible.
