@@ -94,17 +94,22 @@ Pelaje o piel del sujeto con detalle real; superficies cotidianas (mesas, salpic
 asfalto). Sobre todo ello: ruido digital en las sombras, compresión, alguna mancha de lente o
 halo en las luces.
 
-## 9. Postproducción (punto de partida)
+## 9. Postproducción probada (FFmpeg — Pipeline 100% RGB puro simétrico cero-verde) `[MED]` `[OBS]`
 
-**Sin valores medidos: DESCONOCIDO.** La dirección `[INF]`:
+Actualizado 2026-12-12 tras validar en producción sobre escenas nocturnas `9:16`, `3:4` y `1:1`.
 
-- Ruido o grano sutil y compresión ligera, **siempre al final**, después del color.
-- Nitidez algo dura o algo blanda, nunca de revista.
-- Color sin etalonaje cinematográfico: dominante cálida en modo B, flash lavado en modo A.
+- **Regla clave de color (evitar capa verde en sombras y reflejos blancos):**
+  - **NO** usar `boxblur=lr=1:cr=5` en `gbrp` (en `gbrp` el plano 0 es **Verde**: deja el Verde nítido mientras borra R y B). Usar `gblur` uniforme (`R=G=B`).
+  - **NO** usar `rgbashift` sobre la capa principal (desplazar R/B deja el Verde solo en el centro de los reflejos blancos).
+  - **NO** aplicar `eq`/`vignette`/`noise` en `yuv420p` (un redondeo de `U/V=127` tiñe el negro puro de verde).
+- **Acabado estándar validado (pantalla completa, sin canica circular salvo en modo especial §10):**
+  1. Curvatura óptica gran angular sutil (`lenscorrection k1=0.10–0.14, k2=0.02–0.04`) recortada borde a borde (omitir recorte en avatares `1:1` de zona segura circular).
+  2. Mezcla **20%–28% VHS neutro** (`gblur` simétrico + líneas CRT tenues cada 6 px + banda sutil de *tracking* opcional) sin alterar color.
+  3. **Viñeta óptica de radio ancho:** desenfoque suave radial solo en el anillo exterior (`r > 58%–72%`, `overlay=format=rgb`) + `vignette` en `rgb24` (`PI/3.2`–`PI/4.2`) + contraste neutro `lutrgb`.
+  4. **Doble capa de grano 100% monocromático acromático** (`format=gray`, donde `R==G==B` en cada píxel de grano: grano grueso a mitad de resolución al 45% + grano fino a resolución completa), aplicado **siempre al final**.
 - En video: temblor de cámara sutil y orgánico, zoom digital brusco puntual.
 
-Antes de usar cualquier filtro de FFmpeg, comprobar que existe en la versión instalada
-(`AGENTS.md` §3).
+Antes de usar cualquier filtro de FFmpeg, comprobar que existe en la versión instalada (`AGENTS.md` §3).
 
 ## 10. Plantilla de prompt maestro
 
@@ -242,8 +247,11 @@ Sin plantilla probada.
 - **Sin posar:** Gemini tiende a poner al sujeto de frente mirando a cámara. Añadir siempre
   `busy with something and does not look at the camera: not posing, caught in the middle of what
   it is doing.`
-- **Escala:** los tamaños se respetan mejor si se describen en relación con el cuerpo del sujeto o
-  con una persona en contacto con él, o adjuntando una imagen anterior con la escala correcta.
+- **Escala:** los tamaños se respetan mejor aplicando **3 candados físicos simultáneos**: (1) adjuntar referencia de escala junto a adulto omitiendo las piernas humanas; (2) anclaje arquitectónico explícito (altura frente a mesas/sillas/puerta/rueda); (3) **escala real de props cotidianos** (p. ej. un vaso ~12 cm debe verse grande en la pata de un sujeto de 60 cm, o el cerebro lee al sujeto gigante).
+- **Vistas de uso/escala (`C06`) de objetos o vehículos:** nunca en estudio gris/negro rígido (parece wallpaper CGI); siempre foto real de celular en entorno real con pose 3/4 natural.
+- **Espejos convexos de seguridad:** la cámara **ES** el teléfono haciendo **zoom digital 3×–4×** hacia el espejo de esquina (nunca duplicar un segundo sujeto afuera).
+- **POV conduciendo (sujeto pequeño):** una sola mano/pata en el volante + puntas de los pies/patas traseras paradas sobre el asiento en el borde inferior; verificar siempre marcha activa (`S5`/`D`, nunca `P` en movimiento).
+- **Flujo de Esqueleto de Pose:** para poses complejas o avatares `1:1` con recorte circular, extraer primero un esqueleto/maniquí 3D limpio de la pose (con anillo circular de zona segura al 80–82%) y pasarlo como Referencia #1; para cambios fuertes de inclinación corporal, regenerar el esqueleto en vez de pedir edición sutil sobre la imagen ya generada.
 
 ## 11. Prompt negativo
 
