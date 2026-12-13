@@ -4,3 +4,7 @@ faster-whisper==1.2.1
 piper-tts==1.9.0
 # av 19.x rompe faster-whisper 1.2.1 (TypeError: metadata_errors). Probado OK con 16.1.0 el 2026-12-09.
 av==16.1.0
+# Visión local, segmentación (GrabCut) y postproducción selectiva (herramientas/vision_local/). Verificado el 2026-12-13.
+opencv-python==5.1.0.95
+numpy==2.5.5
+scipy==1.18.1

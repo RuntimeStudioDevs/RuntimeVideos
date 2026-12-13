@@ -52,6 +52,7 @@ lo define el propio procedimiento de `estilos`, y solo con la confirmación del 
 | [metodologia/validacion-global.md](metodologia/validacion-global.md) | En la Fase 06 o cuando pidan validar |
 | [esquemas/](esquemas/) | Para validar la forma de los JSON (Draft 2020-12) |
 | [plantillas/project.json](plantillas/project.json) · [plantillas/README.md](plantillas/README.md) | Al crear un proyecto |
+| [../../../herramientas/vision_local/README.md](../../../herramientas/vision_local/README.md) | Cuando una imagen generada/integrada necesite segmentar/delinear un sujeto con OpenCV (`cv2`) y aplicar filtros selectivos (grano, baja resolución, color) sin regenerar |
 
 ## Fases
 

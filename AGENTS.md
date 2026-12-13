@@ -19,7 +19,16 @@ orquestador. El protocolo completo está en
 | Skills (formato abierto Agent Skills: carpeta con `SKILL.md` y frontmatter `name` y `description`) | `.claude/skills/<nombre>/SKILL.md` | Antes de cada tarea, compara la petición con el `description` de cada skill; si coincide, **lee su `SKILL.md` completo y síguelo al pie de la letra**, cargando solo los archivos que cite |
 | Agente orquestador | `.claude/agents/runtimevideosoq.md` | Adopta su rol leyendo ese archivo cuando el usuario trabaje con proyectos de video |
 | Perfil del usuario | `.claude/skills/learn-about-me/` (ver §7) | Igual que una skill |
+| Herramientas locales (`.venv/`) | `herramientas/` (`requirements.txt`, `panel/`, `gemini_web/`, `vision_local/`) | Úsalas directamente con `.venv\Scripts\python.exe` cuando optimicen la tarea (ver tabla abajo) |
 | Adaptadores por herramienta | `adaptadores/` (ver `adaptadores/README.md`) | — |
+
+Herramientas locales del repositorio (`.venv/`, definidas en `herramientas/requirements.txt` y `herramientas/panel/catalogo.json`):
+
+| Herramienta | Ruta | Cuándo decidir usarla automáticamente |
+| --- | --- | --- |
+| Visión local y segmentación (OpenCV `cv2`, NumPy, SciPy) | `herramientas/vision_local/segmentar_sujeto.py` (`README.md`) | Cuando un sujeto generado o integrado por IA quede más nítido («Full HD») que el fondo real, cuando se necesite delinear/verificar la silueta exacta de un sujeto (`delinear` con GrabCut) o aplicar degradación óptica, grano monocromo o color selectivo solo al sujeto (`aplicar-filtro`) sin arriesgarse a regenerar la escena |
+| Generación web por lotes | `herramientas/gemini_web/gemini_web.py` | Generación por lotes en Gemini web con Edge CDP cuando el usuario elija ese flujo |
+| Panel y credenciales BYOK | `herramientas/panel/panel.pyw` (`doctor.py`, `credenciales.py`) | Comprobar/instalar dependencias del entorno y gestionar claves API cifradas |
 
 Skills del proyecto:
 

@@ -37,6 +37,7 @@ cuyo `Applies to` incluya `generacion-medios` o `ALL`.
 | [scripts/generar_imagen.py](scripts/generar_imagen.py) | `listar`, `estimar`, `generar`, `montar-hoja` — Cloudflare Workers AI, Gemini Image, Fal.ai, Replicate y Pollinations |
 | [scripts/generar_video.py](scripts/generar_video.py) | `listar`, `estimar`, `generar` — Lightricks LTX API v2, Fal.ai, Replicate y Pollinations |
 | [scripts/comun.py](scripts/comun.py) | Resolución de credenciales, cliente HTTP, verificación FFprobe, lectura de prompts y bitácora |
+| [../../../herramientas/vision_local/segmentar_sujeto.py](../../../herramientas/vision_local/segmentar_sujeto.py) | Postproducción local selectiva con OpenCV (`cv2`): `delinear` silueta de un sujeto e igualar nitidez/grano/color (`aplicar-filtro`) sobre fondos reales sin regenerar |
 
 ## Flujo obligatorio (siempre estimar antes de gastar)
 

@@ -80,13 +80,13 @@
     },
     {
       "id": "opencv",
-      "nombre": "OpenCV",
-      "nivel": "OPCIONAL",
-      "para": "Análisis de fotogramas y movimiento (edicion-video)",
-      "detectar": { "tipo": "venv_paquetes", "paquetes": ["opencv-python"] },
-      "instalar": { "tipo": "pip", "args": ["opencv-python"] },
+      "nombre": "OpenCV, NumPy y SciPy",
+      "nivel": "RECOMENDADA",
+      "para": "Segmentación de sujetos, delineado de siluetas, filtros selectivos (herramientas/vision_local/) y análisis de fotogramas (edicion-video)",
+      "detectar": { "tipo": "venv_paquetes", "paquetes": ["opencv-python", "numpy", "scipy"] },
+      "instalar": { "tipo": "pip", "args": ["-r", "herramientas/requirements.txt"] },
       "requiere": "venv",
-      "tamano_aprox": "DESCONOCIDO"
+      "tamano_aprox": "~120 MB"
     },
     {
       "id": "scenedetect",
