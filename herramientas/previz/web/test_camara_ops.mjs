@@ -62,6 +62,29 @@ prueba('fuera del tramo las muestras son idénticas y en los bordes no hay salto
   }
   assert.equal(JSON.stringify(escena), antes);
 });
+prueba('tramo que toca el inicio o el final de la toma: sin transición en ese borde (suavizar toda la toma suaviza los extremos); un tramo interior sigue mezclando', () => {
+  const acelMax = (m, d, h) => { let mx = 0; for (let i = 1; i < m.length - 1; i++) if (m[i].t >= d && m[i].t <= h) { const dt = m[i + 1].t - m[i].t; for (const k of ['posicion', 'objetivo']) for (let j = 0; j < 3; j++) mx = Math.max(mx, Math.abs(m[i + 1][k][j] - 2 * m[i][k][j] + m[i - 1][k][j]) / (dt * dt)); } return mx; };
+  const todo = op('suavizar', { intensidad: 0.8 });
+  const centro = acelMax(todo.muestras, 4, 6);
+  assert.ok(acelMax(todo.muestras, 0, 1) < centro * 3 + 0.5, `inicio ${acelMax(todo.muestras, 0, 1)} frente a centro ${centro}`);
+  assert.ok(acelMax(todo.muestras, 9, 10) < centro * 3 + 0.5, `final ${acelMax(todo.muestras, 9, 10)}`);
+  assert.ok(acelMax(todo.muestras, 0, 1) < acelMax(tray.muestras, 0, 1) * 0.3, 'el primer segundo sigue con el temblor original');
+  assert.ok(acelMax(todo.muestras, 9, 10) < acelMax(tray.muestras, 9, 10) * 0.3, 'el último segundo sigue con el temblor original');
+  // un tramo interior mezcla como antes: en el borde el valor coincide con el original
+  const interior = op('suavizar', { intensidad: 0.8, desde: 2, hasta: 8 });
+  for (const t of [2, 8]) casi(en(interior, t).objetivo[0], en(tray, t).objetivo[0], 2e-4);
+  // un tramo que solo toca el inicio: el borde de 0 s lleva el efecto completo, el de 5 s mezcla
+  const ini = op('suavizar', { intensidad: 0.8, desde: 0, hasta: 5 });
+  assert.ok(Math.abs(en(ini, 0).objetivo[0] - en(tray, 0).objetivo[0]) > 1e-4 || Math.abs(en(ini, 0).posicion[0] - en(tray, 0).posicion[0]) > 1e-4, 'en t=0 debe haber efecto');
+  casi(en(ini, 5).objetivo[0], en(tray, 5).objetivo[0], 2e-4);
+  // enfocar y reencuadrar llegan completos al extremo
+  const f = op('enfocar', { objeto: 'persona_3' });
+  for (const t of [0, 10]) { L.ponerEscenaEn(ctx, t); const e = L.medirEncuadre(ctx, 'persona_3', en(f, t)); assert.ok(Math.abs(e.centro_ndc[0]) < 0.05 && Math.abs(e.centro_ndc[1]) < 0.05, `enfocar t=${t}: ${e.centro_ndc}`); }
+  const r = op('reencuadrar', { focal: 50 });
+  for (const t of [0, 5, 10]) casi(en(r, t).focal_mm, 50, 1e-3);
+  const r2 = op('reencuadrar', { focal: 50, desde: 0, hasta: 5 });
+  casi(en(r2, 0).focal_mm, 50, 1e-3); casi(en(r2, 5).focal_mm, 20, 1e-3);
+});
 prueba('suavizar reduce la aceleración media del tramo y conserva los extremos', () => {
   const acel = (m, d, h) => { let s = 0, c = 0; for (let i = 1; i < m.length - 1; i++) if (m[i].t >= d && m[i].t <= h) { const dt = m[i + 1].t - m[i].t; for (const k of ['objetivo', 'posicion']) for (let j = 0; j < 3; j++) { s += Math.abs(m[i + 1][k][j] - 2 * m[i][k][j] + m[i - 1][k][j]) / (dt * dt); c++; } } return s / c; };
   const v = op('suavizar', { intensidad: 0.8, desde: 2, hasta: 8 });

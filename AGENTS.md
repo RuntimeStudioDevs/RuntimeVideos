@@ -28,7 +28,7 @@ Herramientas locales del repositorio (`.venv/`, definidas en `herramientas/requi
 | Herramienta | Ruta | Cuándo decidir usarla automáticamente |
 | --- | --- | --- |
 | Visión local y segmentación (OpenCV `cv2`, NumPy, SciPy) | `herramientas/vision_local/segmentar_sujeto.py` (`README.md`) | Cuando un sujeto generado o integrado por IA quede más nítido («Full HD») que el fondo real, cuando se necesite delinear/verificar la silueta exacta de un sujeto (`delinear` con GrabCut) o aplicar degradación óptica, grano monocromo o color selectivo solo al sujeto (`aplicar-filtro`) sin arriesgarse a regenerar la escena |
-| Previz 3D (three.js local, servidor Python en `127.0.0.1`) | `herramientas/previz/servidor.py` (`README.md`) | Cuando el usuario quiera recrear una referencia en 3D, fijar un encuadre o una perspectiva exacta, probar ángulos de cámara con bloques o grabar un recorrido de cámara a MP4 como referencia; la escena inicial la escribe la skill `previz` |
+| Previz 3D (three.js local, servidor Python en `127.0.0.1`) | `herramientas/previz/servidor.py` (`README.md`) | Cuando el usuario quiera recrear una referencia en 3D, fijar un encuadre o una perspectiva exacta, probar ángulos de cámara con bloques, animar personajes y objetos con tiempos exactos, medir la escena con `inspeccionar.mjs`, corregir una grabación de cámara con `camara_ops.mjs` o grabar un recorrido de cámara a MP4 como referencia; la escena inicial la escribe la skill `previz` |
 | Generación web por lotes | `herramientas/gemini_web/gemini_web.py` | Generación por lotes en Gemini web con Edge CDP cuando el usuario elija ese flujo |
 | Panel y credenciales BYOK | `herramientas/panel/panel.pyw` (`doctor.py`, `credenciales.py`) | Comprobar/instalar dependencias del entorno y gestionar claves API cifradas |
 
@@ -41,7 +41,7 @@ Skills del proyecto:
 | `desarrollo-historias` | Desarrollar una historia desde una idea (fase 01) |
 | `estilos` | Elegir, aplicar o crear un estilo visual (fase 02) |
 | `generacion-prompts` | Hojas de referencia, prompts de imagen y prompts de video por clip (fases 03 y 04) |
-| `previz` | Opcional: pasar una foto o un video de referencia a un boceto 3D editable, sacar capturas de encuadre exacto y grabar recorridos de cámara (antes de las fases 03 y 04) |
+| `previz` | Opcional: pasar una foto o un video de referencia a un boceto 3D editable, sacar capturas de encuadre exacto, animar la escena con tiempos exactos, grabar recorridos de cámara y corregirlos por tramos (antes de las fases 03 y 04) |
 | `generacion-medios` | Opcional (BYOK): generar imágenes (fase 03) y clips (fase 04 → FinalClips/) vía API REST |
 | `edicion-video` | Montar, sincronizar con música, corregir color, mezclar y exportar el video final (fase 05) |
 | `learn-about-me` | Transversal: reglas y preferencias del usuario (en toda tarea) |

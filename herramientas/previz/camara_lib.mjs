@@ -114,15 +114,19 @@ export function resolverTramo(tray, { desde, hasta, transicion } = {}, { mezcla 
 }
 
 // Sustituye el tramo [d, h] por muestras a PASO_S calculadas por fn(t, original) -> efecto completo; se mezcla con
-// el original con un peso suave que vale 0 en d y h (fuera del tramo no cambia nada, en el borde no hay saltos).
+// el original con un peso suave que vale 0 en d y h (fuera del tramo no cambia nada, en el borde no hay saltos);
+// salvo en los bordes que coinciden con el inicio o el final de la toma, donde el peso es 1 hasta el extremo.
 function editarTramo(tray, { d, h, tr }, fn) {
   const m = tray.muestras;
   const antes = m.filter((x) => x.t < d - 1e-9).map(copiaM);
   const despues = m.filter((x) => x.t > h + 1e-9).map(copiaM);
+  // En un borde que coincide con el inicio o el final de la toma no hay nada fuera con qué mezclar: sin transición ahí.
+  const [t0, t1] = limitesTray(tray);
+  const sinIni = d <= t0 + 1e-9, sinFin = h >= t1 - 1e-9;
   const dentro = instantesTramo(d, h).map((t) => {
     const o = enTray(tray, t);
     const e = fn(t, o);
-    const w = tr > 0 ? suave(Math.min((t - d) / tr, (h - t) / tr)) : (t > d && t < h ? 1 : 0);
+    const w = suave(Math.min(sinIni ? Infinity : (t - d) / tr, sinFin ? Infinity : (h - t) / tr, 1));
     return {
       t, posicion: mezclar(o.posicion, e.posicion, w), objetivo: mezclar(o.objetivo, e.objetivo, w),
       focal_mm: o.focal_mm + (e.focal_mm - o.focal_mm) * w,

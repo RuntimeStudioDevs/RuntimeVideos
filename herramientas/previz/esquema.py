@@ -387,6 +387,7 @@ def validar_acciones(data):
     # solapamientos incompatibles por objeto
     grupos = {"posicion": _LOCOMOCION + ("mover", "subirse_a"), "rumbo": _LOCOMOCION + ("orientar", "subirse_a"),
               "cuerpo": _LOCOMOCION + ("pose",), "cabeza": ("girar_cabeza", "mirar_a")}
+    informados = set()  # un par de acciones se informa una sola vez aunque coincida en varios grupos
     for objeto in {v[3] for v in validas if isinstance(v[3], str)}:
         mias = [v for v in validas if v[3] == objeto]
         for nombre, tipos in grupos.items():
@@ -394,7 +395,8 @@ def validar_acciones(data):
             for x in range(len(lista)):
                 for y in range(x + 1, len(lista)):
                     a1, a2 = lista[x], lista[y]
-                    if a1[2][0] < a2[2][1] and a2[2][0] < a1[2][1]:  # se solapan (tocarse en un extremo no cuenta)
+                    if a1[2][0] < a2[2][1] and a2[2][0] < a1[2][1] and (a1[0], a2[0]) not in informados:  # se solapan (tocarse en un extremo no cuenta)
+                        informados.add((a1[0], a2[0]))
                         errores.append(f"$.animacion.acciones[{a2[0]}]: {a2[1]} ({a2[3]}) se solapa con {a1[1]} ({a1[3]}) del mismo objeto {objeto!r}; no son compatibles")
         # tras subirse_a el objeto ya no puede moverse por su cuenta
         for i, tipo, (d, h), aid in [(i, t, iv[i], a.get("id")) for i, a, t, _ in mias if t == "subirse_a" and i in iv]:

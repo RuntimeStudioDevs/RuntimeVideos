@@ -983,6 +983,15 @@ class TestAnimacionAcciones(unittest.TestCase):
         self._mal("se solapa", {"id": "g1", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 0, "hasta": 3, "yaw": 10},
                   {"id": "g2", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 2, "hasta": 4, "yaw": -10})
 
+    def test_el_solape_se_informa_una_sola_vez_por_par(self):
+        correr = {"id": "amarilla_corre", "tipo": "correr", "objeto": "persona_1", "desde": 0, "hasta": 4, "ruta": [[3.6, -3.5], [3.6, 2]]}
+        sube = {"id": "amarilla_sube", "tipo": "subirse_a", "objeto": "persona_1", "vehiculo": "bus", "punto": [0, 0, 0], "desde": 2}
+        errs = [x for x in esquema.validate(self._escena(correr, sube)) if "se solapa" in x]
+        self.assertEqual(len(errs), 1, errs)
+        c2 = dict(correr, id="otra", desde=1, hasta=3)
+        errs = [x for x in esquema.validate(self._escena(correr, c2)) if "se solapa" in x]
+        self.assertEqual(len(errs), 1, errs)
+
     def test_nada_de_andar_tras_subirse(self):
         sube = {"id": "s", "tipo": "subirse_a", "objeto": "figura_amarilla", "vehiculo": "bus", "punto": [1, 0, 0], "desde": 3}
         self._mal("después de subirse_a", sube, {"id": "c", "tipo": "caminar", "objeto": "figura_amarilla", "desde": 5, "ruta": [[0, 0], [1, 1]]})
