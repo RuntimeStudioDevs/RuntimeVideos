@@ -33,7 +33,7 @@ detiene con un error claro. Ctrl+C cierra el servidor.
 ├── escena.json          escena actual (válida contra escena.schema.json)
 ├── referencia.png       opcional (.png, .jpg, .jpeg o .webp): foto superpuesta
 ├── capturas/cap_###.png capturas a la resolución de la cámara
-├── videos/              (etapa posterior)
+├── videos/              rec_###.mp4 y rec_###.json (exportaciones)
 └── _iteraciones/        versiones anteriores de escena.json (escena_AAAAMMDD_HHMMSS.json)
 ```
 
@@ -83,6 +83,50 @@ definidos en `web/maniquies_def.json`. Se añaden con los botones "Maniquí huma
 - Las poses de los presets son aproximadas y se afinan a mano.
 - Ejemplo: `ejemplos/maniquies.json` (humano señalando y gato sentado).
 
+## Grabación y exportación a MP4
+
+Flujo: **grabar → reproducir → exportar**.
+
+1. Elige los fps de salida (24, 25 o 30; por defecto 30) y pulsa **Grabar** (G). Mueve la cámara con el
+   ratón o cambia la focal: se muestrea en cada fotograma de la pantalla (posición, objetivo y focal) y
+   aparece "REC mm:ss.d" sobre el visor (no sale en las capturas). Se detiene con G o a los 120 s.
+2. Al detener se añade `trayectorias[]` a la escena (`id` `rec_###`, `fps`, `muestras` con `t` en segundos
+   y 4 decimales; se descartan las muestras idénticas consecutivas conservando la primera, la última y
+   los extremos de las pausas). Es un cambio deshacible y queda "sin guardar" hasta pulsar Guardar.
+3. **Reproducir** interpola en tiempo real posición, objetivo y focal entre muestras. **Borrar** elimina la
+   trayectoria. La reproducción y la exportación no modifican la cámara guardada: al terminar se
+   restaura la cámara previa.
+4. **Exportar** renderiza fuera de tiempo real `floor(duración × fps) + 1` fotogramas a
+   `camara.resolucion` (ancho y alto pares), sin cuadrícula ni gizmo, y los envía al servidor uno a uno
+   (barra "Exportando 37/151" y botón Cancelar o Esc). El servidor los guarda en
+   `previz/_iteraciones/export_<sesión>/` y al cerrar ejecuta FFmpeg (libx264, yuv420p, crf 18,
+   faststart; conversión explícita a BT.709 de rango limitado) y mide el resultado con ffprobe. La UI
+   muestra los valores **medidos** (fotogramas, fps, tamaño, duración) y avisa si difieren de lo pedido.
+
+Resultado en la toma: `previz/videos/rec_###.mp4` y `previz/videos/rec_###.json` (trayectoria, fps,
+resolución, fotogramas, duración y la salida de ffprobe). El número del video es independiente del `id`
+de la trayectoria. La carpeta temporal se borra solo si todo salió bien.
+
+Durante la reproducción y la exportación la interfaz queda bloqueada (el resto de controles, guardar,
+recargar, capturar y los atajos); solo se puede detener, cancelar o esperar. Al codificar con FFmpeg ya no
+se puede cancelar. La resolución se mantiene coherente con el aspecto (tolerancia 1 %, ancho y alto
+pares): si se edita a mano una que no cuadra, se ajusta el alto; captura y exportación usan siempre la
+resolución coherente.
+
+La grabación se remuestrea a 30 muestras por segundo como máximo antes de compactarse (120 s ≈ 300 KB en
+el JSON). Una sesión de exportación sin fotogramas durante 60 s caduca y se borra su carpeta temporal; al
+arrancar el servidor se borran las carpetas `_iteraciones/export_*` huérfanas. Si FFmpeg, ffprobe o la
+escritura del JSON fallan, no queda mp4 ni json parcial, se borra la carpeta temporal, se libera la
+sesión y el servidor responde 500 con el detalle.
+
+Desviación documentada: la captura y la exportación redimensionan temporalmente el canvas del visor
+(`setPixelRatio(1)` + `setSize`) en lugar de usar un `WebGLRenderTarget`; funciona de forma estable y
+produce exactamente `camara.resolucion`, así que no se ha cambiado.
+
+Límites: 120 s de grabación, 3601 fotogramas por exportación, una exportación a la vez (409 si hay otra),
+fps 24, 25 o 30. Requiere `ffmpeg` y `ffprobe` en el PATH (si faltan, el servidor responde 500 con un
+mensaje claro). La interpolación es lineal entre muestras.
+
 ## Atajos de teclado
 
 | Tecla | Acción |
@@ -94,6 +138,7 @@ definidos en `web/maniquies_def.json`. Se añaden con los botones "Maniquí huma
 | Ctrl+D | Duplicar (id nuevo) |
 | F | Enfocar el seleccionado |
 | P | Capturar PNG |
+| G | Grabar / detener la grabación de cámara |
 | Ctrl+S | Guardar |
 | Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z) | Deshacer / rehacer (100 pasos; conserva la vista de cámara actual) |
 
@@ -102,7 +147,7 @@ Ratón: izquierdo orbita, derecho desplaza, rueda acerca o aleja.
 ## Limitaciones
 
 - El tipo `modelo` se muestra como un marcador gris translúcido y se conserva intacto al guardar; la
-  grabación de trayectorias y la importación de modelos llegan en etapas siguientes.
+  importación de modelos llega en una etapa siguiente.
 - La referencia se muestra con `object-fit: contain`; si su proporción difiere más de 2 % del encuadre, el panel avisa.
 - La interfaz no se ha probado todavía en un navegador real (verificación pendiente del usuario).
 - Las capturas son PNG de la vista 3D; el contenido producido con ellas se declara como generado con IA.

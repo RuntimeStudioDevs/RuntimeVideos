@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Escena de previz RuntimeVideos v1",
-  "description": "Convenciones: eje Y arriba, unidades en metros, el suelo es y=0. La posicion de un objeto es el CENTRO DE SU BASE (pie), de modo que apoyarlo en el suelo es y=0. Los hijos de un grupo usan posiciones relativas al grupo. Maniquíes (maniqui_humano, maniqui_cuadrupedo): altura_m es la altura total en metros y pose guarda las articulaciones distintas de cero. Los campos archivo (modelos importados) y trayectorias pertenecen a etapas posteriores y se conservan intactos.",
+  "description": "Convenciones: eje Y arriba, unidades en metros, el suelo es y=0. La posicion de un objeto es el CENTRO DE SU BASE (pie), de modo que apoyarlo en el suelo es y=0. Los hijos de un grupo usan posiciones relativas al grupo. Maniquíes (maniqui_humano, maniqui_cuadrupedo): altura_m es la altura total en metros y pose guarda las articulaciones distintas de cero. trayectorias guarda los recorridos de cámara grabados (id, fps y muestras t/posicion/objetivo/focal_mm, con al menos 2 muestras). El campo archivo (modelos importados) pertenece a una etapa posterior y se conserva intacto.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "unidades", "camara", "objetos"],
@@ -75,10 +75,11 @@
       "additionalProperties": false,
       "required": ["id", "fps", "muestras"],
       "properties": {
-        "id": {"type": "string"},
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
         "fps": {"enum": [24, 25, 30]},
         "muestras": {
           "type": "array",
+          "minItems": 2,
           "items": {
             "type": "object",
             "additionalProperties": false,

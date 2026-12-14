@@ -36,6 +36,18 @@ export function leerCamara(camara, controles, datos) {
   return datos;
 }
 
+// Resolución coherente con el aspecto (tolerancia 1 %) y con ancho y alto pares. Devuelve {res, cambiada}.
+export function ajustarResolucion(res, aspecto) {
+  const r = ASPECTOS[aspecto] || 16 / 9;
+  const par = (v) => Math.max(64, Math.round(v / 2) * 2);
+  let [w, h] = res;
+  const coherente = h > 0 && Math.abs(w / h - r) / r <= 0.01 && w % 2 === 0 && h % 2 === 0;
+  if (coherente) return { res: [w, h], cambiada: false };
+  w = par(w);
+  h = par(w / r);
+  return { res: [w, h], cambiada: true };
+}
+
 // Mayor rectángulo con la proporción del aspecto que cabe en el visor, centrado.
 export function rectanguloEncuadre(anchoVisor, altoVisor, aspecto) {
   const r = ASPECTOS[aspecto] || 16 / 9;

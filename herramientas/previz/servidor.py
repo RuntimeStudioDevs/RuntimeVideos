@@ -3,11 +3,15 @@ import argparse
 import base64
 import binascii
 import json
+import queue
 import re
+import secrets
 import shutil
 import struct
+import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,6 +26,11 @@ RAIZ_POR_DEFECTO = REPO / "runtimeVideosProjects"
 PATRON_TOMA = re.compile(r"^05_escenas/ESC_\d{3}_[a-z0-9_]+/\d{2}_[a-z0-9_]+$")
 LIMITE_CUERPO = 64 * 1024 * 1024
 FIRMA_PNG = b"\x89PNG\r\n\x1a\n"
+PATRON_SESION = re.compile(r"^[0-9a-f]{12}$")
+PATRON_ID = re.compile(r"^[a-z0-9_]+$")
+FPS_VALIDOS = (24, 25, 30)
+TIMEOUT_FFMPEG = 900
+TIMEOUT_FFPROBE = 120
 EXT_REFERENCIA = ("png", "jpg", "jpeg", "webp")
 
 MIME = {
@@ -33,14 +42,40 @@ MIME = {
 }
 
 
+# Registro en segundo plano: ninguna escritura a stderr bloquea un hilo de petición (si quien lanzó el
+# servidor no lee su salida, la tubería se llena y antes se colgaba la exportación a mitad).
+_COLA_LOG = queue.Queue(maxsize=2000)
+
+
+def _escritor_log():
+    while True:
+        msg = _COLA_LOG.get()
+        try:
+            sys.stderr.write(msg)
+            sys.stderr.flush()
+        except Exception:
+            pass
+
+
+threading.Thread(target=_escritor_log, daemon=True, name="previz-log").start()
+
+
+def registrar(msg):
+    try:
+        _COLA_LOG.put_nowait(msg)
+    except queue.Full:
+        pass
+
+
 class ErrorPrevis(Exception):
     pass
 
 
 class ErrorHttp(Exception):
-    def __init__(self, codigo, mensaje):
+    def __init__(self, codigo, mensaje, extra=None):
         super().__init__(mensaje)
         self.codigo = codigo
+        self.extra = extra or {}
 
 
 def _constante_invalida(nombre):
@@ -88,8 +123,18 @@ class Contexto:
                     "05_escenas/ESC_###_slug/NN_toma para crearla")
             self.dir_toma.mkdir(parents=True)
         self.previz = ruta_segura(self.dir_toma, "previz")
+        self.bloqueo = threading.RLock()
+        self.exportacion = None  # sesión activa: dict o None
+        self.reloj = time.monotonic  # inyectable en pruebas
+        self.caducidad_s = 60  # una sesión sin fotogramas durante este tiempo se cancela
+        self.ffmpeg = None  # ruta de ffmpeg/ffprobe; None = buscar en el PATH (inyectable en pruebas)
+        self.ffprobe = None
         for sub in ("capturas", "videos", "_iteraciones"):
             ruta_segura(self.previz, sub).mkdir(parents=True, exist_ok=True)
+        # Carpetas de exportación huérfanas de ejecuciones anteriores.
+        for huerfana in ruta_segura(self.previz, "_iteraciones").glob("export_*"):
+            if huerfana.is_dir():
+                shutil.rmtree(ruta_segura(self.previz, "_iteraciones", huerfana.name), ignore_errors=True)
 
     @property
     def escena(self):
@@ -109,6 +154,10 @@ class Contexto:
             return p.as_posix()
 
     def guardar_escena(self, datos):
+        with self.bloqueo:
+            return self._guardar_escena(datos)
+
+    def _guardar_escena(self, datos):
         respaldo = None
         destino = self.escena
         if destino.exists():
@@ -126,7 +175,176 @@ class Contexto:
             f.write("\n")
         return respaldo
 
+    # ------------------------------------------------------- exportación a MP4
+    def _liberar(self, ex, borrar=True):
+        """Libera la sesión solo si sigue siendo la misma (bajo lock) y borra su carpeta temporal."""
+        with self.bloqueo:
+            if self.exportacion is not None and self.exportacion["sesion"] == ex["sesion"]:
+                self.exportacion = None
+        if borrar:
+            shutil.rmtree(ex["dir"], ignore_errors=True)
+
+    def _expirar(self):
+        """Cancela la sesión si lleva más de caducidad_s sin recibir fotogramas (comprobación perezosa)."""
+        with self.bloqueo:
+            ex = self.exportacion
+            caducada = ex is not None and self.reloj() - ex["ultimo"] > self.caducidad_s
+        if caducada:
+            self._liberar(ex)
+
+    def _sesion(self, datos):
+        self._expirar()
+        sid = datos.get("sesion")
+        if not isinstance(sid, str) or not PATRON_SESION.fullmatch(sid):
+            raise ErrorHttp(400, "Sesión no válida")
+        with self.bloqueo:
+            ex = self.exportacion
+            if ex is None or ex["sesion"] != sid:
+                raise ErrorHttp(404, "La sesión de exportación no existe o caducó")
+            ex["ultimo"] = self.reloj()
+        return ex
+
+    def exportar_iniciar(self, datos):
+        def entero(nombre, minimo, maximo, par=False):
+            v = datos.get(nombre)
+            if isinstance(v, bool) or not isinstance(v, int) or not minimo <= v <= maximo:
+                raise ErrorHttp(400, f"{nombre} debe ser un entero entre {minimo} y {maximo}")
+            if par and v % 2:
+                raise ErrorHttp(400, f"{nombre} debe ser par")
+            return v
+        tray = datos.get("trayectoria")
+        if not isinstance(tray, str) or not PATRON_ID.fullmatch(tray):
+            raise ErrorHttp(400, "trayectoria no válida")
+        fps = datos.get("fps")
+        if isinstance(fps, bool) or fps not in FPS_VALIDOS:
+            raise ErrorHttp(400, f"fps debe ser uno de {list(FPS_VALIDOS)}")
+        ancho = entero("ancho", 16, 7680, par=True)
+        alto = entero("alto", 16, 7680, par=True)
+        total = entero("total", 1, 3601)
+        self._expirar()
+        with self.bloqueo:
+            if self.exportacion is not None:
+                raise ErrorHttp(409, "Ya hay una exportación en curso")
+            sid = secrets.token_hex(6)
+            carpeta = ruta_segura(self.previz, "_iteraciones", f"export_{sid}")
+            carpeta.mkdir(parents=True)
+            self.exportacion = {"sesion": sid, "dir": carpeta, "fps": fps, "ancho": ancho, "alto": alto,
+                                "total": total, "trayectoria": tray, "ultimo": self.reloj()}
+        return {"sesion": sid}
+
+    def exportar_frame(self, datos):
+        ex = self._sesion(datos)
+        idx = datos.get("indice")
+        if isinstance(idx, bool) or not isinstance(idx, int) or not 0 <= idx < ex["total"]:
+            raise ErrorHttp(400, f"indice debe ser un entero entre 0 y {ex['total'] - 1}")
+        b64 = datos.get("png_base64")
+        if not isinstance(b64, str):
+            raise ErrorHttp(400, "Falta png_base64")
+        if b64.startswith("data:"):
+            b64 = b64.split(",", 1)[-1]
+        try:
+            png = base64.b64decode(b64, validate=True)
+        except (binascii.Error, ValueError):
+            raise ErrorHttp(400, "Base64 no válido")
+        if png[:8] != FIRMA_PNG or png[12:16] != b"IHDR" or len(png) < 33:
+            raise ErrorHttp(400, "Los datos no son un PNG válido")
+        ancho, alto = struct.unpack(">II", png[16:24])
+        if (ancho, alto) != (ex["ancho"], ex["alto"]):
+            raise ErrorHttp(400, f"El PNG mide {ancho}x{alto}; se esperaba {ex['ancho']}x{ex['alto']}")
+        ruta_segura(ex["dir"], f"f_{idx:05d}.png").write_bytes(png)
+        return {"ok": True, "indice": idx}
+
+    def _siguiente_rec(self):
+        n = 1
+        while (ruta_segura(self.previz, "videos", f"rec_{n:03d}.mp4").exists()
+               or ruta_segura(self.previz, "videos", f"rec_{n:03d}.json").exists()):
+            n += 1
+        return n
+
+    def _codificar(self, ex, ffmpeg, ffprobe, video, meta_ruta):
+        cmd = [ffmpeg, "-y", "-v", "error", "-framerate", str(ex["fps"]), "-i", str(ex["dir"] / "f_%05d.png"),
+               "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+               "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709:range=tv",
+               "-movflags", "+faststart", str(video)]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_FFMPEG)
+        except subprocess.TimeoutExpired:
+            raise ErrorHttp(500, "ffmpeg superó el tiempo máximo")
+        except OSError as e:
+            raise ErrorHttp(500, f"No se pudo ejecutar ffmpeg ({ffmpeg}): {e}")
+        if r.returncode != 0 or not video.is_file():
+            raise ErrorHttp(500, "ffmpeg falló: " + (r.stderr or "")[-400:])
+        try:
+            p = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-count_frames",
+                                "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames,color_space,color_primaries,color_transfer,color_range",
+                                "-show_entries", "format=duration", "-of", "json", str(video)],
+                               capture_output=True, text=True, timeout=TIMEOUT_FFPROBE)
+            info = json.loads(p.stdout)
+            flujo = info["streams"][0]
+            num, den = flujo["r_frame_rate"].split("/")
+            fps = round(int(num) / int(den), 3)
+            fps = int(fps) if fps == int(fps) else fps
+            medido = {"ancho": int(flujo["width"]), "alto": int(flujo["height"]), "fps": fps,
+                      "fotogramas": int(flujo["nb_read_frames"]), "duracion_s": round(float(info["format"]["duration"]), 4)}
+        except subprocess.TimeoutExpired:
+            raise ErrorHttp(500, "ffprobe superó el tiempo máximo")
+        except OSError as e:
+            raise ErrorHttp(500, f"No se pudo ejecutar ffprobe ({ffprobe}): {e}")
+        except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError) as e:
+            raise ErrorHttp(500, f"ffprobe no pudo medir el video: {e}")
+        meta = {"trayectoria": ex["trayectoria"], "fps": medido["fps"], "resolucion": [medido["ancho"], medido["alto"]],
+                "fotogramas": medido["fotogramas"], "duracion_s": medido["duracion_s"], "ffprobe": info,
+                "pedido": {"fps": ex["fps"], "ancho": ex["ancho"], "alto": ex["alto"], "total": ex["total"]},
+                "creado": datetime.now().isoformat(timespec="seconds")}
+        try:
+            with open(meta_ruta, "w", encoding="utf-8") as f:
+                json.dump(meta, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+        except OSError as e:
+            raise ErrorHttp(500, f"No se pudo escribir el JSON de metadatos: {e}")
+        return medido
+
+    def exportar_cerrar(self, datos):
+        ex = self._sesion(datos)
+        faltan = [i for i in range(ex["total"]) if not ruta_segura(ex["dir"], f"f_{i:05d}.png").is_file()]
+        if faltan:
+            raise ErrorHttp(400, f"Faltan {len(faltan)} fotogramas: {faltan[:20]}", {"faltan": faltan})
+        ffmpeg = self.ffmpeg or shutil.which("ffmpeg")
+        ffprobe = self.ffprobe or shutil.which("ffprobe")
+        n = self._siguiente_rec()
+        video = ruta_segura(self.previz, "videos", f"rec_{n:03d}.mp4")
+        meta_ruta = ruta_segura(self.previz, "videos", f"rec_{n:03d}.json")
+        try:
+            if not ffmpeg or not ffprobe:
+                raise ErrorHttp(500, "No se encontró ffmpeg o ffprobe en el PATH")
+            medido = self._codificar(ex, ffmpeg, ffprobe, video, meta_ruta)
+        except BaseException as e:
+            # Cualquier fallo: sin mp4 ni json parciales, sin carpeta temporal y con la sesión liberada.
+            for parcial in (video, meta_ruta):
+                try:
+                    parcial.unlink()
+                except OSError:
+                    pass
+            self._liberar(ex)
+            if isinstance(e, ErrorHttp) or not isinstance(e, Exception):
+                raise
+            raise ErrorHttp(500, f"Error al codificar: {e}")
+        self._liberar(ex)
+        return {"ruta": self.ruta_relativa_repo(video), "ancho": medido["ancho"], "alto": medido["alto"],
+                "fps": medido["fps"], "fotogramas": medido["fotogramas"], "duracion_s": medido["duracion_s"]}
+
+    def exportar_cancelar(self, datos):
+        ex = self._sesion(datos)
+        self._liberar(ex)
+        return {"ok": True}
+
     def guardar_captura(self, png):
+        with self.bloqueo:
+            return self._guardar_captura(png)
+
+    def _guardar_captura(self, png):
         if png[:8] != FIRMA_PNG or png[12:16] != b"IHDR" or len(png) < 33:
             raise ErrorPrevis("Los datos no son un PNG válido")
         ancho, alto = struct.unpack(">II", png[16:24])
@@ -141,9 +359,13 @@ class Contexto:
 class Manejador(BaseHTTPRequestHandler):
     server_version = "PrevizLocal/1.0"
     ctx = None  # se asigna en crear_servidor
+    timeout = 30  # segundos por operación de socket: un cliente lento no bloquea un hilo para siempre
 
     def log_message(self, fmt, *args):
-        sys.stderr.write(f"[previz] {self.command} {self.path} -> {args[1] if len(args) > 1 else ''}\n")
+        estado = args[1] if len(args) > 1 else ''
+        if self.path.endswith("/api/export/frame") and str(estado) == "200":
+            return  # un registro por fotograma saturaría la salida
+        registrar(f"[previz] {self.command} {self.path} -> {estado}\n")
 
     # ------------------------------------------------------------ respuestas
     def _enviar(self, codigo, cuerpo, mime):
@@ -154,6 +376,14 @@ class Manejador(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(cuerpo)
+
+    def _error_es(self, e):
+        """Error de E/S del servidor: 500 JSON (si el cliente ya se fue, no se puede responder)."""
+        registrar(f"[previz] error de E/S: {e}\n")
+        try:
+            self._error(500, f"Error de E/S: {e}")
+        except OSError:
+            pass
 
     def _json(self, codigo, obj):
         self._enviar(codigo, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json")
@@ -228,6 +458,8 @@ class Manejador(BaseHTTPRequestHandler):
             self._error(e.codigo, str(e))
         except (ErrorPrevis, ValueError) as e:
             self._error(400, str(e))
+        except OSError as e:
+            self._error_es(e)
 
     do_HEAD = do_GET
 
@@ -263,32 +495,45 @@ class Manejador(BaseHTTPRequestHandler):
             self._error(e.codigo, str(e))
         except ErrorPrevis as e:
             self._error(400, str(e))
+        except OSError as e:
+            self._error_es(e)
 
     # ----------------------------------------------------------------- POST
     def do_POST(self):
-        if self.path.split("?", 1)[0] != "/api/captura":
+        ruta = self.path.split("?", 1)[0]
+        rutas = {"/api/captura": self._post_captura, "/api/export/iniciar": self.ctx.exportar_iniciar,
+                 "/api/export/frame": self.ctx.exportar_frame, "/api/export/cerrar": self.ctx.exportar_cerrar,
+                 "/api/export/cancelar": self.ctx.exportar_cancelar}
+        if ruta not in rutas:
             return self._error(404, "Ruta de API desconocida")
         try:
             self._validar_peticion(True)
             cuerpo = self._leer_cuerpo()
             try:
                 datos = json_estricto(cuerpo.decode("utf-8"))
-                b64 = datos["png_base64"]
-                if not isinstance(b64, str):
-                    raise TypeError
-            except (ValueError, KeyError, TypeError):
-                return self._error(400, "Se esperaba {\"png_base64\": \"...\"}")
-            if b64.startswith("data:"):
-                b64 = b64.split(",", 1)[-1]
-            try:
-                png = base64.b64decode(b64, validate=True)
-            except (binascii.Error, ValueError):
-                return self._error(400, "Base64 no válido")
-            self._json(200, self.ctx.guardar_captura(png))
+            except ValueError:
+                return self._error(400, "JSON no válido")
+            if not isinstance(datos, dict):
+                return self._error(400, "Se esperaba un objeto JSON")
+            self._json(200, rutas[ruta](datos))
         except ErrorHttp as e:
-            self._error(e.codigo, str(e))
+            self._json(e.codigo, {"error": str(e), **e.extra})
         except ErrorPrevis as e:
             self._error(400, str(e))
+        except OSError as e:
+            self._error_es(e)
+
+    def _post_captura(self, datos):
+        b64 = datos.get("png_base64")
+        if not isinstance(b64, str):
+            raise ErrorHttp(400, "Se esperaba {\"png_base64\": \"...\"}")
+        if b64.startswith("data:"):
+            b64 = b64.split(",", 1)[-1]
+        try:
+            png = base64.b64decode(b64, validate=True)
+        except (binascii.Error, ValueError):
+            raise ErrorHttp(400, "Base64 no válido")
+        return self.ctx.guardar_captura(png)
 
 
 def crear_servidor(raiz, proyecto, toma, puerto=0):

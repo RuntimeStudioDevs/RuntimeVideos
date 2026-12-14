@@ -4,6 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import * as Esc from './escena.js';
 import * as Cam from './camara.js';
 import * as Man from './maniquies.js';
+import * as Grab from './grabacion.js';
 
 const $ = (id) => document.getElementById(id);
 const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
@@ -12,6 +13,12 @@ const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
 let escena = Esc.escenaVacia();
 let mapa = new Map();
 let seleccionId = null;
+let grabando = null;      // Grabadora activa
+let reproduccion = null;  // {id, t0, previa}
+let exportacion = null;   // {cancelar, i, total, id}
+let fpsSalida = 30;
+let ultimoResultado = '';
+let ultimaGrabacion = '';
 let artSel = null; // articulación seleccionada del maniquí seleccionado
 let infoServidor = { proyecto: '', toma: '', previz: '', referencia: null, escena_existe: false };
 let sucio = false;
@@ -67,6 +74,15 @@ function actualizarEstadoSucio() {
   if (sucio) estado('Cambios sin guardar');
 }
 
+// Redondea a 3 decimales salvo las trayectorias (ya vienen a 4 decimales).
+function redondearEscena(e) {
+  const tr = e.trayectorias;
+  const r = Esc.redondear(e);
+  if (tr) r.trayectorias = tr;
+  return r;
+}
+const ocupado = () => !!(grabando || reproduccion || exportacion);
+
 // ------------------------------------------------------------------ historial
 function sincronizarCamara() {
   Cam.leerCamara(camara, controles, escena.camara);
@@ -81,11 +97,12 @@ function iniciarHistorial() {
   botonesHistorial();
 }
 function botonesHistorial() {
-  $('b-deshacer').disabled = hist.idx <= 0;
-  $('b-rehacer').disabled = hist.idx >= hist.pila.length - 1;
+  const b = !!(reproduccion || exportacion);
+  $('b-deshacer').disabled = b || hist.idx <= 0;
+  $('b-rehacer').disabled = b || hist.idx >= hist.pila.length - 1;
 }
 function confirmar() {
-  escena = Esc.redondear(escena);
+  escena = redondearEscena(escena);
   const s = instantanea();
   if (s !== hist.pila[hist.idx]) {
     hist.pila = hist.pila.slice(0, hist.idx + 1);
@@ -99,6 +116,7 @@ function confirmar() {
   reconstruir();
 }
 function restaurar(delta) {
+  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de deshacer', true);
   const nuevo = hist.idx + delta;
   if (nuevo < 0 || nuevo >= hist.pila.length) return;
   hist.idx = nuevo;
@@ -130,6 +148,7 @@ function reconstruir() {
   pintarPanelCamara();
   pintarPanelReferencia();
   pintarPanelEscena();
+  pintarPanelGrabacion();
   pedirRender();
 }
 function engancharSeleccion() {
@@ -172,6 +191,7 @@ function seleccionar(id) {
   pedirRender();
 }
 function ajustarVistaActual() {
+  if (exportacion) return; // durante la exportación el renderer mantiene el tamaño de salida
   Cam.ajustarVista(visor, lienzo, renderer, camara, imgRef, escena.camara);
   pedirRender();
 }
@@ -210,6 +230,7 @@ controles.addEventListener('end', () => { sucio = true; actualizarEstadoSucio();
 let apretado = null;
 lienzo.addEventListener('pointerdown', (e) => { apretado = { x: e.clientX, y: e.clientY, boton: e.button }; });
 lienzo.addEventListener('pointerup', (e) => {
+  if (reproduccion || exportacion) { apretado = null; return; }
   if (!apretado || apretado.boton !== 0 || e.button !== 0) return;
   const mov = Math.hypot(e.clientX - apretado.x, e.clientY - apretado.y);
   apretado = null;
@@ -466,7 +487,12 @@ function pintarPanelCamara() {
   asp.addEventListener('change', () => { c.aspecto = asp.value; c.resolucion = [...Cam.RESOLUCIONES[asp.value]]; confirmar(); });
   cont.append(fila('Aspecto', asp));
   const res = c.resolucion || Cam.RESOLUCIONES[c.aspecto];
-  cont.append(fila('Resolución', vec2(res, (v) => { c.resolucion = v.map((x) => Math.round(x)); confirmar(); })));
+  cont.append(fila('Resolución', vec2(res, (v) => {
+    const aj = Cam.ajustarResolucion(v.map((x) => Math.round(x)), c.aspecto);
+    c.resolucion = aj.res;
+    confirmar();
+    if (aj.cambiada) estado(`Resolución ajustada al aspecto ${c.aspecto}: ${aj.res[0]}x${aj.res[1]} (ancho y alto pares)`);
+  })));
   lectura.alt = el('span');
   lectura.dist = el('span');
   cont.append(fila('Altura cám.', lectura.alt), fila('Dist. objetivo', lectura.dist));
@@ -591,15 +617,16 @@ async function cargar() {
   }
 }
 async function guardar() {
+  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de guardar', true);
   sincronizarCamara();
-  const datos = Esc.redondear(JSON.parse(JSON.stringify(escena)));
+  const datos = redondearEscena(JSON.parse(JSON.stringify(escena)));
   if (infoServidor.referencia) {
     datos.referencia = { archivo: infoServidor.referencia, opacidad: (escena.referencia || {}).opacidad ?? 0.5, visible: (escena.referencia || {}).visible ?? true };
   } else {
     delete datos.referencia;
   }
   try {
-    const r = await api('/api/escena', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+    const r = await api('/api/escena', { method: 'PUT', body: JSON.stringify(datos) });
     if (!r.ok) {
       const errs = (r.cuerpo && r.cuerpo.errores) || [];
       estado('Error al guardar: ' + ((r.cuerpo && r.cuerpo.error) || r.status) + (errs.length ? ' | ' + errs.slice(0, 3).join(' ; ') : ''), true);
@@ -612,28 +639,43 @@ async function guardar() {
     estado('Error al guardar: ' + e.message, true);
   }
 }
-async function capturar() {
-  const [w, h] = escena.camara.resolucion || Cam.RESOLUCIONES[escena.camara.aspecto];
+// Oculta grid, gizmo y selección y dimensiona el renderer a w x h; devuelve la función que lo restaura.
+function prepararRenderOculto(w, h) {
   const vis = { grid: grid.visible, gizmo: gizmoHelper.visible, sel: helperSel ? helperSel.visible : false };
   const pr = renderer.getPixelRatio();
+  const gm = seleccionId ? mapa.get(seleccionId) : null;
+  if (artSel && gm && gm.userData.maniqui) Man.resaltar(gm.userData.maniqui, null);
+  grid.visible = false; gizmoHelper.visible = false;
+  if (helperSel) helperSel.visible = false;
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  camara.aspect = w / h;
+  Cam.fijarFocal(camara, escena.camara);
+  return () => {
+    grid.visible = vis.grid; gizmoHelper.visible = vis.gizmo;
+    if (helperSel) helperSel.visible = vis.sel;
+    if (artSel && gm && gm.userData.maniqui) Man.resaltar(gm.userData.maniqui, artSel);
+    renderer.setPixelRatio(pr);
+    ajustarVistaActual();
+  };
+}
+function resolucionEfectiva() {
+  return Cam.ajustarResolucion(escena.camara.resolucion || Cam.RESOLUCIONES[escena.camara.aspecto], escena.camara.aspecto);
+}
+async function capturar() {
+  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de capturar', true);
+  const { res: [w, h], cambiada } = resolucionEfectiva();
+  if (cambiada) estado(`La resolución no coincidía con el aspecto; se captura a ${w}x${h}`, true);
   let url;
+  const restaurarVista = prepararRenderOculto(w, h);
   try {
-    grid.visible = false; gizmoHelper.visible = false;
-    if (helperSel) helperSel.visible = false;
-    renderer.setPixelRatio(1);
-    renderer.setSize(w, h, false);
-    camara.aspect = w / h;
-    Cam.fijarFocal(camara, escena.camara);
     renderer.render(scene, camara);
     url = lienzo.toDataURL('image/png');
   } finally {
-    grid.visible = vis.grid; gizmoHelper.visible = vis.gizmo;
-    if (helperSel) helperSel.visible = vis.sel;
-    renderer.setPixelRatio(pr);
-    ajustarVistaActual();
+    restaurarVista();
   }
   try {
-    const r = await api('/api/captura', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ png_base64: url }) });
+    const r = await api('/api/captura', { method: 'POST', body: JSON.stringify({ png_base64: url }) });
     if (!r.ok) return estado('Error al capturar: ' + ((r.cuerpo && r.cuerpo.error) || r.status), true);
     estado(`Captura guardada: ${r.cuerpo.ruta} (${r.cuerpo.ancho}x${r.cuerpo.alto})`);
   } catch (e) {
@@ -641,9 +683,232 @@ async function capturar() {
   }
 }
 
+// ------------------------------------------------------------------ grabación, reproducción y exportación
+function camaraActual() {
+  return { posicion: camara.position.toArray(), objetivo: controles.target.toArray(), focal_mm: escena.camara.focal_mm };
+}
+function aplicarMuestra(m, aspecto = null) {
+  if (aspecto) camara.aspect = aspecto; // exportación: aspecto del tamaño de salida antes de fijar la focal
+  camara.position.fromArray(m.posicion);
+  camara.lookAt(new THREE.Vector3().fromArray(m.objetivo));
+  Cam.fijarFocal(camara, { ...escena.camara, focal_mm: m.focal_mm });
+}
+function restaurarCamaraPrevia(previa) {
+  Cam.aplicarCamara(camara, controles, previa);
+  actualizarLecturaCamara();
+}
+function copiaCamara() {
+  const c = JSON.parse(JSON.stringify(escena.camara));
+  Cam.leerCamara(camara, controles, c); // no modifica escena.camara
+  return c;
+}
+
+function iniciarGrabacion() {
+  if (ocupado()) return estado('Hay otra operación en curso', true);
+  grabando = new Grab.Grabadora(camaraActual);
+  $('rec').hidden = false;
+  estado('Grabando: mueva la cámara con el ratón o cambie la focal (G para detener)');
+  pintarPanelGrabacion();
+  requestAnimationFrame(bucleGrabacion);
+}
+function bucleGrabacion(t) {
+  if (!grabando) return;
+  grabando.tick(t);
+  $('rec').textContent = 'REC ' + Grab.formatoTiempo(grabando.transcurrido);
+  pedirRender();
+  if (grabando.transcurrido >= Grab.LIMITE_GRABACION_S) {
+    detenerGrabacion();
+    return estado(`Se alcanzó el límite de ${Grab.LIMITE_GRABACION_S} s: grabación detenida`, true);
+  }
+  requestAnimationFrame(bucleGrabacion);
+}
+function detenerGrabacion() {
+  if (!grabando) return;
+  const muestras = grabando.detener();
+  grabando = null;
+  $('rec').hidden = true;
+  if (muestras.length < 2) { pintarPanelGrabacion(); return estado('Grabación vacía: no se guardó', true); }
+  const tray = { id: Grab.siguienteId(escena.trayectorias), fps: fpsSalida, muestras };
+  const dur = Grab.duracion(tray);
+  if (!escena.trayectorias) escena.trayectorias = [];
+  escena.trayectorias.push(tray);
+  confirmar();
+  ultimaGrabacion = '';
+  estado(`Trayectoria ${tray.id}: ${dur.toFixed(1)} s, ${muestras.length} muestras (cambios sin guardar)`);
+}
+function alternarGrabacion() { if (grabando) detenerGrabacion(); else iniciarGrabacion(); }
+
+function reproducir(id) {
+  if (ocupado()) return;
+  const tray = (escena.trayectorias || []).find((x) => x.id === id);
+  if (!tray) return;
+  if (tray.muestras.length < 2) return estado('La trayectoria necesita al menos 2 muestras', true);
+  reproduccion = { id, t0: null, previa: copiaCamara() };
+  controles.enabled = false;
+  gizmo.enabled = false;
+  pintarPanelGrabacion();
+  requestAnimationFrame(bucleReproduccion);
+}
+function bucleReproduccion(t) {
+  if (!reproduccion) return;
+  const tray = (escena.trayectorias || []).find((x) => x.id === reproduccion.id);
+  if (!tray || tray.muestras.length < 2) return detenerReproduccion();
+  if (reproduccion.t0 === null) reproduccion.t0 = t;
+  const seg = (t - reproduccion.t0) / 1000;
+  aplicarMuestra(Grab.interpolar(tray, seg));
+  pedirRender();
+  if (seg >= Grab.duracion(tray)) return detenerReproduccion();
+  requestAnimationFrame(bucleReproduccion);
+}
+function detenerReproduccion() {
+  if (!reproduccion) return;
+  const previa = reproduccion.previa;
+  reproduccion = null;
+  controles.enabled = true;
+  gizmo.enabled = true;
+  restaurarCamaraPrevia(previa);
+  pintarPanelGrabacion();
+  pedirRender();
+}
+
+function borrarTrayectoria(id) {
+  if (ocupado()) return;
+  escena.trayectorias = (escena.trayectorias || []).filter((x) => x.id !== id);
+  if (!escena.trayectorias.length) delete escena.trayectorias;
+  confirmar();
+}
+
+// Durante la reproducción y la exportación nada puede cambiar la escena ni la cámara.
+function aplicarBloqueo() {
+  const b = !!(reproduccion || exportacion);
+  for (const id of ['izq', 'p-objeto', 'p-camara', 'p-referencia', 'p-escena']) $(id).inert = b;
+  for (const id of ['b-guardar', 'b-recargar', 'b-capturar']) $(id).disabled = b;
+  botonesHistorial();
+}
+
+function actualizarProgreso() {
+  const barra = $('prog-export'), txt = $('prog-texto');
+  if (!exportacion || !barra) return;
+  barra.max = exportacion.total;
+  barra.value = exportacion.i;
+  txt.textContent = `Exportando ${exportacion.i}/${exportacion.total}`;
+  estado(txt.textContent);
+}
+async function exportar(id) {
+  if (ocupado()) return estado('Hay otra operación en curso', true);
+  const tray = (escena.trayectorias || []).find((x) => x.id === id);
+  if (!tray) return;
+  if (!tray) return;
+  if (tray.muestras.length < 2) return estado('La trayectoria necesita al menos 2 muestras', true);
+  const { res: [w, h], cambiada } = resolucionEfectiva();
+  if (cambiada) estado(`La resolución no coincidía con el aspecto; se exporta a ${w}x${h}`, true);
+  const fps = tray.fps;
+  const total = Grab.totalFotogramas(tray, fps);
+  if (total > 3601) return estado(`La trayectoria necesita ${total} fotogramas; el máximo es 3601`, true);
+  const previa = copiaCamara();
+  exportacion = { cancelar: false, i: 0, total, id };
+  ultimoResultado = '';
+  controles.enabled = false;
+  gizmo.enabled = false;
+  pintarPanelGrabacion();
+  let sesion = null;
+  let restaurarVista = null;
+  try {
+    const ini = await api('/api/export/iniciar', { method: 'POST', body: JSON.stringify({ trayectoria: id, fps, ancho: w, alto: h, total }) });
+    if (!ini.ok) throw new Error((ini.cuerpo && ini.cuerpo.error) || `HTTP ${ini.status}`);
+    sesion = ini.cuerpo.sesion;
+    restaurarVista = prepararRenderOculto(w, h);
+    let envio = null;
+    for (let i = 0; i < total && !exportacion.cancelar; i++) {
+      aplicarMuestra(Grab.interpolar(tray, i / fps), w / h);
+      renderer.render(scene, camara);
+      const url = lienzo.toDataURL('image/png');
+      if (envio) await envio; // como máximo un envío en vuelo mientras se renderiza el siguiente
+      if (exportacion.cancelar) break;
+      envio = api('/api/export/frame', { method: 'POST', body: JSON.stringify({ sesion, indice: i, png_base64: url }) }).then((r) => {
+        if (!r.ok) throw new Error((r.cuerpo && r.cuerpo.error) || `HTTP ${r.status}`);
+      });
+      exportacion.i = i + 1;
+      actualizarProgreso();
+    }
+    if (envio) await envio;
+    if (exportacion.cancelar) {
+      await api('/api/export/cancelar', { method: 'POST', body: JSON.stringify({ sesion }) });
+      sesion = null;
+      estado('Exportación cancelada');
+    } else {
+      exportacion.codificando = true;
+      pintarPanelGrabacion();
+      estado('Codificando con FFmpeg…');
+      const fin = await api('/api/export/cerrar', { method: 'POST', body: JSON.stringify({ sesion }) });
+      if (!fin.ok) throw new Error((fin.cuerpo && fin.cuerpo.error) || `HTTP ${fin.status}`);
+      sesion = null;
+      const r = fin.cuerpo;
+const dif = [];
+      if (r.fotogramas !== total) dif.push(`fotogramas medidos ${r.fotogramas}, pedidos ${total}`);
+      if (r.fps !== fps) dif.push(`fps medidos ${r.fps}, pedidos ${fps}`);
+      if (r.ancho !== w || r.alto !== h) dif.push(`tamaño medido ${r.ancho}x${r.alto}, pedido ${w}x${h}`);
+      ultimoResultado = `${r.ruta}\n${r.fotogramas} fotogramas · ${r.fps} fps · ${r.ancho}×${r.alto} · ${r.duracion_s.toFixed(2).replace('.', ',')} s (medido con ffprobe)`
+        + (dif.length ? `\nAVISO: ${dif.join('; ')}` : '');
+      estado('Exportado: ' + ultimoResultado.replace(/\n/g, ' | '), dif.length > 0);
+    }
+  } catch (e) {
+    estado('Error al exportar: ' + e.message, true);
+    if (sesion) { try { await api('/api/export/cancelar', { method: 'POST', body: JSON.stringify({ sesion }) }); } catch (_) { /* nada */ } }
+  } finally {
+    exportacion = null;
+    if (restaurarVista) restaurarVista();
+    controles.enabled = true;
+    gizmo.enabled = true;
+    restaurarCamaraPrevia(previa);
+    pintarPanelGrabacion();
+    pedirRender();
+  }
+}
+
+function pintarPanelGrabacion() {
+  const cont = $('p-grabacion');
+  if (!cont) return;
+  aplicarBloqueo();
+  cont.replaceChildren();
+  const sel = el('select');
+  for (const f of Grab.FPS_SALIDA) sel.append(el('option', { value: String(f), textContent: `${f} fps` }));
+  sel.value = String(fpsSalida);
+  sel.disabled = ocupado();
+  sel.addEventListener('change', () => { fpsSalida = parseInt(sel.value, 10); });
+  cont.append(fila('FPS de salida', sel));
+  const b = el('button', { textContent: grabando ? 'Detener (G)' : 'Grabar (G)', disabled: !!(reproduccion || exportacion) });
+  b.addEventListener('click', alternarGrabacion);
+  cont.append(b);
+  const lista = escena.trayectorias || [];
+  if (!lista.length) cont.append(el('p', { className: 'ayuda', textContent: 'Sin trayectorias. Pulse Grabar y mueva la cámara.' }));
+  for (const t of lista) {
+    const caja = el('div', { className: 'tray' });
+    caja.append(el('div', { textContent: `${t.id} · ${Grab.duracion(t).toFixed(1)} s · ${t.muestras.length} muestras · ${t.fps} fps` }));
+    const reproduciendo = reproduccion && reproduccion.id === t.id;
+    const bR = el('button', { textContent: reproduciendo ? 'Detener' : 'Reproducir', disabled: !!(grabando || exportacion) || !!(reproduccion && !reproduciendo) || t.muestras.length < 2 });
+    bR.addEventListener('click', () => (reproduciendo ? detenerReproduccion() : reproducir(t.id)));
+    const bE = el('button', { textContent: 'Exportar', disabled: ocupado() || t.muestras.length < 2 });
+    bE.addEventListener('click', () => exportar(t.id));
+    const bB = el('button', { textContent: 'Borrar', disabled: ocupado() });
+    bB.addEventListener('click', () => borrarTrayectoria(t.id));
+    caja.append(bR, bE, bB);
+    cont.append(caja);
+  }
+  if (exportacion) {
+    cont.append(el('progress', { id: 'prog-export', max: exportacion.total, value: exportacion.i }), el('div', { id: 'prog-texto', textContent: `Exportando ${exportacion.i}/${exportacion.total}` }));
+    const c = el('button', { textContent: exportacion.codificando ? 'Codificando con FFmpeg…' : 'Cancelar', disabled: !!exportacion.codificando });
+    c.addEventListener('click', () => { exportacion.cancelar = true; });
+    cont.append(c);
+  }
+  if (ultimoResultado) cont.append(el('p', { className: 'ayuda', textContent: ultimoResultado }));
+  cont.append(el('p', { className: 'ayuda', textContent: 'La reproducción y la exportación no modifican la cámara guardada.' }));
+}
+
 // ------------------------------------------------------------------ eventos globales
 $('b-guardar').addEventListener('click', guardar);
 $('b-recargar').addEventListener('click', () => {
+  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de recargar', true);
   if (sucio && !confirm('Hay cambios sin guardar. ¿Recargar y descartarlos?')) return;
   cargar();
 });
@@ -658,7 +923,10 @@ window.addEventListener('keydown', (e) => {
   const ctrl = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
   if (ctrl && k === 's') { e.preventDefault(); return guardar(); }
+  if (exportacion) { if (k === 'escape' && !exportacion.codificando) exportacion.cancelar = true; return; }
   if (enCampo) return;
+  if (k === 'g' && !ctrl) { if (!reproduccion) alternarGrabacion(); return; }
+  if (reproduccion) { if (k === 'escape') detenerReproduccion(); return; }
   if (ctrl && k === 'z') { e.preventDefault(); return restaurar(e.shiftKey ? 1 : -1); }
   if (ctrl && k === 'y') { e.preventDefault(); return restaurar(1); }
   if (ctrl && k === 'd') { e.preventDefault(); return duplicar(); }
@@ -677,7 +945,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'p') capturar();
   pedirRender();
 });
-window.addEventListener('beforeunload', (e) => { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', (e) => { if (sucio || ocupado()) { e.preventDefault(); e.returnValue = ''; } });
 new ResizeObserver(() => ajustarVistaActual()).observe(visor);
 
 cargar();

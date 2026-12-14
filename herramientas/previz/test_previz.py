@@ -3,10 +3,12 @@ import base64
 import copy
 import http.client
 import json
+import shutil
 import struct
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -65,6 +67,18 @@ class TestEsquema(unittest.TestCase):
             bus = next(o for o in e["objetos"] if o["id"] == "bus")
             bus["hijos"][0]["color"] = "#12"
         self._rechaza(m)
+
+    def test_trayectoria_valida_e_invalida(self):
+        e = cargar_ejemplo()
+        muestra = {"t": 0, "posicion": [0, 1.6, 6], "objetivo": [0, 1.2, 0], "focal_mm": 35}
+        e["trayectorias"] = [{"id": "rec_001", "fps": 30, "muestras": [muestra, dict(muestra, t=1.5)]}]
+        self.assertEqual(esquema.validate(e), [])
+        for mutar in (lambda t: t.update(fps=60), lambda t: t.update(id="REC 1"), lambda t: t.update(muestras=t["muestras"][:1]), lambda t: t["muestras"][0].update(t=-1),
+                      lambda t: t["muestras"][0].pop("focal_mm"), lambda t: t["muestras"][0].update(posicion=[0, 0]),
+                      lambda t: t.update(extra=1), lambda t: t.pop("muestras")):
+            malo = copy.deepcopy(e)
+            mutar(malo["trayectorias"][0])
+            self.assertTrue(esquema.validate(malo))
 
     def test_bool_no_es_numero(self):
         self._rechaza(lambda e: e["camara"].update(focal_mm=True))
@@ -362,6 +376,185 @@ class TestServidor(unittest.TestCase):
         devuelto = json.loads(self.pedir("GET", "/api/escena")[1])
         self.assertEqual(devuelto["objetos"], e["objetos"])
         self.assertIn("hombro_der", devuelto["objetos"][1]["pose"])
+
+
+HAY_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
+
+
+class TestExportacion(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        (Path(self.tmp.name) / "rtvp_x").mkdir()
+        self.srv = servidor.crear_servidor(self.tmp.name, "rtvp_x", TOMA, 0)
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        self.previz = self.srv.ctx.previz
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.tmp.cleanup()
+
+    def post(self, ruta, cuerpo):
+        req = urllib.request.Request(self.base + ruta, data=json.dumps(cuerpo).encode(), method="POST",
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def iniciar(self, **kw):
+        datos = {"trayectoria": "rec_001", "fps": 30, "ancho": 64, "alto": 36, "total": 10}
+        datos.update(kw)
+        return self.post("/api/export/iniciar", datos)
+
+    def enviar(self, sid, indice, w=64, h=36):
+        png = base64.b64encode(png_minimo(w, h)).decode()
+        return self.post("/api/export/frame", {"sesion": sid, "indice": indice, "png_base64": png})
+
+    def test_parametros_invalidos(self):
+        for kw in ({"fps": 60}, {"fps": True}, {"ancho": 63}, {"alto": 35}, {"ancho": 14}, {"alto": 8}, {"ancho": 7682},
+                   {"total": 0}, {"total": 3602}, {"total": "10"}, {"trayectoria": "../x"}):
+            self.assertEqual(self.iniciar(**kw)[0], 400, kw)
+        self.assertEqual(self.iniciar(total=3601)[0], 200)
+
+    def test_sesion_invalida_o_inexistente(self):
+        for sid in ("../..", "ZZZZZZZZZZZZ", "abc", "a" * 13, "..\\..\\x", 5, None):
+            self.assertEqual(self.post("/api/export/cerrar", {"sesion": sid})[0], 400, sid)
+            self.assertEqual(self.post("/api/export/cancelar", {"sesion": sid})[0], 400, sid)
+        self.assertEqual(self.post("/api/export/cerrar", {"sesion": "0" * 12})[0], 404)
+
+    def test_segunda_exportacion_simultanea_409_y_cancelar(self):
+        s, r = self.iniciar()
+        self.assertEqual(s, 200)
+        sid = r["sesion"]
+        carpeta = self.previz / "_iteraciones" / f"export_{sid}"
+        self.assertTrue(carpeta.is_dir())
+        self.assertEqual(self.iniciar()[0], 409)
+        self.assertEqual(self.enviar(sid, 0)[0], 200)
+        self.assertTrue((carpeta / "f_00000.png").is_file())
+        self.assertEqual(self.post("/api/export/cancelar", {"sesion": sid})[0], 200)
+        self.assertFalse(carpeta.exists())
+        self.assertEqual(self.iniciar()[0], 200)  # ya se puede iniciar otra
+
+    def test_frame_invalido(self):
+        sid = self.iniciar()[1]["sesion"]
+        self.assertEqual(self.enviar(sid, 0, 32, 18)[0], 400)  # tamaño distinto
+        self.assertEqual(self.enviar(sid, 10)[0], 400)  # indice fuera de rango
+        self.assertEqual(self.enviar(sid, -1)[0], 400)
+        malo = base64.b64encode(b"no soy png").decode()
+        self.assertEqual(self.post("/api/export/frame", {"sesion": sid, "indice": 0, "png_base64": malo})[0], 400)
+
+    def test_faltan_fotogramas(self):
+        sid = self.iniciar()[1]["sesion"]
+        for i in range(10):
+            if i != 4:
+                self.assertEqual(self.enviar(sid, i)[0], 200)
+        s, r = self.post("/api/export/cerrar", {"sesion": sid})
+        self.assertEqual(s, 400)
+        self.assertEqual(r["faltan"], [4])
+        self.assertTrue((self.previz / "_iteraciones" / f"export_{sid}").is_dir())  # no se borra
+
+    @unittest.skipUnless(HAY_FFMPEG, "ffmpeg/ffprobe no están en el PATH")
+    def test_exportacion_completa_y_numeracion(self):
+        for esperado in ("rec_001", "rec_002"):
+            sid = self.iniciar()[1]["sesion"]
+            for i in range(10):
+                self.assertEqual(self.enviar(sid, i)[0], 200)
+            s, r = self.post("/api/export/cerrar", {"sesion": sid})
+            self.assertEqual(s, 200, r)
+            self.assertTrue(r["ruta"].endswith(f"{esperado}.mp4"))
+            self.assertEqual((r["ancho"], r["alto"], r["fps"], r["fotogramas"]), (64, 36, 30, 10))  # medidos por ffprobe
+            self.assertAlmostEqual(r["duracion_s"], 10 / 30, places=2)
+            mp4 = self.previz / "videos" / f"{esperado}.mp4"
+            meta = json.loads((self.previz / "videos" / f"{esperado}.json").read_text(encoding="utf-8"))
+            self.assertTrue(mp4.is_file())
+            self.assertEqual(meta["fotogramas"], 10)
+            self.assertEqual(meta["resolucion"], [64, 36])
+            self.assertEqual(meta["ffprobe"]["streams"][0]["r_frame_rate"], "30/1")
+            self.assertEqual(meta["ffprobe"]["streams"][0]["nb_read_frames"], "10")
+            self.assertAlmostEqual(meta["duracion_s"], 10 / 30, places=2)
+            flujo = meta["ffprobe"]["streams"][0]
+            self.assertEqual((flujo.get("color_space"), flujo.get("color_range"), flujo.get("color_primaries")),
+                             ("bt709", "tv", "bt709"))
+            self.assertFalse((self.previz / "_iteraciones" / f"export_{sid}").exists())
+
+    def llenar(self, sid, n=10):
+        for i in range(n):
+            self.assertEqual(self.enviar(sid, i)[0], 200)
+
+    def test_sesion_caduca_sin_fotogramas(self):
+        ctx = self.srv.ctx
+        ahora = [1000.0]
+        ctx.reloj = lambda: ahora[0]
+        sid = self.iniciar()[1]["sesion"]
+        carpeta = self.previz / "_iteraciones" / f"export_{sid}"
+        ahora[0] += 59
+        self.assertEqual(self.enviar(sid, 0)[0], 200)  # un fotograma reinicia el plazo
+        ahora[0] += 59
+        self.assertEqual(self.enviar(sid, 1)[0], 200)
+        ahora[0] += 61
+        self.assertEqual(self.enviar(sid, 2)[0], 404)
+        self.assertFalse(carpeta.exists())
+        self.assertEqual(self.iniciar()[0], 200)  # la sesión quedó libre
+
+    def test_iniciar_libera_sesion_caducada(self):
+        ctx = self.srv.ctx
+        ahora = [0.0]
+        ctx.reloj = lambda: ahora[0]
+        sid = self.iniciar()[1]["sesion"]
+        self.assertEqual(self.iniciar()[0], 409)
+        ahora[0] += 61
+        s, r = self.iniciar()
+        self.assertEqual(s, 200)
+        self.assertNotEqual(r["sesion"], sid)
+        self.assertFalse((self.previz / "_iteraciones" / f"export_{sid}").exists())
+
+    def test_limpieza_de_huerfanas_al_arrancar(self):
+        huerfana = self.previz / "_iteraciones" / "export_aaaaaaaaaaaa"
+        huerfana.mkdir()
+        (huerfana / "f_00000.png").write_bytes(png_minimo())
+        otro = self.previz / "_iteraciones" / "escena_20200101_000000.json"
+        otro.write_text("{}", encoding="utf-8")
+        srv2 = servidor.crear_servidor(self.tmp.name, "rtvp_x", TOMA, 0)
+        srv2.server_close()
+        self.assertFalse(huerfana.exists())
+        self.assertTrue(otro.exists())  # solo se borran las carpetas export_*
+
+    def test_fallo_de_ffmpeg_limpia_todo(self):
+        self.srv.ctx.ffmpeg = str(Path(self.tmp.name) / "no_existe" / "ffmpeg.exe")
+        self.srv.ctx.ffprobe = self.srv.ctx.ffprobe or "ffprobe"
+        sid = self.iniciar()[1]["sesion"]
+        self.llenar(sid)
+        s, r = self.post("/api/export/cerrar", {"sesion": sid})
+        self.assertEqual(s, 500, r)
+        self.assertIn("ffmpeg", r["error"])
+        self.assertEqual(list((self.previz / "videos").iterdir()), [])  # sin mp4 ni json parciales
+        self.assertFalse((self.previz / "_iteraciones" / f"export_{sid}").exists())
+        self.assertEqual(self.iniciar()[0], 200)  # sesión liberada
+
+    @unittest.skipUnless(HAY_FFMPEG, "ffmpeg/ffprobe no están en el PATH")
+    def test_ffprobe_roto_borra_el_mp4(self):
+        self.srv.ctx.ffprobe = str(Path(self.tmp.name) / "no_existe" / "ffprobe.exe")
+        sid = self.iniciar()[1]["sesion"]
+        self.llenar(sid)
+        s, r = self.post("/api/export/cerrar", {"sesion": sid})
+        self.assertEqual(s, 500, r)
+        self.assertEqual(list((self.previz / "videos").iterdir()), [])
+        self.assertFalse((self.previz / "_iteraciones" / f"export_{sid}").exists())
+        self.assertEqual(self.iniciar()[0], 200)
+
+    def test_trayectorias_ida_y_vuelta_por_put_get(self):
+        e = cargar_ejemplo()
+        muestras = [{"t": i / 30, "posicion": [i * 0.1234, 1.6, 6], "objetivo": [0, 1.2, 0], "focal_mm": 20 + i} for i in range(5)]
+        muestras = [dict(m, t=round(m["t"], 4), posicion=[round(v, 4) for v in m["posicion"]]) for m in muestras]
+        e["trayectorias"] = [{"id": "rec_001", "fps": 30, "muestras": muestras}]
+        req = urllib.request.Request(self.base + "/api/escena", data=json.dumps(e).encode(), method="PUT",
+                                     headers={"Content-Type": "application/json"})
+        self.assertEqual(urllib.request.urlopen(req).status, 200)
+        with urllib.request.urlopen(self.base + "/api/escena") as r:
+            self.assertEqual(json.loads(r.read())["trayectorias"], e["trayectorias"])
 
 
 if __name__ == "__main__":
