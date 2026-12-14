@@ -22,6 +22,10 @@ de entregar).
 - [ ] El estilo (su ADN) está aplicado de forma consistente.
 - [ ] Cada prompt es autocontenido e incluye los 18 elementos obligatorios.
 - [ ] Hay restricciones contra duplicados, variaciones y mezcla de activos.
+- [ ] Ningún prompt incluye marcas comerciales de cámaras, lentes ni productos protegidos.
+- [ ] Si ya hay imágenes generadas, pasaron revisión visual (media ≥ 3,5 en 5 ejes, sin eje < 3 y
+      sin defectos anti-«slop»: piel plástica, dedos extra, texto deformado o *teal-orange* fuera
+      de estilo).
 - [ ] No hay duplicación innecesaria entre hojas.
 - [ ] El registro de referencias está en estado `PROMPT_LISTO` y no afirma que haya imágenes
       generadas.
@@ -41,6 +45,9 @@ de entregar).
       establecida».
 - [ ] Es compatible con el modelo elegido: longitud, formato temporal y número de referencias.
 - [ ] Las restricciones de la sección K son relevantes para el clip.
+- [ ] Los planos detalle (*insert shots*) no arrastran etiquetas de personaje completo innecesarias,
+      los cierres de acción contemplan una pausa breve (`hold`) y las transiciones en clips > 5 s
+      concentran el cambio en una ventana de ~3 s.
 
 ## 3. Validación global (Etapa 3)
 

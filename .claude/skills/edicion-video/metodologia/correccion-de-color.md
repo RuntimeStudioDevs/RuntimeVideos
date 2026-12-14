@@ -47,7 +47,9 @@ Haz ajustes mínimos y medibles:
 - Herramientas posibles:
   - `colorbalance` por rangos (sombras, medios y luces).
   - `curves`.
-  - `lut3d=file=...`, si el usuario aporta un LUT.
+  - `lut3d=file=...`, usando un LUT aportado por el usuario o uno de la biblioteca base Apache-2.0
+    en `.claude/skills/edicion-video/assets/luts/` (ver `assets/luts/README.md`). Aplica como
+    máximo **1 LUT por secuencia** y controla la intensidad por mezcla.
   - Grano con `noise=alls=4:allf=t`, solo si el estilo lo pide.
 - **No apliques el mismo filtro a todos los clips sin más.** Si un clip ya tiene el aspecto del
   estilo, no lo empujes más allá.

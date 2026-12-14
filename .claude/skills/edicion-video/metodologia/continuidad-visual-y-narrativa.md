@@ -42,6 +42,21 @@ Compara el **último fotograma** de N con el **primer fotograma** de N+1, junto 
 - Tipo de transición previsto (`CONTINUOUS`, `TIME_ELAPSED`, etc.): un salto es válido solo si
   la transición lo contempla.
 
+### 2.1 Rigor de auditoría en las uniones
+Adaptado de `continuity-check` (`zerofield-continuity-check.md`, `mojomast/open-higgsfield-skills`,
+MIT; revisado el 2026-12-14):
+
+- **Niveles de certeza:** marca cada posible ruptura como `CONFIRMADO` (evidencia clara en ambos
+  fotogramas), `PROBABLE` (indicio fuerte) o `REVISAR` (duda por desenfoque o ángulo). Ante duda,
+  nunca declares una ruptura como confirmada.
+- **Cobertura cerrada:** al cerrar la revisión de uniones debe cumplirse
+  `uniones_revisadas + uniones_no_revisadas_con_motivo = total_uniones`.
+- **Prioridad de inspección:** revisa con especial rigor las uniones que incluyan primeros planos
+  frontales y cambios de expresión o mirada, donde los saltos de continuidad se notan primero.
+- **Invalidación en cascada (`stale`):** si un clip se reemplaza, reordena o recorta en un extremo,
+  las uniones adyacentes (`N-1 → N` y `N → N+1`) pasan automáticamente a estado `stale` y deben
+  re-verificarse antes de exportar.
+
 ## 3. Qué hacer con cada problema
 
 | Problema | Opciones de edición (de menos a más invasiva) | Fuera del alcance de la edición |

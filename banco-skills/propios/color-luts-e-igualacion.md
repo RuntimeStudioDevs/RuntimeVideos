@@ -7,15 +7,18 @@
 
 - **Cubre:**
   - igualar medidas de color entre clips de una misma escena;
-  - aplicar LUTs aportados por el usuario con una intensidad controlada.
-- **No cubre:** crear LUTs ni descargarlos.
+  - aplicar LUTs con intensidad controlada (biblioteca base Apache-2.0 en
+    `.claude/skills/edicion-video/assets/luts/` o LUTs `.cube` aportados por el usuario).
+- **No cubre:** crear LUTs propios ni descargar paquetes externos sin autorización.
 
 ## Entradas obligatorias
 
 1. Los clips normalizados en `06_edicion/trabajo/` (nunca los originales).
 2. Los grupos de escena del plan de edición.
-3. LUTs (opcional): archivos `.cube` **aportados por el usuario**, con su licencia. No se
-   descargan LUTs sin autorización.
+3. LUTs (opcional): archivos `.cube` de la biblioteca base en
+   `.claude/skills/edicion-video/assets/luts/` (7 looks 33³ Rec.709/sRGB, licencia Apache-2.0,
+   origen `Trenchplanet/mogfield` vía `mojomast/open-higgsfield-skills`) o aportados por el
+   usuario con su licencia. No se descargan otros LUTs sin autorización.
 
 ## Procedimiento
 
@@ -34,8 +37,9 @@
    - `SATAVG` ± 10 %.
 
    Tras **3 iteraciones** sin alcanzarla, se acepta como `WARNING` y se anota.
-4. **LUT creativo** (solo si el usuario lo aporta), después de la igualación técnica. Intensidad
-   por mezcla:
+4. **LUT creativo** (opcional, de `assets/luts/` o aportado por el usuario), después de la
+   igualación técnica. Regla práctica: **máximo 1 LUT por secuencia** para mantener coherencia.
+   Intensidad por mezcla:
 
    ```
    -filter_complex "[0:v]format=gbrp,split[a][b];[b]lut3d=file=06_edicion/luts/look.cube:interp=tetrahedral[l];[a][l]blend=all_mode=normal:all_opacity=0.6,format=yuv420p[v]"

@@ -86,3 +86,23 @@ Todo se describe **en abstracto**: es la fórmula para crear historias similares
 de la obra. Nada de trama, personajes, nombres ni diálogos de la referencia. La fórmula pasa a la
 sección «15. Fórmula narrativa» del estilo ([conversion-a-estilo.md](conversion-a-estilo.md)) y
 la usa `desarrollo-historias` como punto de partida.
+
+## 8. Ingeniería inversa rápida de un efecto o transición (3 fotogramas)
+
+Cuando el usuario quiera recrear un **efecto visual o transición puntual** (sin analizar un video
+largo entero), se puede aplicar el método de 3 fotogramas (adaptado de `effect-recipe-read` /
+`marciano71/forkfield` en `mojomast/open-higgsfield-skills`, MIT; revisado el 2026-12-14):
+
+1. Extrae una tira horizontal `INICIO | MEDIO | FIN` del tramo del efecto con FFmpeg:
+
+   ```powershell
+   ffmpeg -v error -ss <t_inicio> -to <t_fin> -i "<video>" `
+     -vf "fps=3/<duracion_tramo>,scale=512:-2,tile=3x1" -frames:v 1 "efecto_3frames.jpg"
+   ```
+
+2. Abre `efecto_3frames.jpg` (con el motor elegido: Claude, Gemini o Groq) y separa lo observado
+   `[OBS]` de lo inferido `[INF]` en dos salidas concretas listas para `generacion-prompts`:
+   - **`endframe_prompt`:** qué cambia exactamente entre el fotograma inicial y el final (estado de
+     llegada, luz, encuadre y elementos persistentes).
+   - **`motion_prompt`:** cómo ocurre la transformación en el fotograma intermedio (velocidad,
+     dirección de cámara, partículas, *blur* o deformación) y qué permanece estático.

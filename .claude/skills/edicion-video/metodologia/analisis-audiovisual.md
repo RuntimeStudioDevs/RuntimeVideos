@@ -83,6 +83,14 @@ Las medidas sirven para **comparar clips entre sí** en la corrección de color
 Cada hallazgo indica su tramo (inicio y fin), su gravedad (`CRITICAL`, `MAJOR` o `MINOR`), una
 descripción y la **evidencia**: el fotograma o la medida que lo respalda.
 
+### 4.1 Apoyo cuantitativo para `matches_prompt` y anti-«slop»
+Para reducir subjetividad al decidir `MATCH` / `PARTIAL` / `MISMATCH` en clips dudosos (adaptado
+de `still-qa` en `mojomast/open-higgsfield-skills`, MIT), puntúa 1–5 los cinco ejes: **prompt**,
+**identidad**, **artefactos**, **composición** y **estilo**. Un clip con media < 3,5 o cualquier
+eje < 3 no se considera `MATCH`. Vigila en especial defectos «slop»: piel plástica, dedos extra,
+texto deformado, rostros repetidos en multitudes, encuadre rígido siempre centrado o dominante
+*teal-orange* ajena al estilo.
+
 ## 5. Audio original de cada clip
 
 Para cada clip con pista de audio, registra en `analisis_audio/audio_original.json`:

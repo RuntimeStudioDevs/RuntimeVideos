@@ -76,3 +76,46 @@ sola imagen de 24 celdas:
 - **Trazabilidad:** cada ejecución añade una entrada en `04_referencias/generacion_log.json` o
   `05_videos/generacion_log.json` con proveedor, modelo, archivo, dimensiones/duración medidas
   (`MED`), fecha ISO-8601 y marca `"ai_generated": true`. Nunca incluye claves API.
+
+---
+
+## 4. Control de calidad, topes de reintentos y escalera de arreglo
+
+Antes de aprobar una imagen de referencia o pasar de fase, y antes de reintentar una generación de
+pago, aplica estos controles (adaptados de `mojomast/open-higgsfield-skills`: `still-qa`,
+`image-edit` y `video-director/references/quality-playbook.md`, MIT; revisado el 2026-12-14):
+
+### 4.1 Topes duros de presupuesto y reintentos
+- Define con el usuario un tope máximo por activo/clip (recomendado por defecto: **≤ 3 intentos**
+  por imagen de referencia o clip) y un tope global de renders por tanda cuando el proveedor sea de
+  pago.
+- Al alcanzar el tope, **detente explícitamente** (`cap_hit`), registra los intentos realizados
+  (prompt/ajuste, semilla si aplica, puntuación y archivo) en `generacion_log.json` y pide decisión
+  al usuario antes de gastar más créditos.
+- **Primero los stills, luego el video:** nunca lances generación de video sobre una imagen clave
+  que no haya pasado el control visual abajo.
+
+### 4.2 Rúbrica cuantitativa de stills (escala 1–5)
+Evalúa cada imagen generada abriéndola visualmente en 5 ejes:
+
+| Eje | Qué comprueba |
+| --- | --- |
+| Fidelidad al prompt | Sujeto, acción, entorno y cantidades coinciden con la ficha |
+| Identidad | Rostro, vestuario, proporciones o vehículo coinciden con las referencias previas |
+| Artefactos | Ausencia de deformaciones anatómicas, texto corrupto o fusiones |
+| Composición | Encuadre, jerarquía visual y zonas seguras (9:16 si aplica) |
+| Estilo | Respeto al ADN de color, luz y textura de `estilo_seleccionado.json` |
+
+- **Criterio de aprobación:** media **≥ 3,5** y **ningún eje < 3**.
+- **Lista anti-«slop» (descarta o corrige si aparece):** piel cérea o plástica, dedos/extremidades
+  extra, texto deformado, rostros repetidos en multitudes, sujeto clavado siempre en el centro sin
+  intención, nitidez HDR artificial o dominante *teal-orange* genérica que ignora el estilo.
+
+### 4.3 Escalera de arreglo más barata (en vez de regenerar a ciegas)
+- **Fallo de identidad:** corrige con edición guiada por referencia (o ajusta el ancla canónica).
+- **Fallo de composición o encuadre:** ajusta el prompt (añade restricción concreta) antes de
+  reintentar.
+- **Artefacto puntual con buena composición:** cambia solo la semilla (`seed+1`) o haz **1 cambio
+  por pasada** declarando explícitamente qué elementos NO deben cambiar, y vuelve a evaluar contra
+  la referencia.
+- **Cambio de iluminación:** corrige la luz en el fotograma clave antes de pasar a imagen-a-video.

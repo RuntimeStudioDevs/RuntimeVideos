@@ -16,7 +16,7 @@ propia · 🟡 cubierto en parte (qué falta) · ⬜ abierto.
 | 8 | Videoclip guiado por la letra y la estructura | 🔴 | ✅ | [videoclip-guiado-por-cancion.md](propios/videoclip-guiado-por-cancion.md) |
 | 9 | Voz en off y TTS local | 🟠 | ✅ | [voz-en-off.md](propios/voz-en-off.md). Piper con la voz `es_MX-claude-high` instalado en `.venv/` |
 | 10 | Diseño sonoro con recetas | 🟠 | 🟡 | [diseno-sonoro.md](propios/diseno-sonoro.md). Falta: una biblioteca de efectos con licencia libre aportada por ti |
-| 11 | LUTs libres e igualación de color | 🟠 | 🟡 | [color-luts-e-igualacion.md](propios/color-luts-e-igualacion.md). Falta: LUTs `.cube` con licencia, aportados por ti |
+| 11 | LUTs libres e igualación de color | 🟠 | ✅ | [color-luts-e-igualacion.md](propios/color-luts-e-igualacion.md). Biblioteca base de 7 LUTs `.cube` Apache-2.0 (`Trenchplanet/mogfield` vía `open-higgsfield-skills`) en `.claude/skills/edicion-video/assets/luts/` |
 | 12 | Mejora local (interpolación, escalado, estabilización) | 🟠 | ✅ | [mejora-local-de-clips.md](propios/mejora-local-de-clips.md) con FFmpeg. Herramientas de IA (RIFE, Real-ESRGAN): solo con autorización |
 | 13 | Exportar a editores profesionales | 🟢 | ✅ | [exportar-a-editores.md](propios/exportar-a-editores.md) (EDL). OTIO requiere instalar `opentimelineio` |
 | 14 | Storyboard y desglose en clips | 🔴 | ✅ | [storyboard-y-desglose-en-clips.md](propios/storyboard-y-desglose-en-clips.md) |

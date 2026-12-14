@@ -112,6 +112,24 @@ Reglas:
   como descripción de la escena. Igual en imagen a imagen: describe solo el cambio. Fuente:
   práctica documentada por Higgsfield (`higgsfield-ai/skills`,
   `higgsfield-generate/references/prompt-engineering.md`, MIT; revisado el 2026-12-10).
+- **Reglas de oficio para evitar artefactos frecuentes** (adaptadas de
+  `mojomast/open-higgsfield-skills`: `shot-planning/references/zerofield-shot-beats.md` y
+  `shot-transitions/references/seam-presets.py.txt`, MIT; revisado el 2026-12-14):
+  - **Sin marcas de cámara ni lentes:** no escribas marcas comerciales de cámaras u ópticas en el
+    prompt (pueden imprimirse como logos sobre objetos); usa la distancia focal en mm y el lenguaje
+    de cámara.
+  - **Planos detalle (*insert shots*) sin etiqueta de personaje:** cuando solo se vea una mano, un
+    objeto o una manga, vincula únicamente la locación/objeto y describe la parte visible; etiquetar
+    al personaje completo induce al modelo a dibujar una segunda figura.
+  - **Terminar en pausa (`hold`):** cierra la acción del clip dejando un breve reposo al final en
+    vez de cortar a mitad de un gesto brusco, para evitar movimientos erráticos en los últimos
+    fotogramas.
+  - **Transiciones en clips > 5 s:** si el clip usa primer y último fotograma (FLF2V) para pasar de
+    un plano A a uno B, concentra el cambio en una **ventana central de ~3 s** (reposo breve al
+    inicio y al final) para evitar que el modelo estire un *morph* artificial durante todo el clip.
+  - **De fallo de QA a restricción en el prompt:** si un clip previo falló en revisión visual,
+    traduce el defecto a una restricción concreta en la sección K (p. ej. `"One person only"`,
+    `"Steady exposure"`) antes de reintentar, en lugar de cambiar solo la semilla.
 
 ### Paso 6 — Registro de continuidad
 Llena [registro-de-continuidad.md](../../plantillas/registro-de-continuidad.md) clip por clip y

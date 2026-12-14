@@ -77,7 +77,8 @@
    - Letras: un verso por subtítulo; si supera el límite, divídelo por la mitad en un punto de
      sentido.
 4. **Archivos:**
-   - `06_edicion/subtitulos/subs.srt` (entrega);
+   - `06_edicion/subtitulos/subs.srt` (entrega *sidecar* obligatoria, incluso cuando los subtítulos
+     se queman en el video);
    - `subs.ass`, solo si hace falta un estilo avanzado.
 5. **Estilo** (por defecto, salvo que el ADN del estilo diga otra cosa):
    - fuente sans legible;
@@ -98,7 +99,9 @@
    ```
 
    `FontSize` y `MarginV` se miden en la resolución de referencia del script de subtítulos
-   (`original_size`/`PlayResY`). Ajústalos a la vista previa, no a ojo.
+   (`original_size`/`PlayResY`). Ajústalos a la vista previa, no a ojo. En exportaciones directas a
+   MP4 (H.264), añade siempre `-profile:v high -pix_fmt yuv420p -movflags +faststart` para evitar
+   reproducción rota en navegadores o mensajería.
 
 ## Reglas duras
 

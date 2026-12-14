@@ -23,7 +23,7 @@ registran en `06_edicion/exportaciones.json`
 | ID | Área | Control | Criterio |
 | --- | --- | --- | --- |
 | TECH_01 | Técnica | El archivo se decodifica sin errores | `ffmpeg -v error -f null -` sin salida |
-| TECH_02 | Técnica | Formato de salida | Resolución, FPS, aspecto, códecs y `pix_fmt` iguales a `output` |
+| TECH_02 | Técnica | Formato de salida (web-safe) | Resolución, FPS, aspecto, códecs y perfil web-safe en H.264 (`-pix_fmt yuv420p -profile:v high -movflags +faststart`) iguales a `output` |
 | TECH_03 | Técnica | Duración | Igual a la de `timeline.json` ± 1 fotograma |
 | TECH_04 | Técnica | Sin fotogramas negros ni congelados no planificados | `blackdetect` y `freezedetect` solo en tramos intencionales |
 | AUD_01 | Audio | Sonoridad | Objetivo ± 1 LU; pico verdadero ≤ límite |
@@ -56,6 +56,13 @@ Resultado de cada control: `PASS`, `WARNING` (desviación menor declarada) o `FA
    línea de tiempo, motor, especificaciones medidas, controles y estado `QC_PASSED`. Pasa a
    `APPROVED` si el usuario lo aprueba.
 5. Si había un final anterior, márcalo como `SUPERSEDED` (no lo borres).
+6. **Entregables acompañantes y reencuadre:**
+   - Si el video lleva subtítulos quemados, entrega siempre el archivo `.srt` *sidecar* junto al
+     video final (`film-assembly` / `subtitles-captions`, `mojomast/open-higgsfield-skills`, MIT).
+   - Al adaptar aspecto (p. ej. 16:9 → 9:16), recorta solo si el sujeto principal y los textos
+     quedan íntegros dentro de la zona segura; si el recorte amputa acción o encuadre clave, indica
+     al usuario que conviene extender (*outpaint*) o regenerar el fotograma clave con el aspecto
+     objetivo.
 
 ## 5. Informe de edición
 

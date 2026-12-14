@@ -55,6 +55,14 @@ Si el modelo de video admite una imagen de primer fotograma, es posible usar el 
 fotograma del clip N como inicio de N+1. Es una opción que conviene mencionar al usuario, no un
 paso que ejecutes tú. El prompt de N+1 sigue siendo autocontenido aunque se use.
 
+- **Iluminación coherente antes de animar:** si el fotograma clave de inicio o fin necesita un
+  ajuste de luz respecto al plano vecino, corrige la iluminación en el still **antes** de lanzar el
+  modelo de video; igualar ambos extremos al mismo esquema de luz evita saltos de exposición en el
+  corte.
+- **Transiciones en clips largos (> 5 s):** cuando se usen primer y último fotograma para una
+  transición A → B, concentra el cambio en una ventana central de ~3 s con breve reposo en ambos
+  extremos (`seam-presets.py.txt`, `mojomast/open-higgsfield-skills`, MIT).
+
 ## 4. Reglas de cambio de estado
 
 - Un objeto movido necesita una acción descrita (quién, desde dónde, hasta dónde).
