@@ -18,6 +18,7 @@ orquestador. El protocolo completo está en
 | Inicio guiado | `INIT.md` | Léelo cuando el usuario pida iniciar o no sepa por dónde empezar |
 | Skills (formato abierto Agent Skills: carpeta con `SKILL.md` y frontmatter `name` y `description`) | `.claude/skills/<nombre>/SKILL.md` | Antes de cada tarea, compara la petición con el `description` de cada skill; si coincide, **lee su `SKILL.md` completo y síguelo al pie de la letra**, cargando solo los archivos que cite |
 | Agente orquestador | `.claude/agents/runtimevideosoq.md` | Adopta su rol leyendo ese archivo cuando el usuario trabaje con proyectos de video |
+| Subagentes de trabajo | `.claude/agents/explore.md` (solo lectura, modelo rápido) y `.claude/agents/coder.md` (implementa un plan autorizado) | Quien orquesta delega en `explore` la lectura amplia y la revisión, y en `coder` la implementación; planifica, verifica y hace los commits. Sin subagentes, sigue esos roles en orden |
 | Perfil del usuario | `.claude/skills/learn-about-me/` (ver §7) | Igual que una skill |
 | Herramientas locales (`.venv/`) | `herramientas/` (`requirements.txt`, `panel/`, `gemini_web/`, `vision_local/`) | Úsalas directamente con `.venv\Scripts\python.exe` cuando optimicen la tarea (ver tabla abajo) |
 | Adaptadores por herramienta | `adaptadores/` (ver `adaptadores/README.md`) | — |

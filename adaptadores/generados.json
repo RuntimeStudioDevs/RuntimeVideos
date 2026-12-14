@@ -1,4 +1,6 @@
 {
+  ".agents/agents/coder.md": "0c4676d6a53dcc1960cfa312ef21935d9f6764f10ef1df6ba57a6272d7fa283f",
+  ".agents/agents/explore.md": "346875c86d52252b190caf5469432d6c912c9117b24e9e4ceaf33daaf5a36691",
   ".agents/agents/runtimevideosoq.md": "759e83b537283613d9e42784687cfc87f817a4da98a4e849513350412ef30827",
   ".agents/skills/analisis-visual/SKILL.md": "9d0677b7efc6bd7df5ce1626b96e096837b6cd174894b0b31d26a60155a5f0d9",
   ".agents/skills/desarrollo-historias/SKILL.md": "12afccbe82fe5dc941653bfca5be9c57039d3318291733ebc41363a17ada0fd1",
@@ -10,12 +12,20 @@
   ".agents/skills/runtimevideosoq/SKILL.md": "546df06ec728426377544ff9a87845d7a98c4cba281e19de09dc8677adc1d865",
   ".aider.conf.yml": "362b0d9e0e62b54e4f363bd35d50d006a3df3da34d13b7af054a6841a69fdd65",
   ".claude/settings.json": "965bf8f4b88d6313e393aa60802d4f60265755eb309c632f99fda5aa69256b02",
+  ".codex/agents/coder.toml": "3680a2c680da40d254610aaa17e2a5e5539444d286e100576c5daf79be3fd424",
+  ".codex/agents/explore.toml": "9b2b9d8e5b1cb00d0c9ebe37b19e0f96b8333b6b27cfa84d48f24e65adc059a7",
   ".codex/agents/runtimevideosoq.toml": "a682da79ae426dd772c07b9a96976ecc0c8abd7aeb36584b0dba3eee26cc4f43",
   ".codex/rules/runtimevideos.rules": "6adb7c6d887d24af8700ce3e016300717f18906f104fbf592b206c521b85949c",
+  ".gemini/agents/coder.md": "0c4676d6a53dcc1960cfa312ef21935d9f6764f10ef1df6ba57a6272d7fa283f",
+  ".gemini/agents/explore.md": "346875c86d52252b190caf5469432d6c912c9117b24e9e4ceaf33daaf5a36691",
   ".gemini/agents/runtimevideosoq.md": "759e83b537283613d9e42784687cfc87f817a4da98a4e849513350412ef30827",
   ".gemini/settings.json": "7b8b6ffcbc620569ad9c0df7dc278d3e41c5dafb9065a8578827241defd4e886",
+  ".github/agents/coder.agent.md": "0c4676d6a53dcc1960cfa312ef21935d9f6764f10ef1df6ba57a6272d7fa283f",
+  ".github/agents/explore.agent.md": "346875c86d52252b190caf5469432d6c912c9117b24e9e4ceaf33daaf5a36691",
   ".github/agents/runtimevideosoq.agent.md": "759e83b537283613d9e42784687cfc87f817a4da98a4e849513350412ef30827",
+  ".opencode/agents/coder.md": "3f6b7e3fb7b1d718620deb96f2c53ef098fbcca893333b6c0aea37aee4940613",
+  ".opencode/agents/explore.md": "42b0d05062f3f2dc1a771494b7671b0265112a77b46802ca56c2f235020a514f",
   ".opencode/agents/runtimevideosoq.md": "825c315ae47adb21eb711bf791b32366055e553109e7ae8f2ada514260ef3fad",
   ".qwen/settings.json": "7b8b6ffcbc620569ad9c0df7dc278d3e41c5dafb9065a8578827241defd4e886",
-  "CLAUDE.md": "b0eb18c02d34aac4fe01508e051bd53d82c967494e9c5534460ad68a7ce44d79"
+  "CLAUDE.md": "9cbe9d6616e740ab6ae8ef80f1881b6633911a1c3b993a3d05b3aebbf8ff9459"
 }

@@ -61,6 +61,7 @@ con tu modelo de video.
 | --- | --- | --- |
 | **RuntimeVideosOq** (skill) | `.claude/skills/runtimevideosoq/` | Orquestador central: crea y retoma proyectos, controla fases y dependencias, persiste el estado y valida |
 | **RuntimeVideosOq** (agente) | `.claude/agents/runtimevideosoq.md` | Agente del proyecto que ejecuta la skill orquestadora |
+| `explore` y `coder` (subagentes) | `.claude/agents/explore.md`, `.claude/agents/coder.md` | `explore` lee y revisa sin modificar nada (modelo rápido); `coder` implementa un plan ya autorizado, sin commits |
 | `analisis-visual` | `.claude/skills/analisis-visual/` | Fase 0 opcional: analiza una o varias imágenes y videos de referencia (estilo, cortes, música, letras, texto en pantalla e historia) con una ficha común de escalas fijas, con el motor que elijas en cada análisis (Claude, Gemini manual, Gemini API o Groq API); entrega recetas para recrearlo y puede guardarlo como estilo nuevo con su fórmula narrativa |
 | `desarrollo-historias` | `.claude/skills/desarrollo-historias/` | Convierte una idea en una historia completamente especificada mediante una entrevista creativa |
 | `estilos` | `.claude/skills/estilos/` | Biblioteca de estilos visuales: `estilo_01` (surrealismo navideño nocturno), `estilo_02` (Navidad cinematográfica de los 90) y `estilo_03` (found footage urbano de criatura colosal) |
@@ -80,7 +81,7 @@ RuntimeVideos/
 ├── .agents/ .gemini/ .codex/ .opencode/ .github/   ← adaptadores generados (no editar)
 ├── .claude/
 │   ├── skills/              ← skills del proyecto (orquestador, 5 especialistas y learn-about-me)
-│   └── agents/              ← agente runtimevideosoq
+│   └── agents/              ← agente runtimevideosoq y subagentes explore y coder
 ├── banco-skills/            ← conocimiento de apoyo: guías propias y referencias de terceros
 │   ├── MAPA.md              ← qué leer, cuándo y para qué skill
 │   └── propios/             ← guías verificadas (límites de modelos, subtítulos, audio, color…)
@@ -134,8 +135,8 @@ El orquestador consulta [`banco-skills/MAPA.md`](banco-skills/MAPA.md) antes de 
 
 ## Funciona con cualquier IA
 
-Las reglas viven en [`AGENTS.md`](AGENTS.md); las skills, en `.claude/skills/`, y el agente
-orquestador, en `.claude/agents/`. Un generador crea los adaptadores de cada herramienta:
+Las reglas viven en [`AGENTS.md`](AGENTS.md); las skills, en `.claude/skills/`, y los agentes
+(orquestador y subagentes `explore` y `coder`), en `.claude/agents/`. Un generador crea los adaptadores de cada herramienta:
 
 | Nivel 1 (adaptador completo) | Nivel 2 (`AGENTS.md` + `.agents/skills/`) |
 | --- | --- |

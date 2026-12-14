@@ -8,6 +8,6 @@ Las reglas del proyecto están en `AGENTS.md` (fuente única para todas las IA) 
 
 ## Notas propias de Claude Code
 
-- Skills nativas: `.claude/skills/` (fuente canónica). Agente: `.claude/agents/runtimevideosoq.md`.
+- Skills nativas: `.claude/skills/` (fuente canónica). Agentes: `.claude/agents/` (`runtimevideosoq`, `explore` con Haiku para leer y `coder` con Sonnet para implementar).
 - Permisos del proyecto: `.claude/settings.json` (generado desde `adaptadores/permisos.json`).
 - Las copias de `.agents/skills/`, `.gemini/`, `.codex/`, `.opencode/` y `.github/` son para otras herramientas: no las edites.
