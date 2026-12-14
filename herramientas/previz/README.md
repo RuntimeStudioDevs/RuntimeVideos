@@ -144,6 +144,13 @@ mensaje claro). La interpolación es lineal entre muestras.
 
 Ratón: izquierdo orbita, derecho desplaza, rueda acerca o aleja.
 
+## Ideas futuras (aprobadas por el usuario, para después de tener la base estable)
+
+- **Modo inmersivo en primera persona para grabar** (propuesto el 2026-12-13): el usuario «es» la
+  cámara y se mueve como en un videojuego, con W/A/S/D para desplazarse y el ratón para mirar
+  (puntero bloqueado), y graba el recorrido como una trayectoria más (`trayectorias[]`), que se
+  exporta igual que las de la órbita. Sin implementar: no forma parte de las etapas E1–E4.
+
 ## Limitaciones
 
 - El tipo `modelo` se muestra como un marcador gris translúcido y se conserva intacto al guardar; la
