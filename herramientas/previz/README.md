@@ -188,8 +188,16 @@ usuario: se mueve como en un videojuego y se graba el recorrido como una trayect
   pantalla no altera la cámara ni lo grabado), `V`, `I`/`Esc` y el movimiento; no hay atajos de edición.
   Deshacer, Rehacer, Recargar e importar quedan desactivados mientras dure el modo. No se puede entrar durante una reproducción o exportación.
 - Ajustes (se guardan en el navegador): altura de ojos, velocidades de caminar (1,4 m/s) y volar
-  (4 m/s), sensibilidad, invertir eje Y, suavizado (0 = crudo, 0,5 por defecto) y «Cámara en mano»
-  con intensidad (bamboleo al caminar y leve temblor en reposo; nunca inclina el horizonte).
+  (4 m/s), sensibilidad, invertir eje Y, suavizado (0 = crudo, 0,5 por defecto), «Balanceo al
+  caminar» y «Cámara en mano».
+- **Balanceo al caminar** (activado por defecto, intensidad 0-1; 0,5 = realista, 1 = el doble): solo en
+  modo Caminar y solo con movimiento (quieto se apaga suave). Un ciclo vertical por paso (la cabeza baja
+  en cada apoyo, unos 2,5 cm de pico a pico a 1,4 m/s y hasta unos 4 cm corriendo), un balanceo lateral
+  por zancada de 2 pasos (en el eje derecho de la cámara), un leve cabeceo y un leve vaivén de yaw. La
+  cadencia sube con la velocidad (1,9 pasos/s a 1,4 m/s). Se aplica después del suavizado, así que se
+  graba en la trayectoria y sale en el MP4. No hay inclinación lateral (roll): el formato de
+  trayectoria no la guarda.
+- «Cámara en mano» solo añade un temblor leve de reposo (intensidad propia).
 - Los indicadores (modo, velocidad, altura, REC, mira central) están sobre el visor, fuera del
   canvas, así que no salen en capturas ni exportaciones.
 - Entrar y salir sin moverse no cambia la cámara guardada; al salir tras moverse, la órbita queda

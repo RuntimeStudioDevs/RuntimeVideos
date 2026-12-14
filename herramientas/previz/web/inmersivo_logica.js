@@ -9,7 +9,7 @@ const RAD = Math.PI / 180;
 // Rangos admitidos de los ajustes: [mínimo, máximo].
 export const RANGOS = {
   altura_ojos: [0.2, 3], vel_caminar: [0.1, 50], vel_volar: [0.1, 50],
-  sensibilidad: [0.2, 3], suavizado: [0, 1], mano_intensidad: [0, 1],
+  sensibilidad: [0.2, 3], suavizado: [0, 1], mano_intensidad: [0, 1], balanceo_intensidad: [0, 1],
 };
 // Devuelve ajustes válidos: lo que no sea del tipo del valor por defecto, no sea finito o salga de rango
 // vuelve al valor por defecto.
@@ -115,25 +115,53 @@ function fase(semilla, i) {
   const x = Math.sin((semilla + 1) * 12.9898 + i * 78.233) * 43758.5453;
   return (x - Math.floor(x)) * Math.PI * 2;
 }
-export function temblor(t, intensidad, velocidadPaso, semilla = 1) {
+export function temblor(t, intensidad, semilla = 1) {
   const cero = { dx: 0, dy: 0, dz: 0, dyaw: 0, dpitch: 0 };
   if (!(intensidad > 0)) return cero;
   const I = Math.min(intensidad, 1);
   const w = 2 * Math.PI;
-  const paso = Math.max(0, Math.min(1, velocidadPaso / 1.4)); // 0 en reposo, 1 al paso normal
-  const f = 1.8 * (0.6 + 0.4 * paso);                          // cadencia de pasos (Hz)
-  // temblor leve de reposo
-  let dx = 0.002 * Math.sin(w * 0.7 * t + fase(semilla, 0)) + 0.0015 * Math.sin(w * 1.9 * t + fase(semilla, 1));
-  let dy = 0.002 * Math.sin(w * 0.9 * t + fase(semilla, 2)) + 0.0015 * Math.sin(w * 2.3 * t + fase(semilla, 3));
-  let dyaw = 0.0012 * Math.sin(w * 0.6 * t + fase(semilla, 4)) + 0.0008 * Math.sin(w * 1.7 * t + fase(semilla, 5));
-  let dpitch = 0.0012 * Math.sin(w * 0.8 * t + fase(semilla, 6)) + 0.0008 * Math.sin(w * 2.1 * t + fase(semilla, 7));
-  // bamboleo al caminar, proporcional al paso
-  dy += paso * 0.03 * Math.sin(w * f * t + fase(semilla, 8));
-  dx += paso * 0.02 * Math.sin(w * f * 0.5 * t + fase(semilla, 9));
-  dpitch += paso * 0.006 * Math.sin(w * f * t + fase(semilla, 10));
-  dyaw += paso * 0.004 * Math.sin(w * f * 0.5 * t + fase(semilla, 11));
+  // temblor leve de mano (el balanceo de los pasos es aparte: balanceoPaso)
+  const dx = 0.002 * Math.sin(w * 0.7 * t + fase(semilla, 0)) + 0.0015 * Math.sin(w * 1.9 * t + fase(semilla, 1));
+  const dy = 0.002 * Math.sin(w * 0.9 * t + fase(semilla, 2)) + 0.0015 * Math.sin(w * 2.3 * t + fase(semilla, 3));
+  const dyaw = 0.0012 * Math.sin(w * 0.6 * t + fase(semilla, 4)) + 0.0008 * Math.sin(w * 1.7 * t + fase(semilla, 5));
+  const dpitch = 0.0012 * Math.sin(w * 0.8 * t + fase(semilla, 6)) + 0.0008 * Math.sin(w * 2.1 * t + fase(semilla, 7));
   return { dx: dx * I, dy: dy * I, dz: 0, dyaw: dyaw * I, dpitch: dpitch * I };
 }
 
 // Límites teóricos de temblor() con intensidad 1 (para pruebas y documentación).
-export const TEMBLOR_MAX = { pos: 0.0035 + 0.05 + 1e-9, dy: 0.0035 + 0.03 + 1e-9, giro: 0.002 + 0.01 + 1e-9 };
+export const TEMBLOR_MAX = { pos: 0.0035 + 1e-9, dy: 0.0035 + 1e-9, giro: 0.002 + 1e-9 };
+
+// ---- Balanceo al caminar --------------------------------------------------------------------
+export const AMP_BALANCEO_MAX = 1.6; // tope de la amplitud relativa (1 = paso normal de 1,4 m/s)
+const AV = 0.025;                     // vertical, pico a pico (m) a amplitud 1 e intensidad 0,5
+const AL = 0.0175;                    // lateral, amplitud (m)
+const AP = 0.35 * RAD;                // cabeceo, pico (rad)
+const AY = 0.25 * RAD;                // vaivén de yaw, pico (rad)
+
+// Pasos por segundo según la velocidad horizontal (m/s): 1,9 a 1,4 m/s, ~2,7 a 3,5 m/s; acotada a 1,6-3,0.
+export function cadencia(vel) {
+  return Math.max(1.6, Math.min(3.0, 1.9 + (vel - 1.4) * (0.8 / 2.1)));
+}
+// Amplitud relativa: 0 quieto, 1 al paso normal, con tope.
+export function amplitudBalanceo(vel) {
+  return vel < 0.05 ? 0 : Math.min(AMP_BALANCEO_MAX, vel / 1.4);
+}
+// fase: pasos acumulados (un ciclo vertical por paso, un ciclo lateral por zancada = 2 pasos).
+// intensidad 0..1: 0,5 = realista, 1 = el doble. Devuelve desplazamientos locales (dy arriba, dlat a la
+// derecha, en m) y giros (rad). Nunca hay roll.
+export function balanceoPaso(fase, amp, intensidad) {
+  const k = Math.max(0, Math.min(1, intensidad)) * 2 * Math.max(0, Math.min(AMP_BALANCEO_MAX, amp));
+  if (!(k > 0)) return { dy: 0, dlat: 0, dpitch: 0, dyaw: 0 };
+  const p = Math.PI * fase;
+  return {
+    dy: AV * k * (Math.abs(Math.sin(p)) - 2 / Math.PI),   // la cabeza baja en cada apoyo (fase entera)
+    dlat: AL * k * Math.sin(p),
+    dpitch: AP * k * -Math.cos(2 * p),
+    dyaw: AY * k * Math.sin(p + Math.PI / 2),
+  };
+}
+// Límites teóricos con amplitud y intensidad máximas (para pruebas).
+export const BALANCEO_MAX = {
+  dy: AV * 2 * AMP_BALANCEO_MAX * (2 / Math.PI) + 1e-9, dlat: AL * 2 * AMP_BALANCEO_MAX + 1e-9,
+  giro: Math.max(AP, AY) * 2 * AMP_BALANCEO_MAX + 1e-9,
+};

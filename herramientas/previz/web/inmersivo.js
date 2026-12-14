@@ -6,7 +6,7 @@ import * as L from './inmersivo_logica.js';
 
 export const AJUSTES_POR_DEFECTO = {
   altura_ojos: 1.6, vel_caminar: 1.4, vel_volar: 4, sensibilidad: 1, invertir_y: false,
-  suavizado: 0.5, mano: false, mano_intensidad: 0.5, cruz: true,
+  suavizado: 0.5, balanceo: true, balanceo_intensidad: 0.5, mano: false, mano_intensidad: 0.5, cruz: true,
 };
 const SENS_BASE = 0.0022; // rad por píxel con sensibilidad 1
 const FOCAL_MIN = 8, FOCAL_MAX = 600;
@@ -89,6 +89,8 @@ export class ModoInmersivo {
     this.ultimoCast = [this.pos[0], this.pos[2]];
     this.dx = this.dy = 0;
     this.t = 0;
+    this.fasePaso = 0;
+    this.ampBal = 0;
     this.final = null;
     this.codes.clear();
     this.activo = true;
@@ -191,8 +193,20 @@ export class ModoInmersivo {
 
     const velH = Math.hypot(this.vel[0], this.vel[1], this.vel[2]);
     let yaw = this.yaw, pitch = this.pitch, P = [...this.pos];
+    // Balanceo al caminar: se aplica tras el suavizado de posición y mirada, para que no lo amortigüe.
+    const velXZ = Math.hypot(this.vel[0], this.vel[2]);
+    const objAmp = this.modo === 'caminar' && a.balanceo ? L.amplitudBalanceo(velXZ) : 0;
+    this.ampBal = L.suavizar(this.ampBal, objAmp, 0.4, dt);
+    if (this.ampBal < 1e-4) this.ampBal = 0;
+    this.fasePaso += dt * L.cadencia(velXZ);
+    if (this.ampBal > 0) {
+      const b = L.balanceoPaso(this.fasePaso, this.ampBal, a.balanceo_intensidad);
+      const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
+      P = [P[0] + rx * b.dlat, P[1] + b.dy, P[2] + rz * b.dlat];
+      yaw += b.dyaw; pitch = L.limitarPitch(pitch + b.dpitch);
+    }
     if (a.mano) {
-      const s = L.temblor(this.t, a.mano_intensidad, velH, 1);
+      const s = L.temblor(this.t, a.mano_intensidad, 1);
       const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
       P = [P[0] + rx * s.dx, P[1] + s.dy, P[2] + rz * s.dx];
       yaw += s.dyaw; pitch = L.limitarPitch(pitch + s.dpitch);

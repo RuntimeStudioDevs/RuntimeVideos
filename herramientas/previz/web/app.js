@@ -1116,8 +1116,8 @@ function pintarPanelInmersivo() {
   };
   const b = el('button', { id: 'b-inmersivo', textContent: inm.activo ? 'Salir del modo inmersivo (I)' : 'Modo inmersivo (I)' });
   b.addEventListener('click', () => { if (inm.activo) inm.salir(); else { b.blur(); entrarInmersivo(); } });
-  // Dentro del modo, tras tocar un control se quita el foco para que W/A/S/D sigan moviendo.
-  c.addEventListener('change', () => { if (inm.activo && document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  // Tras tocar un control se quita el foco para que I y W/A/S/D sigan funcionando.
+  c.addEventListener('change', () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   c.append(b,
     fila('Altura de ojos (m)', num('altura_ojos', 0.05, 0.2, 3)),
     fila('Velocidad caminar (m/s)', num('vel_caminar', 0.1, 0.1, 50)),
@@ -1125,8 +1125,10 @@ function pintarPanelInmersivo() {
     fila('Sensibilidad', rango('sensibilidad', 0.2, 3, 0.05)),
     fila('Invertir eje Y', casilla('invertir_y')),
     fila('Suavizado', rango('suavizado', 0, 1, 0.05)),
+    fila('Balanceo al caminar', casilla('balanceo')),
+    fila('Intensidad del balanceo', rango('balanceo_intensidad', 0, 1, 0.05)),
     fila('Cámara en mano', casilla('mano')),
-    fila('Intensidad', rango('mano_intensidad', 0, 1, 0.05)),
+    fila('Intensidad de la mano', rango('mano_intensidad', 0, 1, 0.05)),
     fila('Mira central', casilla('cruz')),
     el('p', { className: 'ayuda', textContent: 'I entra o sale. Clic en el visor para mirar. W/A/S/D o flechas, Shift más rápido, C más lento, V alterna caminar y volar, Q/E bajar y subir (volar), rueda: zoom, G graba, P captura, Esc sale.' }));
 }

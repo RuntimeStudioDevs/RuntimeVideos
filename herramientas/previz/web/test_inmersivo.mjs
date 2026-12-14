@@ -94,25 +94,79 @@ prueba('temblor: con intensidad 0 es cero', () => {
     assert.deepEqual(L.temblor(t, 0, 1.4, 7), { dx: 0, dy: 0, dz: 0, dyaw: 0, dpitch: 0 });
   }
 });
-prueba('temblor: acotado, sin roll, determinista por semilla y mayor al caminar', () => {
-  let maxQuieto = 0, maxPaso = 0;
+prueba('temblor: acotado, sin roll, determinista por semilla y proporcional a la intensidad', () => {
   for (let i = 0; i < 4000; i++) {
-    const t = i * 0.013;
-    const q = L.temblor(t, 1, 0, 3), c = L.temblor(t, 1, 1.4, 3);
-    for (const r of [q, c]) {
-      assert.ok(!('roll' in r) && !('droll' in r));
-      assert.ok(Math.abs(r.dx) <= L.TEMBLOR_MAX.pos && Math.abs(r.dy) <= L.TEMBLOR_MAX.dy);
-      assert.ok(Math.abs(r.dyaw) <= L.TEMBLOR_MAX.giro && Math.abs(r.dpitch) <= L.TEMBLOR_MAX.giro);
-      assert.equal(r.dz, 0);
-    }
-    maxQuieto = Math.max(maxQuieto, Math.abs(q.dy)); maxPaso = Math.max(maxPaso, Math.abs(c.dy));
+    const r = L.temblor(i * 0.013, 1, 3);
+    assert.ok(!('roll' in r) && !('droll' in r));
+    assert.ok(Math.abs(r.dx) <= L.TEMBLOR_MAX.pos && Math.abs(r.dy) <= L.TEMBLOR_MAX.dy);
+    assert.ok(Math.abs(r.dyaw) <= L.TEMBLOR_MAX.giro && Math.abs(r.dpitch) <= L.TEMBLOR_MAX.giro);
+    assert.equal(r.dz, 0);
   }
-  assert.ok(maxPaso > 3 * maxQuieto, `bamboleo ${maxPaso} vs reposo ${maxQuieto}`);
-  assert.ok(maxQuieto > 0);
-  assert.deepEqual(L.temblor(1.234, 0.7, 1, 5), L.temblor(1.234, 0.7, 1, 5));
-  assert.notDeepEqual(L.temblor(1.234, 0.7, 1, 5), L.temblor(1.234, 0.7, 1, 6));
-  const mitad = L.temblor(2.2, 0.5, 1.4, 4), pleno = L.temblor(2.2, 1, 1.4, 4);
-  casi(mitad.dy * 2, pleno.dy, 1e-12);
+  assert.deepEqual(L.temblor(1.234, 0.7, 5), L.temblor(1.234, 0.7, 5));
+  assert.notDeepEqual(L.temblor(1.234, 0.7, 5), L.temblor(1.234, 0.7, 6));
+  casi(L.temblor(2.2, 0.5, 4).dy * 2, L.temblor(2.2, 1, 4).dy, 1e-12);
+});
+prueba('balanceo: cero con amplitud 0 o intensidad 0; amplitud 0 con velocidad 0', () => {
+  assert.deepEqual(L.balanceoPaso(0.3, 0, 0.5), { dy: 0, dlat: 0, dpitch: 0, dyaw: 0 });
+  assert.deepEqual(L.balanceoPaso(0.3, 1, 0), { dy: 0, dlat: 0, dpitch: 0, dyaw: 0 });
+  assert.equal(L.amplitudBalanceo(0), 0);
+  casi(L.amplitudBalanceo(1.4), 1);
+  assert.equal(L.amplitudBalanceo(10), L.AMP_BALANCEO_MAX);
+});
+prueba('balanceo: acotado, sin roll y pico a pico vertical ~2,5 cm al caminar (intensidad 0,5)', () => {
+  let mn = Infinity, mx = -Infinity, lat = 0;
+  for (let i = 0; i <= 4000; i++) {
+    const b = L.balanceoPaso(i * 0.002, 1, 0.5);
+    assert.ok(!('roll' in b));
+    mn = Math.min(mn, b.dy); mx = Math.max(mx, b.dy); lat = Math.max(lat, Math.abs(b.dlat));
+  }
+  casi(mx - mn, 0.025, 1e-4); casi(lat, 0.0175, 1e-4);
+  for (let i = 0; i < 2000; i++) {
+    const b = L.balanceoPaso(i * 0.01, L.AMP_BALANCEO_MAX, 1);
+    assert.ok(Math.abs(b.dy) <= L.BALANCEO_MAX.dy && Math.abs(b.dlat) <= L.BALANCEO_MAX.dlat);
+    assert.ok(Math.abs(b.dpitch) <= L.BALANCEO_MAX.giro && Math.abs(b.dyaw) <= L.BALANCEO_MAX.giro);
+  }
+  let a = Infinity, z = -Infinity;
+  for (let i = 0; i <= 2000; i++) { const d = L.balanceoPaso(i * 0.002, 1.6, 0.5).dy; a = Math.min(a, d); z = Math.max(z, d); }
+  assert.ok(z - a > 0.039 && z - a < 0.041, `corriendo ${z - a}`);
+});
+prueba('balanceo: un ciclo vertical por paso y uno lateral por zancada', () => {
+  const dy = (f) => L.balanceoPaso(f, 1, 0.5).dy, dl = (f) => L.balanceoPaso(f, 1, 0.5).dlat;
+  for (const f of [0.1, 0.37, 0.8]) { casi(dy(f), dy(f + 1), 1e-12); casi(dl(f), dl(f + 2), 1e-12); casi(dl(f + 1), -dl(f), 1e-12); }
+  assert.ok(dy(0) < dy(0.5) && dy(1) < dy(0.5)); // más bajo en el apoyo (fase entera), más alto a mitad de paso
+  casi(dy(0), dy(1), 1e-12);
+  // 4 pasos (fase 0..4): el nivel medio se cruza 8 veces
+  const nivel = L.balanceoPaso(0, 1, 0.5).dy + 0.0125;
+  let cruces = 0, prev = dy(0) > nivel;
+  for (let i = 1; i <= 4000; i++) { const s = dy(i * 0.001) > nivel; if (s !== prev) cruces++; prev = s; }
+  assert.equal(cruces, 8);
+});
+prueba('balanceo: cadencia acotada y continua; la fase acumulada no salta al cambiar de velocidad', () => {
+  casi(L.cadencia(1.4), 1.9, 1e-9); casi(L.cadencia(3.5), 2.7, 1e-9);
+  assert.equal(L.cadencia(0), 1.6); assert.equal(L.cadencia(20), 3.0);
+  let fase = 0, prev = L.balanceoPaso(0, 1, 0.5), maxSalto = 0;
+  for (let i = 0; i < 600; i++) {
+    const v = i < 300 ? 1.4 : 3.5; // cambio brusco de velocidad
+    fase += (1 / 60) * L.cadencia(v);
+    const b = L.balanceoPaso(fase, L.amplitudBalanceo(v), 0.5);
+    maxSalto = Math.max(maxSalto, Math.abs(b.dy - prev.dy)); prev = b;
+  }
+  assert.ok(maxSalto < 0.006, `salto máximo ${maxSalto}`);
+});
+prueba('balanceo: el desplazamiento lateral va en el vector derecho según el yaw', () => {
+  const yaw = 0.9, b = L.balanceoPaso(0.5, 1, 0.5); // sin(π/2) = 1: máximo lateral
+  const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const p = [rx * b.dlat, rz * b.dlat];
+  const f = [-Math.sin(yaw), -Math.cos(yaw)]; // adelante
+  casi(p[0] * f[0] + p[1] * f[1], 0, 1e-12); // perpendicular al avance
+  casi(Math.hypot(...p), Math.abs(b.dlat), 1e-12);
+});
+prueba('normalizarAjustes: balanceo activado por defecto y acotado', () => {
+  const def = { balanceo: true, balanceo_intensidad: 0.5 };
+  assert.deepEqual(L.normalizarAjustes({}, def), def);
+  assert.equal(L.normalizarAjustes({ balanceo: false }, def).balanceo, false);
+  assert.equal(L.normalizarAjustes({ balanceo_intensidad: 3 }, def).balanceo_intensidad, 0.5);
+  assert.equal(L.normalizarAjustes({ balanceo_intensidad: 1 }, def).balanceo_intensidad, 1);
 });
 prueba('tau: 0 = crudo, 1 = TAU_MAX_S, se acota fuera de rango', () => {
   assert.equal(L.tauDesdeSuavizado(0), 0);
