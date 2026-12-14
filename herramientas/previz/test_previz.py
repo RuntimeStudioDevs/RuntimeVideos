@@ -730,6 +730,245 @@ class TestModelos(unittest.TestCase):
         self.assertEqual(self.pedir("GET", "/api/modelos/a.obj")[0], 200)
 
 
+def cargar_animado():
+    with open(AQUI / "ejemplos" / "animacion_basica.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+class TestAnimacionEsquema(unittest.TestCase):
+    def test_ejemplo_animado_valido(self):
+        self.assertEqual(esquema.validate(cargar_animado()), [])
+
+    def test_escena_sin_animacion_sigue_valida(self):
+        self.assertNotIn("animacion", cargar_ejemplo())
+        self.assertEqual(esquema.validate(cargar_ejemplo()), [])
+
+    def _errores(self, mutar):
+        e = cargar_animado()
+        mutar(e)
+        return esquema.validate(e)
+
+    def _pista(self, e, i=0):
+        return e["animacion"]["pistas"][i]
+
+    def test_claves_desordenadas(self):
+        errs = self._errores(lambda e: self._pista(e)["claves"].reverse())
+        self.assertTrue(any("ordenadas" in x for x in errs), errs)
+
+    def test_clave_fuera_de_duracion(self):
+        errs = self._errores(lambda e: e["animacion"].update(duracion_s=2.5))
+        self.assertTrue(any("supera duracion_s" in x for x in errs), errs)
+
+    def test_clave_repetida(self):
+        def m(e):
+            c = self._pista(e)["claves"]
+            c[1]["t"] = c[0]["t"]
+        self.assertTrue(self._errores(m))
+
+    def test_objeto_inexistente(self):
+        errs = self._errores(lambda e: self._pista(e).update(objeto="nadie"))
+        self.assertTrue(any("no existe" in x for x in errs), errs)
+
+    def test_articulacion_inexistente_y_no_maniqui(self):
+        errs = self._errores(lambda e: self._pista(e).update(propiedad="pose.antena"))
+        self.assertTrue(any("antena" in x for x in errs), errs)
+        errs = self._errores(lambda e: self._pista(e).update(objeto="bolardo_1"))
+        self.assertTrue(any("no es un maniquí" in x for x in errs), errs)
+
+    def test_articulacion_cuadrupedo_distinta_de_humano(self):
+        def m(e):
+            e["objetos"].append({"id": "gato", "tipo": "maniqui_cuadrupedo", "posicion": [0, 0, 0]})
+            e["animacion"]["pistas"].append({"id": "cola", "objeto": "gato", "propiedad": "pose.cola_1",
+                                             "claves": [{"t": 0, "valor": [0, 0, 0]}]})
+        self.assertEqual(self._errores(m), [])
+        errs = self._errores(lambda e: self._pista(e).update(objeto="persona_3", propiedad="pose.cola_1"))
+        self.assertTrue(errs)
+
+    def test_longitud_de_valor_segun_propiedad(self):
+        errs = self._errores(lambda e: self._pista(e, 1).update(claves=[{"t": 0, "valor": [1, 2]}]))
+        self.assertTrue(any("necesita 3" in x for x in errs), errs)
+        errs = self._errores(lambda e: self._pista(e, 1).update(propiedad="visible", claves=[{"t": 0, "valor": [1, 0, 0]}]))
+        self.assertTrue(any("necesita 1" in x for x in errs), errs)
+
+    def test_ids_y_pares_repetidos(self):
+        def m(e):
+            e["animacion"]["pistas"].append(copy.deepcopy(self._pista(e)))
+        errs = self._errores(m)
+        self.assertTrue(any("repetido" in x for x in errs), errs)
+        self.assertTrue(any("otra pista" in x for x in errs), errs)
+
+    def test_formato_de_pista(self):
+        self.assertTrue(self._errores(lambda e: self._pista(e).update(id="Cabeza P3")))
+        self.assertTrue(self._errores(lambda e: self._pista(e).update(propiedad="color")))
+        self.assertTrue(self._errores(lambda e: self._pista(e).update(claves=[])))
+        self.assertTrue(self._errores(lambda e: self._pista(e)["claves"][0].update(interp="rebote")))
+        self.assertTrue(self._errores(lambda e: self._pista(e)["claves"][0].update(t=-1)))
+        self.assertTrue(self._errores(lambda e: e["animacion"].pop("duracion_s")))
+
+    def test_acciones_abiertas_para_a2(self):
+        def m(e):
+            e["animacion"]["acciones"] = [{"id": "camina", "tipo": "caminar", "ruta": [[0, 0], [1, 1]]}]
+        self.assertEqual(self._errores(m), [])
+
+
+class TestEscrituraAtomica(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        (Path(self.tmp.name) / "rtvp_x").mkdir()
+        self.ctx = servidor.Contexto(self.tmp.name, "rtvp_x", TOMA)
+        self.destino = self.ctx.escena
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_nunca_hay_ventana_sin_archivo_ni_truncado(self):
+        viejo = cargar_ejemplo()
+        self.ctx.guardar_escena(viejo)
+        nuevo = copy.deepcopy(viejo)
+        nuevo["camara"]["focal_mm"] = 77
+        original = servidor.os.replace
+        vistos = {}
+
+        def espia(src, dst):
+            # en el instante del reemplazo: escena.json sigue existiendo y es válida (la versión anterior),
+            # y el .tmp ya contiene la nueva completa
+            vistos["destino_existe"] = Path(dst).is_file()
+            vistos["destino"] = json.loads(Path(dst).read_text(encoding="utf-8"))["camara"]["focal_mm"]
+            vistos["tmp"] = json.loads(Path(src).read_text(encoding="utf-8"))["camara"]["focal_mm"]
+            return original(src, dst)
+        servidor.os.replace = espia
+        try:
+            respaldo = self.ctx.guardar_escena(nuevo)
+        finally:
+            servidor.os.replace = original
+        self.assertTrue(vistos["destino_existe"])
+        self.assertEqual(vistos["destino"], viejo["camara"]["focal_mm"])
+        self.assertEqual(vistos["tmp"], 77)
+        self.assertEqual(json.loads(self.destino.read_text(encoding="utf-8"))["camara"]["focal_mm"], 77)
+        self.assertFalse(self.destino.with_name("escena.json.tmp").exists())
+        # el respaldo es una COPIA de la versión anterior
+        ruta_respaldo = servidor.REPO / respaldo if not Path(respaldo).is_absolute() else Path(respaldo)
+        self.assertEqual(json.loads(ruta_respaldo.read_text(encoding="utf-8"))["camara"]["focal_mm"], viejo["camara"]["focal_mm"])
+
+    def test_un_fallo_de_escritura_deja_la_escena_intacta_y_sin_tmp(self):
+        self.ctx.guardar_escena(cargar_ejemplo())
+        antes = self.destino.read_bytes()
+        original = servidor.os.replace
+
+        def falla(src, dst):
+            raise OSError("disco lleno simulado")
+        servidor.os.replace = falla
+        try:
+            with self.assertRaises(OSError):
+                self.ctx.guardar_escena(cargar_animado())
+        finally:
+            servidor.os.replace = original
+        self.assertEqual(self.destino.read_bytes(), antes)
+        self.assertFalse(self.destino.with_name("escena.json.tmp").exists())
+
+
+class TestEsquemaRobusto(unittest.TestCase):
+    def test_definicion_de_articulacion_sin_nombre_no_rompe(self):
+        original = esquema._DEFS_MANIQUIES
+        with tempfile.TemporaryDirectory() as d:
+            defs = Path(d) / "defs.json"
+            defs.write_text(json.dumps({"maniqui_humano": {"traslacion_raiz": "desplazamiento_raiz",
+                                                           "articulaciones": [{"padre": None}, "x", {"nombre": "cabeza"}]}}), encoding="utf-8")
+            esquema._DEFS_MANIQUIES = defs
+            try:
+                self.assertEqual(esquema._articulaciones_por_tipo()["maniqui_humano"], {"cabeza", "desplazamiento_raiz"})
+                self.assertEqual(esquema.validate(cargar_animado()), [])
+                e = cargar_animado()
+                e["animacion"]["pistas"][0]["propiedad"] = "pose.antena"
+                self.assertTrue(esquema.validate(e))  # error de validación, no excepción
+            finally:
+                esquema._DEFS_MANIQUIES = original
+
+    def test_ids_de_objeto_repetidos_se_rechazan(self):
+        e = cargar_ejemplo()
+        e["objetos"].append(copy.deepcopy(e["objetos"][0]))
+        self.assertTrue(any("repetido" in x for x in esquema.validate(e)))
+        e = cargar_ejemplo()  # repetido entre un hijo y un objeto de primer nivel
+        e["objetos"][0].setdefault("hijos", []).append({"id": e["objetos"][1]["id"], "tipo": "caja", "posicion": [0, 0, 0]})
+        self.assertTrue(any("repetido" in x for x in esquema.validate(e)))
+
+
+class TestVersionEscena(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        (Path(cls.tmp.name) / "rtvp_x").mkdir()
+        cls.srv = servidor.crear_servidor(cls.tmp.name, "rtvp_x", TOMA, 0)
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+        cls.previz = cls.srv.ctx.previz
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    def pedir(self, metodo, ruta, cuerpo=None, cabeceras=None):
+        datos = None if cuerpo is None else json.dumps(cuerpo).encode()
+        h = {"Content-Type": "application/json"}
+        h.update(cabeceras or {})
+        req = urllib.request.Request(self.base + ruta, data=datos, method=metodo, headers=h)
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read() or b"null")
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"null")
+
+    def test_version(self):
+        s, b = self.pedir("GET", "/api/escena/version")
+        self.assertEqual((s, b), (200, {"version": None}))
+        s, b = self.pedir("PUT", "/api/escena", cargar_animado())
+        self.assertEqual(s, 200)
+        v1 = b["version"]
+        self.assertTrue(v1)
+        self.assertEqual(self.pedir("GET", "/api/escena/version")[1]["version"], v1)  # el PUT propio no cambia la marca
+        # un cambio desde fuera cambia la versión (mismo tamaño, otro mtime, y distinto tamaño)
+        ruta = self.previz / "escena.json"
+        datos = ruta.read_bytes()
+        time.sleep(0.02)
+        ruta.write_bytes(datos.replace(b'"duracion_s": 6', b'"duracion_s": 7'))
+        v2 = self.pedir("GET", "/api/escena/version")[1]["version"]
+        self.assertNotEqual(v1, v2)
+        ruta.write_bytes(datos + b"\n\n")
+        self.assertNotEqual(self.pedir("GET", "/api/escena/version")[1]["version"], v2)
+
+    def test_put_invalido_por_animacion_no_toca_disco(self):
+        antes = (self.previz / "escena.json").read_bytes() if (self.previz / "escena.json").exists() else None
+        mala = cargar_animado()
+        mala["animacion"]["pistas"][0]["objeto"] = "nadie"
+        s, b = self.pedir("PUT", "/api/escena", mala)
+        self.assertEqual(s, 400)
+        self.assertTrue(any("no existe" in x for x in b["errores"]))
+        despues = (self.previz / "escena.json").read_bytes() if (self.previz / "escena.json").exists() else None
+        self.assertEqual(antes, despues)
+
+    def test_protecciones_de_la_version(self):
+        puerto = self.srv.server_address[1]
+        for host, esperado in (("evil.example:80", 403), (f"127.0.0.1:{puerto}", 200)):
+            c = http.client.HTTPConnection("127.0.0.1", puerto, timeout=10)
+            c.putrequest("GET", "/api/escena/version", skip_host=True)
+            c.putheader("Host", host)
+            c.endheaders()
+            r = c.getresponse()
+            r.read()
+            c.close()
+            self.assertEqual(r.status, esperado)
+
+
+@unittest.skipUnless(shutil.which("node"), "node no disponible")
+class TestAnimacionNode(unittest.TestCase):
+    def test_animacion_e_inspeccion(self):
+        r = subprocess.run(["node", str(AQUI / "web" / "test_animacion.mjs")], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("pruebas OK", r.stdout)
+
+
 @unittest.skipUnless(shutil.which("node"), "node no disponible")
 class TestInmersivoLogica(unittest.TestCase):
     def test_logica_pura(self):

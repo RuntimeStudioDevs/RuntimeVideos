@@ -1,6 +1,9 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; font: 13px system-ui, Segoe UI, sans-serif; background: #1e1f22; color: #ddd; }
-body { display: grid; grid-template-columns: 240px 1fr 300px; grid-template-rows: 38px 1fr; height: 100vh; }
+body { display: grid; grid-template-columns: 240px 1fr 300px; grid-template-rows: 38px 1fr auto; height: 100vh; }
+#izq { grid-column: 1; grid-row: 2 / 4; }
+#visor { grid-column: 2; grid-row: 2; min-height: 0; }
+#der { grid-column: 3; grid-row: 2 / 4; }
 #barra { grid-column: 1 / 4; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #2b2d31; border-bottom: 1px solid #111; }
 #barra strong { margin-right: 10px; }
 #estado { margin-left: auto; color: #9cd; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -47,3 +50,15 @@ progress { width: 100%; }
 #inm-ayuda { position: absolute; left: 10px; bottom: 10px; padding: 2px 8px; background: rgba(0,0,0,.45); color: #bbb; border-radius: 3px; font-size: 11px; }
 #inm-cruz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,.8); font-size: 20px; line-height: 1; text-shadow: 0 0 2px #000; }
 #inm-cruz[hidden] { display: none; }
+
+/* Línea de tiempo de la animación (bajo el visor) y aviso de recarga */
+#linea { grid-column: 2; grid-row: 3; background: #25272b; border-top: 1px solid #111; padding: 6px 10px; max-height: 170px; overflow-y: auto; }
+#linea[hidden] { display: none; }
+#linea-ctl { display: flex; align-items: center; gap: 8px; }
+#anim-rango { flex: 1; }
+#anim-tiempo { min-width: 150px; text-align: right; color: #9cd; font-variant-numeric: tabular-nums; }
+#linea-pistas { margin-top: 4px; font-size: 12px; }
+#linea-pistas .pista { padding: 1px 4px; cursor: pointer; border-radius: 3px; color: #bbb; }
+#linea-pistas .pista:hover { background: #33363c; }
+#aviso { position: fixed; left: 50%; top: 46px; transform: translateX(-50%); z-index: 20; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #4a3b12; border: 1px solid #c9a227; border-radius: 4px; color: #fff; }
+#aviso[hidden] { display: none; }

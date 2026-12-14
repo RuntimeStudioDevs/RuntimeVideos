@@ -148,6 +148,7 @@ export class ModoInmersivo {
 
   // Alturas de las superficies bajo (x, z) por debajo de yOrigen, ignorando objetos ocultos.
   _alturasBajo(x, z, yOrigen) {
+    this.raiz.updateMatrixWorld(true); // la escena puede estar animada: usar las matrices actuales
     this.rc.set(new THREE.Vector3(x, yOrigen, z), new THREE.Vector3(0, -1, 0));
     this.rc.far = 500;
     const visible = (o) => { for (let p = o; p && p !== this.raiz; p = p.parent) if (!p.visible) return false; return true; };

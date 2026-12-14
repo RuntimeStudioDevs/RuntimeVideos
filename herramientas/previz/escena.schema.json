@@ -30,7 +30,8 @@
     },
     "camara": {"$ref": "#/$defs/camara"},
     "objetos": {"type": "array", "items": {"$ref": "#/$defs/objeto"}},
-    "trayectorias": {"type": "array", "items": {"$ref": "#/$defs/trayectoria"}}
+    "trayectorias": {"type": "array", "items": {"$ref": "#/$defs/trayectoria"}},
+    "animacion": {"$ref": "#/$defs/animacion"}
   },
   "$defs": {
     "vec3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
@@ -69,6 +70,46 @@
         "altura_m": {"type": "number", "minimum": 0.001, "description": "Maniquíes: altura total en metros (humano: suelo a coronilla, 1.75 por defecto; cuadrúpedo: suelo a lo más alto de la cabeza de pie, 0.60 por defecto)."},
         "archivo": {"type": "string", "pattern": "^modelos/[a-z0-9_-]+\\.(glb|gltf|obj)$", "description": "Modelo importado (tipo modelo): ruta relativa a previz/, p. ej. modelos/coche.glb."},
         "color_plano": {"type": "boolean", "description": "Modelos: forzar material plano con el color del objeto (en OBJ siempre se usa)."}
+      }
+    },
+    "animacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duracion_s", "pistas"],
+      "description": "Animación de la escena (opcional). duracion_s en segundos; pistas de fotogramas clave por objeto y propiedad (posicion en m, rotacion_grados, escala, visible con [1] o [0], pose.<articulacion> en grados). El interp de una clave gobierna el tramo que LLEGA a ella (suave por defecto, lineal o escalon); antes de la primera clave y después de la última se mantiene el valor de la clave extrema. acciones queda reservado para acciones de alto nivel (etapa A2). Las claves deben estar ordenadas por t y dentro de [0, duracion_s].",
+      "properties": {
+        "duracion_s": {"type": "number", "minimum": 0.04, "maximum": 3600},
+        "pistas": {"type": "array", "items": {"$ref": "#/$defs/pista"}},
+        "acciones": {"type": "array", "items": {"$ref": "#/$defs/accion"}}
+      }
+    },
+    "pista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "objeto", "propiedad", "claves"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "objeto": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "propiedad": {"type": "string", "pattern": "^(posicion|rotacion_grados|escala|visible|pose\\.[a-z0-9_]+)$"},
+        "claves": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clave"}}
+      }
+    },
+    "clave": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["t", "valor"],
+      "properties": {
+        "t": {"type": "number", "minimum": 0},
+        "valor": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "number"}},
+        "interp": {"enum": ["suave", "lineal", "escalon"]}
+      }
+    },
+    "accion": {
+      "type": "object",
+      "required": ["id", "tipo"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "tipo": {"type": "string"}
       }
     },
     "trayectoria": {

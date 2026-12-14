@@ -169,11 +169,31 @@ class Contexto:
         except ValueError:
             return p.as_posix()
 
+    def version_escena(self):
+        """Marca de versión de escena.json (mtime_ns y tamaño en hex); None si no existe. Sirve para que
+        el navegador detecte cambios hechos desde fuera sin reenviar el archivo."""
+        with self.bloqueo:
+            try:
+                st = self.escena.stat()
+            except OSError:
+                return None
+            return f"{st.st_mtime_ns:x}-{st.st_size:x}"
+
     def guardar_escena(self, datos):
         with self.bloqueo:
             return self._guardar_escena(datos)
 
+    def leer_escena(self):
+        """Bytes de escena.json, leídos bajo el mismo bloqueo que el guardado (None si no existe)."""
+        with self.bloqueo:
+            try:
+                return self.escena.read_bytes()
+            except FileNotFoundError:
+                return None
+
     def _guardar_escena(self, datos):
+        """Copia de seguridad (se COPIA, no se mueve) y luego escritura en .tmp + os.replace atómico:
+        nunca hay un instante sin escena.json ni con el archivo a medias."""
         respaldo = None
         destino = self.escena
         if destino.exists():
@@ -184,11 +204,22 @@ class Contexto:
                 nombre = f"escena_{marca}_{n}.json"
                 n += 1
             r = ruta_segura(self.previz, "_iteraciones", nombre)
-            shutil.move(str(destino), str(r))
+            shutil.copy2(str(destino), str(r))
             respaldo = self.ruta_relativa_repo(r)
-        with open(destino, "w", encoding="utf-8") as f:
-            json.dump(datos, f, indent=2, ensure_ascii=False)
-            f.write("\n")
+        tmp = destino.with_name(destino.name + ".tmp")
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(datos, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, destino)
+        except BaseException:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            raise
         return respaldo
 
     # ------------------------------------------------------- exportación a MP4
@@ -567,10 +598,13 @@ class Manejador(BaseHTTPRequestHandler):
                     "previz": self.ctx.ruta_relativa_repo(self.ctx.previz),
                     "referencia": ref.name if ref else None,
                     "escena_existe": self.ctx.escena.is_file()})
+            if ruta == "/api/escena/version":
+                return self._json(200, {"version": self.ctx.version_escena()})
             if ruta == "/api/escena":
-                if not self.ctx.escena.is_file():
+                contenido = self.ctx.leer_escena()
+                if contenido is None:
                     return self._error(404, "Aún no hay escena.json")
-                return self._enviar(200, self.ctx.escena.read_bytes(), "application/json")
+                return self._enviar(200, contenido, "application/json")
             if ruta == "/api/referencia":
                 ref = self.ctx.referencia()
                 if not ref:
@@ -631,7 +665,8 @@ class Manejador(BaseHTTPRequestHandler):
             errores = esquema.validate(datos)
             if errores:
                 return self._json(400, {"error": "La escena no cumple el esquema", "errores": errores})
-            self._json(200, {"ok": True, "respaldo": self.ctx.guardar_escena(datos)})
+            respaldo = self.ctx.guardar_escena(datos)
+            self._json(200, {"ok": True, "respaldo": respaldo, "version": self.ctx.version_escena()})
         except ErrorHttp as e:
             self._drenar()
             self._error(e.codigo, str(e))

@@ -50,6 +50,20 @@
     <div id="inm-ayuda">W/A/S/D mover · ratón mirar · Shift rápido · C lento · V caminar/volar · rueda zoom · G grabar · Esc salir</div>
   </div>
 </main>
+<section id="linea" hidden>
+  <div id="linea-ctl">
+    <button id="b-anim-play" title="Reproducir o pausar la animación">Reproducir</button>
+    <button id="b-anim-base" title="Mostrar la escena base, sin animación (así se edita)">Base</button>
+    <input type="range" id="anim-rango" min="0" max="1" step="0.01" value="0" aria-label="Tiempo de la animación">
+    <span id="anim-tiempo"></span>
+  </div>
+  <div id="linea-pistas"></div>
+</section>
+<div id="aviso" hidden>
+  <span id="aviso-texto"></span>
+  <button id="b-aviso-recargar">Recargar</button>
+  <button id="b-aviso-conservar">Conservar lo mío</button>
+</div>
 <aside id="der">
   <section><h3>Propiedades</h3><div id="p-objeto"></div></section>
   <section><h3>Cámara</h3><div id="p-camara"></div></section>

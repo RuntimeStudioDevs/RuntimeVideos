@@ -1,0 +1,823 @@
+{
+  "version": "1.0",
+  "unidades": "m",
+  "fondo": "#cfd4da",
+  "metadatos": {
+    "descripcion": "Recreacion aproximada de la referencia aprobada: autobus rojo de dos pisos junto a una acera con peatones, camara baja.",
+    "fuente_referencia": "runtimeVideosProjects/rtvp_imbengal_ai/01_idea/idea_estilo/image copy 15.png (mitad inferior)",
+    "generado_por": "ejemplo de la herramienta previz (E1)",
+    "notas": "Posiciones y medidas estimadas [EST]; autobus 11 m x 4.4 m x 2.55 m aproximado. Escena de ejemplo para probar la herramienta. Ejemplo de animación: persona_3 gira la cabeza y el bus y una persona se desplazan."
+  },
+  "camara": {
+    "posicion": [
+      2.6,
+      0.6,
+      6
+    ],
+    "objetivo": [
+      -0.5,
+      1.6,
+      -10
+    ],
+    "focal_mm": 20,
+    "sensor_mm": 36,
+    "aspecto": "16:9",
+    "resolucion": [
+      1920,
+      1080
+    ]
+  },
+  "objetos": [
+    {
+      "id": "calzada",
+      "nombre": "Calzada",
+      "tipo": "plano",
+      "posicion": [
+        -4,
+        0,
+        -25
+      ],
+      "dimensiones": [
+        13,
+        0,
+        100
+      ],
+      "color": "#3a3a3d"
+    },
+    {
+      "id": "acera",
+      "nombre": "Acera",
+      "tipo": "caja",
+      "posicion": [
+        5.5,
+        0,
+        -25
+      ],
+      "dimensiones": [
+        8,
+        0.15,
+        100
+      ],
+      "color": "#a9a9a9"
+    },
+    {
+      "id": "bus",
+      "nombre": "Autobus de dos pisos",
+      "tipo": "grupo",
+      "posicion": [
+        -2.2,
+        0,
+        -9.5
+      ],
+      "hijos": [
+        {
+          "id": "bus_inferior",
+          "nombre": "Cuerpo inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.3,
+            0
+          ],
+          "dimensiones": [
+            2.55,
+            1.9,
+            11
+          ],
+          "color": "#c8102e"
+        },
+        {
+          "id": "bus_superior",
+          "nombre": "Cuerpo superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.2,
+            0
+          ],
+          "dimensiones": [
+            2.55,
+            2.2,
+            11
+          ],
+          "color": "#c8102e"
+        },
+        {
+          "id": "bus_ventanas_baja",
+          "nombre": "Banda de ventanas inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            1.0,
+            0
+          ],
+          "dimensiones": [
+            2.58,
+            0.7,
+            10.0
+          ],
+          "color": "#22262b"
+        },
+        {
+          "id": "bus_ventanas_alta",
+          "nombre": "Banda de ventanas superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.9,
+            0
+          ],
+          "dimensiones": [
+            2.58,
+            0.8,
+            10.0
+          ],
+          "color": "#22262b"
+        },
+        {
+          "id": "bus_parabrisas_baja",
+          "nombre": "Parabrisas inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.5,
+            5.52
+          ],
+          "dimensiones": [
+            2.3,
+            1.3,
+            0.05
+          ],
+          "color": "#1a2430"
+        },
+        {
+          "id": "bus_parabrisas_alta",
+          "nombre": "Parabrisas superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.75,
+            5.52
+          ],
+          "dimensiones": [
+            2.3,
+            1.0,
+            0.05
+          ],
+          "color": "#1a2430"
+        }
+      ]
+    },
+    {
+      "id": "figura_amarilla",
+      "nombre": "Figura con abrigo amarillo",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        0.6,
+        0,
+        -2.5
+      ],
+      "rotacion_grados": [
+        0,
+        -70,
+        0
+      ],
+      "altura_m": 1.5,
+      "color": "#c9a000",
+      "pose": {
+        "columna": [
+          12,
+          0,
+          0
+        ],
+        "cadera_der": [
+          -60,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          40,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          30,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          90,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -50,
+          0,
+          5
+        ],
+        "codo_izq": [
+          -90,
+          0,
+          0
+        ],
+        "hombro_der": [
+          40,
+          0,
+          -5
+        ],
+        "codo_der": [
+          -80,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "persona_1",
+      "nombre": "Persona 1",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        3.6,
+        0.15,
+        -3.5
+      ],
+      "rotacion_grados": [
+        0,
+        -2,
+        0
+      ],
+      "altura_m": 1.78,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "persona_2",
+      "nombre": "Persona 2",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        4.8,
+        0.15,
+        -4.5
+      ],
+      "rotacion_grados": [
+        0,
+        11,
+        0
+      ],
+      "altura_m": 1.7,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "persona_3",
+      "nombre": "Persona 3",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        3.2,
+        0.15,
+        -7.5
+      ],
+      "rotacion_grados": [
+        0,
+        -6,
+        0
+      ],
+      "altura_m": 1.82,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "persona_4",
+      "nombre": "Persona 4",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        5.2,
+        0.15,
+        -8.5
+      ],
+      "rotacion_grados": [
+        0,
+        7,
+        0
+      ],
+      "altura_m": 1.75,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "persona_5",
+      "nombre": "Persona 5",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        4.2,
+        0.15,
+        -11.5
+      ],
+      "rotacion_grados": [
+        0,
+        -10,
+        0
+      ],
+      "altura_m": 1.8,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bolardo_1",
+      "nombre": "Bolardo 1",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -1
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_2",
+      "nombre": "Bolardo 2",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -4
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_3",
+      "nombre": "Bolardo 3",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -7
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_4",
+      "nombre": "Bolardo 4",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -10
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "farola",
+      "nombre": "Farola",
+      "tipo": "grupo",
+      "posicion": [
+        1.9,
+        0.15,
+        -14
+      ],
+      "hijos": [
+        {
+          "id": "farola_poste",
+          "nombre": "Poste",
+          "tipo": "cilindro",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.15,
+            5,
+            0.15
+          ],
+          "color": "#333333"
+        },
+        {
+          "id": "farola_brazo",
+          "nombre": "Brazo",
+          "tipo": "caja",
+          "posicion": [
+            0.4,
+            4.9,
+            0
+          ],
+          "dimensiones": [
+            1.0,
+            0.1,
+            0.1
+          ],
+          "color": "#333333"
+        },
+        {
+          "id": "farola_lampara",
+          "nombre": "Lampara",
+          "tipo": "caja",
+          "posicion": [
+            0.9,
+            4.75,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.15,
+            0.25
+          ],
+          "color": "#444444"
+        }
+      ]
+    },
+    {
+      "id": "edificio_fondo",
+      "nombre": "Edificio de fondo",
+      "tipo": "caja",
+      "posicion": [
+        0,
+        0,
+        -60
+      ],
+      "dimensiones": [
+        34,
+        16,
+        6
+      ],
+      "color": "#b8a58c"
+    },
+    {
+      "id": "torre_base",
+      "nombre": "Torre",
+      "tipo": "caja",
+      "posicion": [
+        14,
+        0,
+        -58
+      ],
+      "dimensiones": [
+        4,
+        38,
+        4
+      ],
+      "color": "#a89878"
+    },
+    {
+      "id": "torre_remate",
+      "nombre": "Remate de la torre",
+      "tipo": "cono",
+      "posicion": [
+        14,
+        38,
+        -58
+      ],
+      "dimensiones": [
+        4,
+        8,
+        4
+      ],
+      "color": "#6b6b6b"
+    }
+  ],
+  "animacion": {
+    "duracion_s": 6,
+    "pistas": [
+      {
+        "id": "cabeza_p3",
+        "objeto": "persona_3",
+        "propiedad": "pose.cabeza",
+        "claves": [
+          {
+            "t": 2.0,
+            "valor": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": 2.25,
+            "valor": [
+              0,
+              -60,
+              0
+            ],
+            "interp": "suave"
+          },
+          {
+            "t": 2.7,
+            "valor": [
+              0,
+              -60,
+              0
+            ]
+          },
+          {
+            "t": 2.95,
+            "valor": [
+              0,
+              0,
+              0
+            ],
+            "interp": "suave"
+          }
+        ]
+      },
+      {
+        "id": "pos_p1",
+        "objeto": "persona_1",
+        "propiedad": "posicion",
+        "claves": [
+          {
+            "t": 0,
+            "valor": [
+              3.6,
+              0.15,
+              -3.5
+            ]
+          },
+          {
+            "t": 6,
+            "valor": [
+              3.6,
+              0.15,
+              -6.5
+            ],
+            "interp": "lineal"
+          }
+        ]
+      },
+      {
+        "id": "pos_bus",
+        "objeto": "bus",
+        "propiedad": "posicion",
+        "claves": [
+          {
+            "t": 1,
+            "valor": [
+              -2.2,
+              0,
+              -9.5
+            ]
+          },
+          {
+            "t": 6,
+            "valor": [
+              -2.2,
+              0,
+              -15.5
+            ],
+            "interp": "suave"
+          }
+        ]
+      }
+    ],
+    "acciones": []
+  }
+}

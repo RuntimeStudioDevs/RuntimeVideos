@@ -208,6 +208,95 @@ usuario: se mueve como en un videojuego y se graba el recorrido como una trayect
 - La lógica numérica pura está en `web/inmersivo_logica.js`, con pruebas en `web/test_inmersivo.mjs`
   (`node web/test_inmersivo.mjs`; las ejecuta también `test_previz.py` si hay Node).
 
+## Animación de la escena (etapa A1)
+
+Campo opcional `animacion` de `escena.json` (una escena sin él funciona igual). Se pueden animar
+objetos y articulaciones con **pistas de fotogramas clave**; la cámara sigue animándose con
+las trayectorias grabadas, y ambas comparten el mismo tiempo.
+
+```json
+"animacion": {
+  "duracion_s": 6,
+  "pistas": [
+    {"id": "cabeza_p3", "objeto": "persona_3", "propiedad": "pose.cabeza",
+     "claves": [{"t": 2.0, "valor": [0, 0, 0]},
+                {"t": 2.25, "valor": [0, -60, 0], "interp": "suave"},
+                {"t": 2.7, "valor": [0, -60, 0]},
+                {"t": 2.95, "valor": [0, 0, 0]}]}
+  ],
+  "acciones": []
+}
+```
+
+- `propiedad`: `posicion` (m), `rotacion_grados`, `escala`, `visible` (valor `[1]` o `[0]`) o
+  `pose.<articulación>` (grados; `pose.desplazamiento_raiz` en fracción de la altura).
+- `interp` de una clave gobierna el tramo que **llega** a ella: `suave` (por defecto, smoothstep),
+  `lineal` o `escalon` (mantiene el valor anterior y salta en `t`). `visible` siempre es escalón.
+- Antes de la primera clave y después de la última se mantiene el valor de la clave extrema.
+- La pista de una articulación reemplaza solo esa articulación; el resto de la pose base se conserva.
+- `id` de pista con el patrón `^[a-z0-9_]+$`, único. Un objeto no puede tener dos pistas de la misma
+  propiedad. Las claves van ordenadas por `t` (sin repetir) y dentro de `[0, duracion_s]`.
+  `esquema.py` (y por tanto el servidor al guardar) comprueba también que el objeto exista, que la
+  articulación exista para ese tipo de maniquí y que `valor` tenga 3 números (1 en `visible`).
+- `acciones` queda reservado para las acciones de alto nivel de la etapa A2 (caminar, girar la cabeza,
+  subirse...). Orden de evaluación: escena base, acciones, pistas (las pistas mandan).
+- Ejemplo: `ejemplos/animacion_basica.json` (la cabeza de `persona_3` gira -60° entre 2,25 y 2,7 s).
+
+**Línea de tiempo** (bajo el visor, solo si la escena tiene `animacion`): Reproducir/Pausar, barra para
+arrastrar, tiempo / duración y la lista de pistas; un clic en una pista salta a su inicio. «Base»
+muestra la escena sin animación. **Convivencia con la edición:** editar siempre modifica la escena
+**base**; al agarrar el gizmo, o al cambiar cualquier cosa en un panel, la vista vuelve antes a «Base»
+y la edición parte de la posición real, no de la animada. **G** arranca la animación en 0:00 y la
+reproduce mientras graba (en órbita o en modo inmersivo); reproducir una trayectoria mueve también la
+escena con el mismo tiempo, y la exportación a MP4 aplica la animación en el instante `i / fps` de cada
+fotograma (si la animación dura más que la trayectoria, manda la trayectoria). Al terminar, la vista
+vuelve al instante en que estaba.
+
+**Tiempo común:** la animación usa el mismo `t` que las muestras de la trayectoria. Al grabar, `t` es el
+tiempo desde que se pulsa G; al reproducir y exportar, el fotograma `i` usa `t = muestras[0].t + i / fps`
+(las grabaciones empiezan en 0). La línea de tiempo nunca muestra más que `duracion_s`: pasado ese
+instante se mantiene el último valor de cada pista.
+
+**Edición y animación:** durante una grabación no se puede editar la escena (gizmo desactivado, paneles
+de objetos inertes, Supr, Ctrl+D, Ctrl+Z, añadir e importar rechazados con aviso); solo se mueve la cámara.
+Toda edición desde un panel o el árbol vuelve antes a «Base», y los datos de la escena nunca reciben
+valores animados. Al borrar un objeto con pistas (o con descendientes con pistas) se pide confirmación
+indicando cuántas; se borran con él y Deshacer las recupera en la misma entrada. Al cambiar el id de un
+objeto, sus pistas lo siguen. Los ids de objeto repetidos se rechazan al guardar; si llegan en un archivo,
+manda siempre el primero (igual en la vista y en la animación) y se avisa al cargar.
+
+**Recarga segura:** la previz consulta cada 1,5 s `GET /api/escena/version` (marca a partir de la hora
+de modificación y el tamaño de `escena.json`; el `PUT` propio devuelve la nueva para no recargarse a
+sí misma). Si el archivo cambió desde fuera y no hay cambios sin guardar, se recarga sola y avisa.
+Con cambios sin guardar aparece un aviso con «Recargar» o «Conservar lo mío» (al guardar queda copia de
+la versión de disco en `_iteraciones/`). No se recarga durante una grabación, reproducción,
+exportación ni en el modo inmersivo: se aplaza. Mover la cámara con el ratón cuenta como cambio sin
+guardar y no se recarga durante una órbita en curso. Con un guardado en vuelo el sondeo no compara; si
+se edita durante un guardado o una carga, esas ediciones no se dan por guardadas ni se pisan. Si la lectura de
+`escena.json` falla, **no** se toma por escena vacía: se avisa, se bloquea el guardado y se reintenta.
+El servidor guarda copiando la versión anterior a `_iteraciones/` y escribiendo `escena.json.tmp` +
+`os.replace` (atómico): nunca hay un instante sin `escena.json` ni con el archivo a medias.
+
+**Inspección sin navegador** (`inspeccionar.mjs`, Node; mide lo mismo que se ve y se exporta):
+
+```
+node herramientas/previz/inspeccionar.mjs --escena <escena.json> [--t 5.2 | --desde 0 --hasta 10 --paso 0.5]
+    [--objeto persona_3] [--articulaciones] [--trayectoria rec_001]
+```
+
+Antes de medir valida la escena con `esquema.py` (las mismas reglas que el servidor; usa el Python de
+`.venv` si existe). La caja envolvente solo cuenta mallas visibles. Con `--trayectoria`, `t` es el tiempo de la
+escena (el mismo de la animación) y por objeto da `visibilidad` (`completo`, `parcial`, `fuera` o
+`detras_camara`), `fraccion_visible` (parte de su caja proyectada que cae dentro del cuadro) y
+`fraccion_altura` calculada recortando la caja contra el plano cercano.
+
+Imprime JSON por instante: por objeto, posición (local y de mundo), rotación, escala, caja envolvente en el
+mundo y visibilidad; con `--articulaciones`, rotación y posición de mundo de cada articulación del maniquí;
+con `--trayectoria`, la cámara en ese instante y, por objeto, si está en encuadre, su centro en píxeles y NDC y la
+fracción de la altura de la imagen que ocupa. Medidas en metros y grados redondeadas a 0,001. No escribe
+nada; los modelos importados se miden con su marcador.
+Pruebas: `node web/test_animacion.mjs` (las ejecuta también `test_previz.py` si hay Node).
+
 ## Ideas futuras
 
 Ninguna por ahora.

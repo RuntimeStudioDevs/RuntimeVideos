@@ -6,6 +6,7 @@ import * as Cam from './camara.js';
 import * as Man from './maniquies.js';
 import * as Grab from './grabacion.js';
 import * as Imp from './importar.js';
+import * as Anim from './animacion.js';
 import { ModoInmersivo, AJUSTES_POR_DEFECTO } from './inmersivo.js';
 import { normalizarAjustes } from './inmersivo_logica.js';
 
@@ -27,6 +28,16 @@ let artSel = null; // articulación seleccionada del maniquí seleccionado
 let infoServidor = { proyecto: '', toma: '', previz: '', referencia: null, escena_existe: false };
 let sucio = false;
 let gridVisible = true;
+let edicionN = 0;       // contador de ediciones (detecta cambios durante un guardado o una carga)
+let guardando = false;  // PUT de escena en vuelo
+let cargando = false;
+let bloqueoGuardado = null; // texto del motivo si la última lectura falló: no se guarda para no pisar el archivo
+let orbitando = false;
+let animT = null;       // instante de animación mostrado; null = escena base
+let animPlay = null;    // reproducción de la línea de tiempo {t0, desde}
+let animPrevia = null;  // instante mostrado antes de grabar (para restaurarlo)
+let versionEscena;      // versión de escena.json conocida (undefined hasta la primera carga)
+let avisoVersion = null;
 const hist = { pila: [], idx: -1 };
 const lectura = { alt: null, dist: null };
 
@@ -86,6 +97,11 @@ function redondearEscena(e) {
   if (tr) r.trayectorias = tr;
   return r;
 }
+// Toda edición desde un panel o el árbol vuelve antes a la escena base: los datos nunca reciben valores animados.
+for (const id of ['izq', 'p-objeto', 'p-referencia', 'p-escena']) {
+  for (const ev of ['input', 'change', 'click']) $(id).addEventListener(ev, () => { if (animT !== null) volverABase(); }, true);
+}
+function marcarSucio() { sucio = true; edicionN++; }
 const ocupado = () => !!(grabando || reproduccion || exportacion);
 
 // ------------------------------------------------------------------ historial
@@ -107,7 +123,9 @@ function botonesHistorial() {
   $('b-deshacer').disabled = b || hist.idx <= 0;
   $('b-rehacer').disabled = b || hist.idx >= hist.pila.length - 1;
 }
-function confirmar() {
+// Editar siempre edita la escena BASE: salvo que se pida lo contrario, la vista vuelve a la base.
+function confirmar(mantenerAnim = false) {
+  if (!mantenerAnim) { animT = null; animPlay = null; }
   escena = redondearEscena(escena);
   const s = instantanea();
   if (s !== hist.pila[hist.idx]) {
@@ -115,7 +133,7 @@ function confirmar() {
     hist.pila.push(s);
     if (hist.pila.length > 100) hist.pila.shift();
     hist.idx = hist.pila.length - 1;
-    sucio = true;
+    marcarSucio();
     actualizarEstadoSucio();
   }
   botonesHistorial();
@@ -125,6 +143,7 @@ function restaurar(delta) {
   if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de deshacer', true);
   const nuevo = hist.idx + delta;
   if (nuevo < 0 || nuevo >= hist.pila.length) return;
+  animT = null; animPlay = null;
   generacionEscena++;
   hist.idx = nuevo;
   const restaurada = JSON.parse(hist.pila[nuevo]);
@@ -133,7 +152,7 @@ function restaurar(delta) {
   restaurada.camara.posicion = escena.camara.posicion;
   restaurada.camara.objetivo = escena.camara.objetivo;
   escena = restaurada;
-  sucio = true;
+  marcarSucio();
   actualizarEstadoSucio();
   botonesHistorial();
   Cam.aplicarCamara(camara, controles, escena.camara);
@@ -156,6 +175,8 @@ function reconstruir() {
   pintarPanelReferencia();
   pintarPanelEscena();
   pintarPanelGrabacion();
+  if (animT !== null && escena.animacion) Anim.aplicar(Anim.evaluar(escena, animT), mapa); else animT = null;
+  pintarLinea();
   pedirRender();
 }
 function engancharSeleccion() {
@@ -219,9 +240,18 @@ gizmo.addEventListener('dragging-changed', (e) => {
   controles.enabled = !e.value;
   if (!e.value) setTimeout(finArrastre, 0);
 });
+// Si hay un instante de animación a la vista y se agarra el gizmo, se vuelve antes a la escena base: se edita
+// siempre la base (así el arrastre parte de la posición real, no de la animada).
+window.addEventListener('pointerdown', (e) => {
+  if (e.target === lienzo && animT !== null && gizmo.object && gizmo.axis) volverABase();
+}, true);
 function finArrastre() {
   const g = seleccionId ? mapa.get(seleccionId) : null;
   if (!g) return;
+  if (animT !== null || grabando) { // nunca se vuelca a la base un Object3D en estado animado
+    volverABase();
+    return estado('Edición descartada: había un instante de animación a la vista. Pulse Base y edite de nuevo', true);
+  }
   if (artSel && g.userData.maniqui) {
     const d = datosSel();
     if (!d || !g.userData.articulaciones.has(artSel)) return;
@@ -232,7 +262,8 @@ function finArrastre() {
   confirmar();
 }
 controles.addEventListener('change', () => { actualizarLecturaCamara(); pedirRender(); });
-controles.addEventListener('end', () => { sucio = true; actualizarEstadoSucio(); });
+controles.addEventListener('start', () => { orbitando = true; });
+controles.addEventListener('end', () => { orbitando = false; marcarSucio(); actualizarEstadoSucio(); });
 
 let apretado = null;
 lienzo.addEventListener('pointerdown', (e) => { apretado = { x: e.clientX, y: e.clientY, boton: e.button }; });
@@ -258,6 +289,7 @@ lienzo.addEventListener('pointerup', (e) => {
 
 // ------------------------------------------------------------------ acciones sobre objetos
 function anadir(tipo) {
+  if (ocupado()) return estado('No se puede añadir mientras se graba, reproduce o exporta', true);
   const usados = Esc.todosLosIds(escena.objetos);
   const nuevo = Esc.nuevoObjeto(tipo, usados);
   const sel = datosSel();
@@ -268,13 +300,20 @@ function anadir(tipo) {
   confirmar();
 }
 function borrar() {
+  if (ocupado()) return estado('No se puede borrar mientras se graba, reproduce o exporta', true);
   const r = seleccionId ? Esc.buscar(escena.objetos, seleccionId) : null;
   if (!r) return;
+  // Pistas de animación del objeto y de sus descendientes: se borran con él (deshacer las recupera).
+  const ids = Esc.todosLosIds([r.obj]);
+  const pistas = escena.animacion ? escena.animacion.pistas.filter((p) => ids.has(p.objeto)) : [];
+  if (pistas.length && !confirm(`El objeto tiene ${pistas.length} pista(s) de animación (${pistas.map((p) => p.id).join(', ')}). Se borrarán junto con él; Deshacer las recupera. ¿Continuar?`)) return;
+  if (pistas.length) escena.animacion.pistas = escena.animacion.pistas.filter((p) => !ids.has(p.objeto));
   r.lista.splice(r.indice, 1);
   seleccionId = null;
   confirmar();
 }
 function duplicar() {
+  if (ocupado()) return estado('No se puede duplicar mientras se graba, reproduce o exporta', true);
   const r = seleccionId ? Esc.buscar(escena.objetos, seleccionId) : null;
   if (!r) return;
   const copia = Esc.clonarConIds(r.obj, Esc.todosLosIds(escena.objetos));
@@ -296,7 +335,7 @@ function enfocar() {
   controles.target.copy(centro);
   camara.position.copy(centro).addScaledVector(dir, dist);
   controles.update();
-  sucio = true;
+  marcarSucio();
   pedirRender();
 }
 function mover(id, nuevoPadreId) {
@@ -390,6 +429,7 @@ function pintarPanelObjeto() {
     const usados = Esc.todosLosIds(escena.objetos);
     if (!/^[a-z0-9_]+$/.test(nuevo)) { estado('Id no válido: use a-z, 0-9 y _', true); idIn.value = d.id; return; }
     if (nuevo !== d.id && usados.has(nuevo)) { estado('Id ya usado por otro objeto', true); idIn.value = d.id; return; }
+    if (nuevo !== d.id && escena.animacion) for (const p of escena.animacion.pistas) if (p.objeto === d.id) p.objeto = nuevo; // las pistas siguen al objeto
     d.id = nuevo; seleccionId = nuevo; confirmar();
   });
   cont.append(fila('Id', idIn));
@@ -555,7 +595,7 @@ function pintarPanelReferencia() {
   if (!imgRef.src.includes('/api/referencia')) imgRef.src = '/api/referencia?' + Date.now();
   const rango = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(Math.round(r.opacidad * 100)) });
   rango.addEventListener('input', () => { r.opacidad = parseInt(rango.value, 10) / 100; aplicarRef(); });
-  rango.addEventListener('change', () => { sucio = true; confirmarSinReconstruir(); });
+  rango.addEventListener('change', () => { marcarSucio(); confirmarSinReconstruir(); });
   const vis = el('input', { type: 'checkbox', checked: r.visible });
   vis.addEventListener('change', () => { r.visible = vis.checked; aplicarRef(); confirmarSinReconstruir(); });
   cont.append(el('p', { className: 'ayuda', textContent: infoServidor.referencia }));
@@ -578,7 +618,7 @@ function confirmarSinReconstruir() {
     hist.pila.push(s);
     if (hist.pila.length > 100) hist.pila.shift();
     hist.idx = hist.pila.length - 1;
-    sucio = true;
+    marcarSucio();
     actualizarEstadoSucio();
     botonesHistorial();
   }
@@ -620,7 +660,10 @@ function normalizar(e) {
   return e;
 }
 async function cargar() {
+  if (cargando) return;
+  cargando = true;
   generacionEscena++;
+  const edicionInicial = edicionN;
   let errorDef = null;
   try {
     if (!Man.hayDefiniciones()) {
@@ -633,7 +676,18 @@ async function cargar() {
     const est = await api('/api/estado');
     if (est.ok) infoServidor = est.cuerpo;
     $('info-toma').textContent = `${infoServidor.proyecto} / ${infoServidor.toma}`;
+    const rv = await api('/api/escena/version');
     const r = await api('/api/escena');
+    if (!r.ok && r.status !== 404) throw new Error(`no se pudo leer escena.json (HTTP ${r.status})`);
+    if (edicionN !== edicionInicial) { // se editó durante la carga: no se pisa lo editado
+      estado('Carga descartada: se editó mientras cargaba. Pulse Recargar si quiere la versión de disco', true);
+      return;
+    }
+    animT = null; animPlay = null;
+    versionEscena = rv.ok ? rv.cuerpo.version : null;
+    bloqueoGuardado = null;
+    avisoVersion = null;
+    ocultarAviso();
     escena = r.ok ? normalizar(r.cuerpo) : Esc.escenaVacia();
     imgRef.removeAttribute('src');
     seleccionId = null;
@@ -641,16 +695,25 @@ async function cargar() {
     iniciarHistorial();
     reconstruir();
     sucio = false;
+    const dup = Esc.idsDuplicados(escena.objetos);
     estado(r.ok ? 'Escena cargada'
       : 'Sin escena guardada: escena vacía');
+    if (dup.length) estado(`Aviso: ids de objeto repetidos (${dup.join(', ')}); solo se usa el primero de cada uno. Corríjalos en escena.json`, true);
     if (errorDef) estado(errorDef + '. Los maniquíes se muestran como marcadores.', true);
     if (errorDef) $('info-toma').textContent += ' | ERROR: maniquíes no cargados';
   } catch (e) {
-    estado('No se pudo cargar: ' + e.message, true);
+    // Un fallo de lectura NO es una escena vacía: se avisa y se bloquea el guardado para no sobrescribir el archivo.
+    bloqueoGuardado = e.message;
+    estado('No se pudo cargar: ' + e.message + '. No se guarda hasta recargar con éxito', true);
+  } finally {
+    cargando = false;
   }
 }
 async function guardar() {
   if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de guardar', true);
+  if (guardando) return;
+  if (bloqueoGuardado) return estado('No se puede guardar: la última lectura de escena.json falló (' + bloqueoGuardado + '). Pulse Recargar', true);
+  if (animT !== null) { animPlay = null; mostrarAnim(null); } // se guarda siempre la base
   sincronizarCamara();
   const datos = redondearEscena(JSON.parse(JSON.stringify(escena)));
   if (infoServidor.referencia) {
@@ -658,18 +721,23 @@ async function guardar() {
   } else {
     delete datos.referencia;
   }
+  const edicionAntes = edicionN;
+  guardando = true;
   try {
     const r = await api('/api/escena', { method: 'PUT', body: JSON.stringify(datos) });
     if (!r.ok) {
       const errs = (r.cuerpo && r.cuerpo.errores) || [];
-      estado('Error al guardar: ' + ((r.cuerpo && r.cuerpo.error) || r.status) + (errs.length ? ' | ' + errs.slice(0, 3).join(' ; ') : ''), true);
+      estado('Error al guardar: ' + ((r.cuerpo && r.cuerpo.error) || r.status) + (errs.length ? ' | ' + errs.slice(0, 5).join(' ; ') : ''), true);
       return;
     }
-    sucio = false;
+    if (edicionN === edicionAntes) sucio = false; // si se editó durante el envío, sigue habiendo cambios sin guardar
+    if (r.cuerpo.version !== undefined) { versionEscena = r.cuerpo.version; ocultarAviso(); }
     infoServidor.escena_existe = true;
     estado('Guardado' + (r.cuerpo.respaldo ? ` (respaldo: ${r.cuerpo.respaldo})` : ''));
   } catch (e) {
     estado('Error al guardar: ' + e.message, true);
+  } finally {
+    guardando = false;
   }
 }
 // Oculta grid, gizmo y selección y dimensiona el renderer a w x h; devuelve la función que lo restaura.
@@ -742,6 +810,9 @@ function copiaCamara() {
 
 function iniciarGrabacion() {
   if (ocupado()) return estado('Hay otra operación en curso', true);
+  animPlay = null;
+  animPrevia = animT;
+  if (Anim.duracion(escena)) mostrarAnim(0); // la animación arranca en 0:00 junto con la grabación
   grabando = new Grab.Grabadora(camaraActual);
   $('rec').hidden = false;
   estado('Grabando: mueva la cámara con el ratón o cambie la focal (G para detener)');
@@ -751,6 +822,7 @@ function iniciarGrabacion() {
 function bucleGrabacion(t) {
   if (!grabando) return;
   grabando.tick(t);
+  if (Anim.duracion(escena)) mostrarAnim(grabando.transcurrido);
   $('rec').textContent = 'REC ' + Grab.formatoTiempo(grabando.transcurrido);
   pedirRender();
   if (grabando.transcurrido >= Grab.LIMITE_GRABACION_S) {
@@ -764,12 +836,13 @@ function detenerGrabacion() {
   const muestras = grabando.detener();
   grabando = null;
   $('rec').hidden = true;
-  if (muestras.length < 2) { pintarPanelGrabacion(); return estado('Grabación vacía: no se guardó', true); }
+  animT = animPrevia; // la vista vuelve al estado previo
+  if (muestras.length < 2) { restaurarAnimPrevia(); pintarPanelGrabacion(); return estado('Grabación vacía: no se guardó', true); }
   const tray = { id: Grab.siguienteId(escena.trayectorias), fps: fpsSalida, muestras };
   const dur = Grab.duracion(tray);
   if (!escena.trayectorias) escena.trayectorias = [];
   escena.trayectorias.push(tray);
-  confirmar();
+  confirmar(true);
   ultimaGrabacion = '';
   estado(`Trayectoria ${tray.id}: ${dur.toFixed(1)} s, ${muestras.length} muestras (cambios sin guardar)`);
 }
@@ -781,7 +854,8 @@ function reproducir(id) {
   const tray = (escena.trayectorias || []).find((x) => x.id === id);
   if (!tray) return;
   if (tray.muestras.length < 2) return estado('La trayectoria necesita al menos 2 muestras', true);
-  reproduccion = { id, t0: null, previa: copiaCamara() };
+  animPlay = null;
+  reproduccion = { id, t0: null, previa: copiaCamara(), animPrevia: animT };
   controles.enabled = false;
   gizmo.enabled = false;
   pintarPanelGrabacion();
@@ -794,6 +868,7 @@ function bucleReproduccion(t) {
   if (reproduccion.t0 === null) reproduccion.t0 = t;
   const seg = (t - reproduccion.t0) / 1000;
   aplicarMuestra(Grab.interpolar(tray, seg));
+  if (Anim.duracion(escena)) mostrarAnim(tray.muestras[0].t + seg); // convención: la animación usa el t de las muestras
   pedirRender();
   if (seg >= Grab.duracion(tray)) return detenerReproduccion();
   requestAnimationFrame(bucleReproduccion);
@@ -801,7 +876,10 @@ function bucleReproduccion(t) {
 function detenerReproduccion() {
   if (!reproduccion) return;
   const previa = reproduccion.previa;
+  const animPrev = reproduccion.animPrevia;
   reproduccion = null;
+  animT = animPrev;
+  restaurarAnimPrevia();
   controles.enabled = true;
   gizmo.enabled = true;
   restaurarCamaraPrevia(previa);
@@ -813,17 +891,20 @@ function borrarTrayectoria(id) {
   if (ocupado()) return;
   escena.trayectorias = (escena.trayectorias || []).filter((x) => x.id !== id);
   if (!escena.trayectorias.length) delete escena.trayectorias;
-  confirmar();
+  confirmar(true);
 }
 
 // Durante la reproducción y la exportación nada puede cambiar la escena ni la cámara.
 function aplicarBloqueo() {
   const b = !!(reproduccion || exportacion);
   const bi = b || !!(inm && inm.activo);
-  for (const id of ['izq', 'p-objeto', 'p-camara', 'p-referencia', 'p-escena']) $(id).inert = bi;
+  for (const id of ['izq', 'p-objeto', 'p-camara', 'p-referencia', 'p-escena']) $(id).inert = bi || (!!grabando && id !== 'p-camara');
+  gizmo.enabled = !(bi || grabando || reproduccion || exportacion);
   $('p-inmersivo').inert = b;
   for (const id of ['b-guardar', 'b-capturar']) $(id).disabled = b;
   $('b-recargar').disabled = bi;
+  $('linea').inert = bi || !!grabando;
+  if (bi) animPlay = null;
   botonesHistorial();
 }
 
@@ -849,6 +930,8 @@ async function exportar(id) {
   const total = Grab.totalFotogramas(tray, fps);
   if (total > 3601) return estado(`La trayectoria necesita ${total} fotogramas; el máximo es 3601`, true);
   const previa = copiaCamara();
+  const animPrev = animT;
+  animPlay = null;
   exportacion = { cancelar: false, i: 0, total, id };
   ultimoResultado = '';
   controles.enabled = false;
@@ -864,6 +947,7 @@ async function exportar(id) {
     let envio = null;
     for (let i = 0; i < total && !exportacion.cancelar; i++) {
       aplicarMuestra(Grab.interpolar(tray, i / fps), w / h);
+      if (escena.animacion) Anim.aplicar(Anim.evaluar(escena, tray.muestras[0].t + i / fps), mapa); // la escena animada en el mismo instante
       renderer.render(scene, camara);
       const url = lienzo.toDataURL('image/png');
       if (envio) await envio; // como máximo un envío en vuelo mientras se renderiza el siguiente
@@ -900,6 +984,8 @@ const dif = [];
     if (sesion) { try { await api('/api/export/cancelar', { method: 'POST', body: JSON.stringify({ sesion }) }); } catch (_) { /* nada */ } }
   } finally {
     exportacion = null;
+    animT = animPrev;
+    restaurarAnimPrevia();
     if (restaurarVista) restaurarVista();
     controles.enabled = true;
     gizmo.enabled = true;
@@ -977,6 +1063,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'i' && !ctrl && !e.altKey) { if (!e.repeat) entrarInmersivo(); return; }
   if (k === 'g' && !ctrl) { if (!reproduccion) alternarGrabacion(); return; }
+  if (grabando && (k === 'delete' || (ctrl && k === 'd') || (ctrl && (k === 'z' || k === 'y')))) { e.preventDefault(); return estado('No se puede editar la escena mientras se graba', true); }
   if (reproduccion) { if (k === 'escape') detenerReproduccion(); return; }
   if (ctrl && k === 'z') { e.preventDefault(); return restaurar(e.shiftKey ? 1 : -1); }
   if (ctrl && k === 'y') { e.preventDefault(); return restaurar(1); }
@@ -1050,6 +1137,106 @@ window.addEventListener('drop', async (e) => {
 
 cargar();
 
+// ------------------------------------------------------------------ animación: línea de tiempo
+const fmtT = (s) => {
+  const m = Math.floor(s / 60);
+  return `${m}:${(s - m * 60).toFixed(2).replace('.', ',').padStart(5, '0')}`;
+};
+function mostrarAnim(t) {
+  animT = t;
+  Anim.aplicar(Anim.evaluar(escena, t), mapa);
+  actualizarLinea();
+  pedirRender();
+}
+function restaurarAnimPrevia() {
+  if (escena.animacion) Anim.aplicar(Anim.evaluar(escena, animT), mapa); else animT = null;
+  actualizarLinea();
+  pedirRender();
+}
+function pausarLinea() { animPlay = null; actualizarLinea(); }
+function volverABase() {
+  animPlay = null;
+  if (animT !== null) mostrarAnim(null); else actualizarLinea();
+}
+function reproducirLinea() {
+  if (!escena.animacion || ocupado() || (inm && inm.activo)) return;
+  const dur = Anim.duracion(escena);
+  animPlay = { t0: null, desde: animT === null || animT >= dur ? 0 : animT };
+  actualizarLinea();
+  requestAnimationFrame(bucleLinea);
+}
+function bucleLinea(ts) {
+  if (!animPlay) return;
+  if (animPlay.t0 === null) animPlay.t0 = ts;
+  const t = animPlay.desde + (ts - animPlay.t0) / 1000;
+  const dur = Anim.duracion(escena);
+  if (t >= dur) { animPlay = null; mostrarAnim(dur); return; }
+  mostrarAnim(t);
+  requestAnimationFrame(bucleLinea);
+}
+function actualizarLinea() {
+  const a = escena.animacion;
+  if (!a) return;
+  const dur = a.duracion_s;
+  $('anim-rango').value = String(animT === null ? 0 : Math.min(animT, dur));
+  $('anim-tiempo').textContent = animT === null ? `Base (sin animación) · ${fmtT(dur)}` : `${fmtT(Math.min(animT, dur))} / ${fmtT(dur)}`;
+  $('b-anim-play').textContent = animPlay ? 'Pausar' : 'Reproducir';
+  $('b-anim-base').disabled = animT === null;
+}
+function pintarLinea() {
+  const sec = $('linea');
+  const a = escena.animacion;
+  sec.hidden = !a;
+  if (!a) return;
+  $('anim-rango').max = String(a.duracion_s);
+  const lista = $('linea-pistas');
+  lista.replaceChildren();
+  const res = Anim.resumenPistas(escena);
+  if (!res.length && !(a.acciones || []).length) lista.append(el('div', { className: 'ayuda', textContent: 'Sin pistas.' }));
+  for (const p of res) {
+    const d = el('div', { className: 'pista', title: 'Clic: saltar al inicio de la pista', textContent: `${p.objeto} · ${p.propiedad} · ${fmtT(p.desde)} - ${fmtT(p.hasta)}` });
+    d.addEventListener('click', () => { pausarLinea(); mostrarAnim(p.desde); });
+    lista.append(d);
+  }
+  for (const ac of a.acciones || []) lista.append(el('div', { className: 'ayuda', textContent: `acción ${ac.tipo} · ${ac.id}` }));
+  lista.append(el('p', { className: 'ayuda', textContent: 'Editar siempre modifica la escena base: al tocar el gizmo o un panel, la vista vuelve a Base.' }));
+  actualizarLinea();
+}
+$('b-anim-play').addEventListener('click', () => { if (animPlay) pausarLinea(); else reproducirLinea(); });
+$('b-anim-base').addEventListener('click', volverABase);
+$('anim-rango').addEventListener('input', (e) => { animPlay = null; mostrarAnim(parseFloat(e.target.value)); });
+
+// ------------------------------------------------------------------ recarga segura (cambios hechos fuera)
+function ocultarAviso() { $('aviso').hidden = true; }
+function mostrarAviso() {
+  $('aviso-texto').textContent = 'escena.json cambió fuera de la previz y hay cambios sin guardar.';
+  $('aviso').hidden = false;
+}
+$('b-aviso-recargar').addEventListener('click', () => { ocultarAviso(); cargar(); });
+$('b-aviso-conservar').addEventListener('click', () => { versionEscena = avisoVersion; ocultarAviso(); estado('Se conservan los cambios propios; al guardar se hará copia de la versión de disco'); });
+let sondeando = false;
+async function sondearVersion() {
+  if (sondeando || cargando || guardando) return;
+  if (ocupado() || (inm && inm.activo) || gizmo.dragging || orbitando) return; // se aplaza hasta que termine
+  sondeando = true;
+  try {
+    if (versionEscena === undefined || (bloqueoGuardado && !sucio)) { await cargar(); return; } // la lectura falló: se reintenta
+    const r = await api('/api/escena/version');
+    if (!r.ok || guardando) return; // con un PUT en vuelo no se compara (evita un aviso falso)
+    const v = r.cuerpo.version;
+    if (v === versionEscena) return;
+    if (ocupado() || (inm && inm.activo) || guardando) return;
+    if (!sucio) {
+      await cargar();
+      estado('Escena recargada: cambió en disco');
+    } else if (avisoVersion !== v) {
+      avisoVersion = v;
+      mostrarAviso();
+    }
+  } catch (_) { /* servidor no disponible: se reintenta */ } finally { sondeando = false; }
+}
+setInterval(sondearVersion, 1500);
+
 // ------------------------------------------------------------------ modo inmersivo (primera persona)
 const CLAVE_INM = 'previz_inmersivo';
 function cargarAjustesInm() {
@@ -1067,7 +1254,7 @@ inm = new ModoInmersivo({
   camara, controles, gizmo, raiz, visor, lienzo, ajustes: ajustesInm, pedirRender,
   hud: { info: $('inm-info'), cruz: $('inm-cruz') },
   getFocal: () => escena.camara.focal_mm,
-  setFocal: (f) => { escena.camara.focal_mm = f; Cam.fijarFocal(camara, escena.camara); sucio = true; actualizarEstadoSucio(); },
+  setFocal: (f) => { escena.camara.focal_mm = f; Cam.fijarFocal(camara, escena.camara); marcarSucio(); actualizarEstadoSucio(); },
   getRec: () => (grabando ? 'REC ' + Grab.formatoTiempo(grabando.transcurrido) : ''),
   alEntrar: () => {
     focalAlEntrar = escena.camara.focal_mm;
@@ -1087,9 +1274,9 @@ inm = new ModoInmersivo({
       ayudasAlEntrar = null;
     }
     $('b-inmersivo').textContent = 'Modo inmersivo (I)';
-    aplicarBloqueo();
+    aplicarBloqueo(); // también deja el gizmo desactivado si se está grabando
     pintarPanelCamara();
-    if (escena.camara.focal_mm !== focalAlEntrar) confirmar(); // una sola entrada de historial para la focal
+    if (escena.camara.focal_mm !== focalAlEntrar) confirmar(true); // una sola entrada de historial para la focal
     estado('Modo inmersivo terminado');
   },
 });

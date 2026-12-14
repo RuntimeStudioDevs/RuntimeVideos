@@ -69,6 +69,11 @@ export function recorrer(objetos, fn, padre = null) {
     if (o.hijos) recorrer(o.hijos, fn, o);
   }
 }
+export function idsDuplicados(objetos) {
+  const vistos = new Set(), dup = [];
+  recorrer(objetos, (o) => { if (vistos.has(o.id) && !dup.includes(o.id)) dup.push(o.id); vistos.add(o.id); });
+  return dup;
+}
 export function todosLosIds(objetos) {
   const s = new Set();
   recorrer(objetos, (o) => s.add(o.id));
@@ -183,7 +188,7 @@ export function crearObjeto3D(d, mapa) {
     if (malla.userData.articulaciones) { g.userData.articulaciones = malla.userData.articulaciones; g.userData.maniqui = malla; }
   }
   if (d.tipo === 'modelo' && d.archivo) colocarModelo(g, d, malla);
-  mapa.set(d.id, g);
+  if (!mapa.has(d.id)) mapa.set(d.id, g); // ids repetidos: manda el primero (igual que buscar y la animación)
   for (const h of d.hijos || []) g.add(crearObjeto3D(h, mapa));
   return g;
 }
