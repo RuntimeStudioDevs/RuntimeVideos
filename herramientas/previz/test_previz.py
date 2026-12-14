@@ -805,10 +805,187 @@ class TestAnimacionEsquema(unittest.TestCase):
         self.assertTrue(self._errores(lambda e: self._pista(e)["claves"][0].update(t=-1)))
         self.assertTrue(self._errores(lambda e: e["animacion"].pop("duracion_s")))
 
-    def test_acciones_abiertas_para_a2(self):
-        def m(e):
-            e["animacion"]["acciones"] = [{"id": "camina", "tipo": "caminar", "ruta": [[0, 0], [1, 1]]}]
-        self.assertEqual(self._errores(m), [])
+    def test_ejemplo_del_bus_valido(self):
+        with open(AQUI / "ejemplos" / "animacion_bus.json", encoding="utf-8") as f:
+            self.assertEqual(esquema.validate(json.load(f)), [])
+
+
+class TestAnimacionAcciones(unittest.TestCase):
+    def _escena(self, *acciones):
+        e = cargar_ejemplo()
+        e["animacion"] = {"duracion_s": 10, "pistas": [], "acciones": list(acciones)}
+        return e
+
+    def _ok(self, *acciones):
+        errs = esquema.validate(self._escena(*acciones))
+        self.assertEqual(errs, [])
+
+    def _mal(self, patron, *acciones):
+        errs = esquema.validate(self._escena(*acciones))
+        self.assertTrue(any(patron in x for x in errs), errs)
+
+    CAM = {"id": "c1", "tipo": "caminar", "objeto": "persona_1", "desde": 1, "ruta": [[3.6, -3.5], [3.6, 2]]}
+
+    def test_cada_tipo_valido(self):
+        self._ok(
+            self.CAM,
+            {"id": "c2", "tipo": "correr", "objeto": "persona_2", "desde": 0, "hasta": 3, "velocidad": 3, "ruta": [[4.8, -4.5], [4.8, 0]]},
+            {"id": "g", "tipo": "girar_cabeza", "objeto": "persona_3", "desde": 2, "hasta": 3, "yaw": -60},
+            {"id": "m", "tipo": "mirar_a", "objeto": "persona_4", "desde": 1, "hasta": 4, "objetivo": "persona_5"},
+            {"id": "m2", "tipo": "mirar_a", "objeto": "persona_5", "desde": 1, "hasta": 4, "objetivo": [0, 1.6, 0]},
+            {"id": "k", "tipo": "pose", "objeto": "figura_amarilla", "desde": 1, "hasta": 2, "preset": "brazos_en_t"},
+            {"id": "mv", "tipo": "mover", "objeto": "bus", "desde": 5, "hasta": 10, "delta": [0, 0, 8], "curva": "acelera"},
+            {"id": "mv2", "tipo": "mover", "objeto": "farola", "desde": 0, "hasta": 1, "a": [1, 0, 1]},
+            {"id": "or", "tipo": "orientar", "objeto": "bolardo_1", "desde": 0, "hasta": 1, "rotacion_grados": [0, 45, 0]},
+            {"id": "ap", "tipo": "aparecer", "objeto": "bolardo_2", "en": 2}, {"id": "oc", "tipo": "ocultar", "objeto": "bolardo_3", "en": 2})
+
+    def test_subirse_a_valido_y_con_caminar_previo(self):
+        self._ok({"id": "c", "tipo": "correr", "objeto": "figura_amarilla", "desde": 0, "ruta": [[0.6, -2.5], [-0.8, -9.5]]},
+                 {"id": "s", "tipo": "subirse_a", "objeto": "figura_amarilla", "vehiculo": "bus", "punto": [1.3, 0.1, 0], "desde": 3, "ocultar": True})
+
+    def test_tipo_y_parametros_obligatorios(self):
+        self._mal("tipo", {"id": "x", "tipo": "volar", "objeto": "persona_1", "desde": 0})
+        self._mal("ruta", {"id": "x", "tipo": "caminar", "objeto": "persona_1", "desde": 0})
+        self._mal("preset", {"id": "x", "tipo": "pose", "objeto": "persona_1", "desde": 0, "hasta": 1})
+        self._mal("objetivo", {"id": "x", "tipo": "mirar_a", "objeto": "persona_1", "desde": 0, "hasta": 1})
+        self._mal("vehiculo", {"id": "x", "tipo": "subirse_a", "objeto": "persona_1", "desde": 0, "punto": [0, 0, 0]})
+        self._mal("en", {"id": "x", "tipo": "aparecer", "objeto": "persona_1"})
+        self._mal("exactamente uno", {"id": "x", "tipo": "mover", "objeto": "bus", "desde": 0, "hasta": 1})
+        self._mal("exactamente uno", {"id": "x", "tipo": "mover", "objeto": "bus", "desde": 0, "hasta": 1, "a": [0, 0, 0], "delta": [1, 0, 0]})
+
+    def test_tiempos(self):
+        self._mal("mayor que desde", {"id": "x", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 3, "hasta": 3})
+        self._mal("supera duracion_s", {"id": "x", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 3, "hasta": 11})
+        self._mal("supera duracion_s", {"id": "x", "tipo": "ocultar", "objeto": "bus", "en": 12})
+        self.assertTrue(esquema.validate(self._escena({"id": "x", "tipo": "caminar", "objeto": "persona_1", "desde": -1, "ruta": [[0, 0], [1, 1]]})))
+
+    def test_objetos_existentes_y_compatibles(self):
+        self._mal("no existe", {"id": "x", "tipo": "ocultar", "objeto": "nadie", "en": 1})
+        self._mal("solo admite maniquíes", {"id": "x", "tipo": "caminar", "objeto": "bus", "desde": 0, "ruta": [[0, 0], [1, 1]]})
+        self._mal("solo admite maniquíes", {"id": "x", "tipo": "girar_cabeza", "objeto": "bolardo_1", "desde": 0, "hasta": 1})
+        self._mal("no existe", {"id": "x", "tipo": "subirse_a", "objeto": "persona_1", "vehiculo": "tren", "punto": [0, 0, 0], "desde": 1})
+        self._mal("a sí mismo", {"id": "x", "tipo": "mirar_a", "objeto": "persona_1", "desde": 0, "hasta": 1, "objetivo": "persona_1"})
+        self._mal("no existe", {"id": "x", "tipo": "mirar_a", "objeto": "persona_1", "desde": 0, "hasta": 1, "objetivo": "nadie"})
+        self._mal("3 números", {"id": "x", "tipo": "mirar_a", "objeto": "persona_1", "desde": 0, "hasta": 1, "objetivo": [1, 2]})
+        self._mal("no existe en", {"id": "x", "tipo": "pose", "objeto": "persona_1", "desde": 0, "hasta": 1, "preset": "volando"})
+
+    def test_ruta_y_parametros_de_formato(self):
+        self.assertTrue(esquema.validate(self._escena({"id": "x", "tipo": "caminar", "objeto": "persona_1", "desde": 0, "ruta": [[0, 0]]})))
+        self._mal("repite el punto", {"id": "x", "tipo": "caminar", "objeto": "persona_1", "desde": 0, "ruta": [[1, 1], [1, 1]]})
+        self.assertTrue(esquema.validate(self._escena({"id": "x", "tipo": "caminar", "objeto": "persona_1", "desde": 0, "ruta": [[0, 0], [1, 1]], "velocidad": 0})))
+        self.assertTrue(esquema.validate(self._escena({"id": "Mala id", "tipo": "ocultar", "objeto": "bus", "en": 1})))
+        self.assertTrue(esquema.validate(self._escena({"id": "x", "tipo": "ocultar", "objeto": "bus", "en": 1, "inventado": 1})))
+
+    def test_ids_unicos_entre_pistas_y_acciones(self):
+        e = cargar_animado()
+        e["animacion"]["acciones"] = [{"id": "cabeza_p3", "tipo": "ocultar", "objeto": "bus", "en": 1}]
+        self.assertTrue(any("repetido" in x for x in esquema.validate(e)))
+        self._mal("repetido", {"id": "a", "tipo": "ocultar", "objeto": "bus", "en": 1}, {"id": "a", "tipo": "aparecer", "objeto": "bus", "en": 2})
+
+    def test_solapamientos_incompatibles(self):
+        c1 = {"id": "c1", "tipo": "caminar", "objeto": "persona_1", "desde": 0, "hasta": 4, "ruta": [[0, 0], [1, 1]]}
+        c2 = {"id": "c2", "tipo": "correr", "objeto": "persona_1", "desde": 3, "hasta": 6, "ruta": [[1, 1], [2, 2]]}
+        self._mal("se solapa", c1, c2)
+        c2["desde"] = 4  # justo al terminar la anterior: compatible
+        self._ok(c1, c2)
+        self._mal("se solapa", c1, {"id": "mv", "tipo": "mover", "objeto": "persona_1", "desde": 2, "hasta": 3, "delta": [1, 0, 0]})
+        self._mal("se solapa", c1, {"id": "k", "tipo": "pose", "objeto": "persona_1", "desde": 2, "hasta": 3, "preset": "sentado"})
+        self._mal("se solapa", {"id": "g", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 0, "hasta": 3},
+                  {"id": "m", "tipo": "mirar_a", "objeto": "persona_1", "desde": 2, "hasta": 4, "objetivo": "bus"})
+        # caminar y girar la cabeza a la vez sí es compatible; también acciones de distintos objetos
+        self._ok(c1, {"id": "g", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 1, "hasta": 2, "yaw": 30},
+                 {"id": "c3", "tipo": "caminar", "objeto": "persona_2", "desde": 0, "hasta": 4, "ruta": [[0, 0], [1, 1]]})
+        # la duración de una ruta sin hasta se calcula con la velocidad (7 m a 1,4 m/s + 0,3 s)
+        largo = {"id": "l", "tipo": "caminar", "objeto": "persona_2", "desde": 0, "ruta": [[4.8, -4.5], [4.8, 2.5]]}
+        self._mal("se solapa", largo, {"id": "l2", "tipo": "caminar", "objeto": "persona_2", "desde": 4, "ruta": [[4.8, 2.5], [4.8, 4.5]]})
+        self._ok(largo, {"id": "l2", "tipo": "caminar", "objeto": "persona_2", "desde": 5.4, "ruta": [[4.8, 2.5], [4.8, 4.5]]})
+
+    def test_ninguna_accion_lanza_con_campos_ausentes_o_tipos_erroneos(self):
+        """Para cada tipo: se quita cada campo y se mete cada tipo erróneo en cada campo; nunca debe haber excepción."""
+        validas = [
+            {"id": "a1", "tipo": "caminar", "objeto": "persona_1", "desde": 1, "hasta": 4, "velocidad": 1.2, "y": 0.1, "ruta": [[3.6, -3.5], [3.6, 2]]},
+            {"id": "a2", "tipo": "correr", "objeto": "persona_2", "desde": 0, "ruta": [[4.8, -4.5], [4.8, 0]]},
+            {"id": "a3", "tipo": "girar_cabeza", "objeto": "persona_3", "desde": 2, "hasta": 3, "yaw": -60, "pitch": 10, "transicion": 0.2},
+            {"id": "a4", "tipo": "mirar_a", "objeto": "persona_4", "desde": 1, "hasta": 4, "objetivo": "persona_5", "transicion": 0.2},
+            {"id": "a5", "tipo": "pose", "objeto": "figura_amarilla", "desde": 1, "hasta": 2, "preset": "brazos_en_t", "mantener": True},
+            {"id": "a6", "tipo": "mover", "objeto": "bus", "desde": 5, "hasta": 10, "delta": [0, 0, 8], "curva": "acelera"},
+            {"id": "a7", "tipo": "orientar", "objeto": "bolardo_1", "desde": 0, "hasta": 1, "rotacion_grados": [0, 45, 0], "curva": "lineal"},
+            {"id": "a8", "tipo": "subirse_a", "objeto": "persona_5", "vehiculo": "bus", "punto": [1, 0, 0], "desde": 3, "ocultar": True},
+            {"id": "a9", "tipo": "aparecer", "objeto": "bolardo_2", "en": 2}, {"id": "a10", "tipo": "ocultar", "objeto": "bolardo_3", "en": 2},
+        ]
+        malos = [None, "x", 5, -3, 1e400, True, [], [[1]], [1, 2], [1, 2, 3, 4], {}, [None, None, None], [["a", "b"], ["c", "d"]], "persona_1", ""]
+        casos = 0
+
+        def chk(*acc):
+            errs = esquema.validate(self._escena(*acc))
+            self.assertFalse(any('no se pudieron validar' in x for x in errs), (acc, errs))
+            return errs
+        for base in validas:
+            self.assertEqual(chk(base), [], base["id"])
+            for campo in list(base):
+                quitado = {k: v for k, v in base.items() if k != campo}
+                chk(quitado)
+                casos += 1
+                for mal in malos:
+                    chk({**base, campo: mal})
+                    casos += 1
+            chk({**base, "campo_nuevo": 1})
+        # combinaciones con dos acciones del mismo objeto y sin `desde` en ninguna
+        chk({"id": "x", "tipo": "subirse_a", "objeto": "persona_1", "vehiculo": "bus", "punto": [0, 0, 0]},
+            {"id": "y", "tipo": "caminar", "objeto": "persona_1", "ruta": [[0, 0], [1, 1]]})
+        self.assertGreater(casos, 200)
+
+    def test_subirse_sin_desde_es_error_claro_y_no_500(self):
+        errs = esquema.validate(self._escena({"id": "s", "tipo": "subirse_a", "objeto": "persona_1", "vehiculo": "bus", "punto": [0, 0, 0]}))
+        self.assertTrue(any("desde" in x for x in errs), errs)
+
+    def test_vehiculo_valido(self):
+        base = {"id": "s", "tipo": "subirse_a", "objeto": "persona_1", "punto": [0, 0, 0], "desde": 1}
+        self._mal("maniquí", {**base, "vehiculo": "persona_2"})
+        self._mal("a sí mismo", {**base, "vehiculo": "persona_1"})
+        e = self._escena({**base, "vehiculo": "accesorio_p"})
+        for o in e["objetos"]:
+            if o["id"] == "persona_1":
+                o["hijos"] = [{"id": "accesorio_p", "tipo": "caja", "posicion": [0, 0, 0], "dimensiones": [1, 1, 1]}]
+        self.assertTrue(any("parte del propio personaje" in x for x in esquema.validate(e)), esquema.validate(e))
+        self._ok({**base, "vehiculo": "bus"})
+
+    def test_girar_cabeza_acotado(self):
+        base = {"id": "g", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 0, "hasta": 1}
+        self._ok({**base, "yaw": 80, "pitch": -45})
+        self._mal("fuera de ±80", {**base, "yaw": 90})
+        self._mal("fuera de ±45", {**base, "pitch": -50})
+
+    def test_locomocion_que_supera_la_duracion_es_error(self):
+        self._mal("supera duracion_s", {"id": "c", "tipo": "caminar", "objeto": "persona_1", "desde": 5, "ruta": [[0, 0], [0, 20]]})
+        self._mal("supera duracion_s", {"id": "c", "tipo": "caminar", "objeto": "persona_1", "desde": 5, "hasta": 12, "ruta": [[0, 0], [0, 2]]})
+        self._ok({"id": "c", "tipo": "caminar", "objeto": "persona_1", "desde": 5, "ruta": [[3.6, -3.5], [3.6, -1]]})
+
+    def test_el_tramo_de_transicion_cuenta_para_los_solapes_y_la_duracion(self):
+        # persona_1 está en (3.6,-3.5): la ruta empieza a 6,5 m, así que el tramo añadido alarga la acción
+        lejos = {"id": "l", "tipo": "caminar", "objeto": "persona_1", "desde": 0, "ruta": [[3.6, 3], [3.6, 5]]}
+        # sin transición duraría 2/1,4 + 0,3 = 1,73 s; con 6,5 m más, 6,37 s
+        self._mal("se solapa", lejos, {"id": "l2", "tipo": "caminar", "objeto": "persona_1", "desde": 4, "ruta": [[3.6, 5], [3.6, 6]]})
+        self._ok(lejos, {"id": "l2", "tipo": "caminar", "objeto": "persona_1", "desde": 6.5, "ruta": [[3.6, 5], [3.6, 6]]})
+
+    def test_mas_solapes_mover_orientar_pose_cabeza(self):
+        self._mal("se solapa", {"id": "m1", "tipo": "mover", "objeto": "bus", "desde": 0, "hasta": 3, "delta": [1, 0, 0]},
+                  {"id": "m2", "tipo": "mover", "objeto": "bus", "desde": 2, "hasta": 4, "delta": [1, 0, 0]})
+        self._mal("se solapa", {"id": "o1", "tipo": "orientar", "objeto": "bus", "desde": 0, "hasta": 3, "rotacion_grados": [0, 10, 0]},
+                  {"id": "o2", "tipo": "orientar", "objeto": "bus", "desde": 2, "hasta": 4, "rotacion_grados": [0, 20, 0]})
+        self._ok({"id": "m1", "tipo": "mover", "objeto": "bus", "desde": 0, "hasta": 3, "delta": [1, 0, 0]},
+                 {"id": "o1", "tipo": "orientar", "objeto": "bus", "desde": 1, "hasta": 4, "rotacion_grados": [0, 20, 0]})
+        self._mal("se solapa", {"id": "k1", "tipo": "pose", "objeto": "persona_1", "desde": 0, "hasta": 3, "preset": "sentado"},
+                  {"id": "k2", "tipo": "pose", "objeto": "persona_1", "desde": 2, "hasta": 4, "preset": "de_pie"})
+        self._mal("se solapa", {"id": "k1", "tipo": "pose", "objeto": "persona_1", "desde": 0, "hasta": 1, "preset": "sentado", "mantener": True},
+                  {"id": "k2", "tipo": "pose", "objeto": "persona_1", "desde": 5, "hasta": 6, "preset": "de_pie"})
+        self._mal("se solapa", {"id": "g1", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 0, "hasta": 3, "yaw": 10},
+                  {"id": "g2", "tipo": "girar_cabeza", "objeto": "persona_1", "desde": 2, "hasta": 4, "yaw": -10})
+
+    def test_nada_de_andar_tras_subirse(self):
+        sube = {"id": "s", "tipo": "subirse_a", "objeto": "figura_amarilla", "vehiculo": "bus", "punto": [1, 0, 0], "desde": 3}
+        self._mal("después de subirse_a", sube, {"id": "c", "tipo": "caminar", "objeto": "figura_amarilla", "desde": 5, "ruta": [[0, 0], [1, 1]]})
+        self._ok({"id": "c", "tipo": "caminar", "objeto": "figura_amarilla", "desde": 0, "hasta": 3, "ruta": [[0, 0], [1, 1]]}, sube)
 
 
 class TestEscrituraAtomica(unittest.TestCase):

@@ -1,7 +1,8 @@
 // Inspección de una escena de previz en Node, sin navegador: mide lo que se vería en cada instante.
 // Uso: node herramientas/previz/inspeccionar.mjs --escena <escena.json>
 //        [--t 5.2 | --desde 0 --hasta 10 --paso 0.5] [--objeto persona_3] [--articulaciones]
-//        [--trayectoria rec_001]
+//        [--trayectoria rec_001] [--acciones]
+//      node herramientas/previz/inspeccionar.mjs --escena <escena.json> --resumen   (resumen de cada acción)
 // t es el tiempo de la escena: la animación y las muestras de la trayectoria comparten ese tiempo.
 // La escena se valida con esquema.py (mismas reglas que el servidor).
 // Escribe JSON por la salida estándar. No modifica ningún archivo.
@@ -21,14 +22,17 @@ const Grab = await import('./web/grabacion.js');
 const Anim = await import('./web/animacion.js');
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
+const redondearTodo = (v) => (typeof v === 'number' ? r3(v) : Array.isArray(v) ? v.map(redondearTodo) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redondearTodo(x)])) : v);
 const v3 = (a) => [a[0], a[1], a[2]].map((x) => r3(x === 0 ? 0 : x)); // evita -0
 const fallo = (msg) => { console.error('Error: ' + msg); process.exit(2); };
 
 function leerArgs(argv) {
-  const a = { articulaciones: false };
+  const a = { articulaciones: false, acciones: false, resumen: false };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     if (k === '--articulaciones') { a.articulaciones = true; continue; }
+    if (k === '--acciones') { a.acciones = true; continue; }
+    if (k === '--resumen') { a.resumen = true; continue; }
     if (!k.startsWith('--')) fallo(`argumento no reconocido: ${k}`);
     const nombre = k.slice(2);
     if (!['escena', 't', 'desde', 'hasta', 'paso', 'objeto', 'trayectoria'].includes(nombre)) fallo(`opción desconocida: ${k}`);
@@ -75,7 +79,7 @@ function cajaVisible(g) {
   return caja;
 }
 
-function medirObjeto(g, id, opciones, camara, tamano) {
+function medirObjeto(g, id, opciones, camara, tamano, t) {
   const d = g.userData.datos;
   const caja = cajaVisible(g);
   const mundo = new THREE.Vector3();
@@ -92,6 +96,10 @@ function medirObjeto(g, id, opciones, camara, tamano) {
   if (!caja.isEmpty()) {
     const tam = caja.getSize(new THREE.Vector3());
     o.caja_mundo = { min: v3(caja.min.toArray()), max: v3(caja.max.toArray()), tamano: v3(tam.toArray()) };
+  }
+  if (opciones.acciones) {
+    o.acciones_activas = (accionesPorObjeto.get(id) || []).filter((x) => t >= x.desde - 1e-9 && t <= x.hasta + 1e-9)
+      .map((x) => ({ id: x.id, tipo: x.tipo, progreso: x.hasta > x.desde ? r3((t - x.desde) / (x.hasta - x.desde)) : 1 }));
   }
   if (opciones.articulaciones && g.userData.articulaciones) {
     o.articulaciones = {};
@@ -189,6 +197,15 @@ const aspecto = escena.camara.aspecto;
 const tamano = Cam.ajustarResolucion(escena.camara.resolucion || Cam.RESOLUCIONES[aspecto], aspecto).res;
 const camara = new THREE.PerspectiveCamera(50, Cam.ASPECTOS[aspecto] || 16 / 9, 0.1, 2000);
 
+const accionesPorObjeto = new Map();
+for (const ac of Anim.resumenAcciones(escena)) {
+  if (!accionesPorObjeto.has(ac.objeto)) accionesPorObjeto.set(ac.objeto, []);
+  accionesPorObjeto.get(ac.objeto).push(ac);
+}
+if (a.resumen) {
+  console.log(JSON.stringify({ escena: ruta, duracion_animacion_s: Anim.duracion(escena) || null, acciones: Anim.describirAcciones(escena).map((x) => redondearTodo(x)) }, null, 2));
+  process.exit(0);
+}
 const salida = {
   escena: ruta, duracion_animacion_s: Anim.duracion(escena) || null,
   trayectoria: tray ? tray.id : null, resolucion: tamano, instantes: [],
@@ -212,7 +229,7 @@ for (const t of instantes(a, escena)) {
   inst.objetos = [];
   for (const [id, g] of mapa) {
     if (a.objeto && id !== a.objeto) continue;
-    inst.objetos.push(medirObjeto(g, id, a, cam, tamano));
+    inst.objetos.push(medirObjeto(g, id, a, cam, tamano, t));
   }
   salida.instantes.push(inst);
 }

@@ -306,8 +306,13 @@ function borrar() {
   // Pistas de animación del objeto y de sus descendientes: se borran con él (deshacer las recupera).
   const ids = Esc.todosLosIds([r.obj]);
   const pistas = escena.animacion ? escena.animacion.pistas.filter((p) => ids.has(p.objeto)) : [];
-  if (pistas.length && !confirm(`El objeto tiene ${pistas.length} pista(s) de animación (${pistas.map((p) => p.id).join(', ')}). Se borrarán junto con él; Deshacer las recupera. ¿Continuar?`)) return;
+  // Acciones del objeto, o que lo usan como vehículo u objetivo de la mirada (quedarían apuntando a la nada).
+  const usaObjeto = (a) => ids.has(a.objeto) || ids.has(a.vehiculo) || (typeof a.objetivo === 'string' && ids.has(a.objetivo));
+  const acciones = escena.animacion ? (escena.animacion.acciones || []).filter(usaObjeto) : [];
+  const total = pistas.length + acciones.length;
+  if (total && !confirm(`El objeto tiene ${pistas.length} pista(s) y ${acciones.length} acción(es) de animación (${[...pistas, ...acciones].map((p) => p.id).join(', ')}). Se borrarán junto con él${acciones.some((a) => ids.has(a.vehiculo)) ? '; quien se subía a ese vehículo volverá a su posición base' : ''}; Deshacer las recupera. ¿Continuar?`)) return;
   if (pistas.length) escena.animacion.pistas = escena.animacion.pistas.filter((p) => !ids.has(p.objeto));
+  if (acciones.length) escena.animacion.acciones = escena.animacion.acciones.filter((a) => !usaObjeto(a));
   r.lista.splice(r.indice, 1);
   seleccionId = null;
   confirmar();
@@ -429,7 +434,14 @@ function pintarPanelObjeto() {
     const usados = Esc.todosLosIds(escena.objetos);
     if (!/^[a-z0-9_]+$/.test(nuevo)) { estado('Id no válido: use a-z, 0-9 y _', true); idIn.value = d.id; return; }
     if (nuevo !== d.id && usados.has(nuevo)) { estado('Id ya usado por otro objeto', true); idIn.value = d.id; return; }
-    if (nuevo !== d.id && escena.animacion) for (const p of escena.animacion.pistas) if (p.objeto === d.id) p.objeto = nuevo; // las pistas siguen al objeto
+    if (nuevo !== d.id && escena.animacion) { // las pistas y las acciones siguen al objeto
+      for (const p of escena.animacion.pistas) if (p.objeto === d.id) p.objeto = nuevo;
+      for (const a of escena.animacion.acciones || []) {
+        if (a.objeto === d.id) a.objeto = nuevo;
+        if (a.vehiculo === d.id) a.vehiculo = nuevo;
+        if (a.objetivo === d.id) a.objetivo = nuevo;
+      }
+    }
     d.id = nuevo; seleccionId = nuevo; confirmar();
   });
   cont.append(fila('Id', idIn));
@@ -1192,13 +1204,18 @@ function pintarLinea() {
   const lista = $('linea-pistas');
   lista.replaceChildren();
   const res = Anim.resumenPistas(escena);
-  if (!res.length && !(a.acciones || []).length) lista.append(el('div', { className: 'ayuda', textContent: 'Sin pistas.' }));
+  const acs = Anim.resumenAcciones(escena);
+  if (!res.length && !acs.length) lista.append(el('div', { className: 'ayuda', textContent: 'Sin pistas.' }));
   for (const p of res) {
     const d = el('div', { className: 'pista', title: 'Clic: saltar al inicio de la pista', textContent: `${p.objeto} · ${p.propiedad} · ${fmtT(p.desde)} - ${fmtT(p.hasta)}` });
     d.addEventListener('click', () => { pausarLinea(); mostrarAnim(p.desde); });
     lista.append(d);
   }
-  for (const ac of a.acciones || []) lista.append(el('div', { className: 'ayuda', textContent: `acción ${ac.tipo} · ${ac.id}` }));
+  for (const ac of acs) {
+    const d = el('div', { className: 'pista', title: 'Clic: saltar al inicio de la acción', textContent: `${ac.tipo} · ${ac.objeto}${ac.destino ? ' → ' + ac.destino : ''} · ${fmtT(ac.desde)}${ac.hasta !== ac.desde ? ' - ' + fmtT(ac.hasta) : ''} · ${ac.id}` });
+    d.addEventListener('click', () => { pausarLinea(); mostrarAnim(ac.desde); });
+    lista.append(d);
+  }
   lista.append(el('p', { className: 'ayuda', textContent: 'Editar siempre modifica la escena base: al tocar el gizmo o un panel, la vista vuelve a Base.' }));
   actualizarLinea();
 }

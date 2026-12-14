@@ -297,6 +297,26 @@ fracción de la altura de la imagen que ocupa. Medidas en metros y grados redond
 nada; los modelos importados se miden con su marcador.
 Pruebas: `node web/test_animacion.mjs` (las ejecuta también `test_previz.py` si hay Node).
 
+
+## Acciones de animación (etapa A2)
+
+`animacion.acciones[]` describe movimiento de alto nivel; el evaluador lo expande según el tiempo (sin estado) en este orden: escena base, acciones y pistas de claves (las pistas mandan). Cada acción lleva `id` (único también frente a las pistas), `tipo`, `objeto` y tiempos.
+
+| Tipo | Parámetros |
+| --- | --- |
+| `caminar` / `correr` | `ruta` [[x,z],...] (2 puntos o más), `desde`, y `hasta` o `velocidad` (defecto 1,4 / 3,5 m/s); si se dan ambos manda `hasta` y la inspección avisa; `y` fija la altura (si no, se mide el suelo de la escena base —sin vehículos en movimiento, sin objetos ocultos ni inclinados— con escalón máximo de 0,5 m; si el suelo baja, el personaje cae en 0,15 s). Solo maniquíes de primer nivel; si el personaje no está en `ruta[0]` en `desde` (base o donde acabó la acción anterior) se antepone un tramo caminando desde su posición (nunca teletransporta) y las locomociones sucesivas se encadenan; arranque y frenado de 0,3 s; ciclo de paso procedural (cuadrúpedo en diagonales) |
+| `girar_cabeza` | `yaw` (negativo = derecha, ±80°), `pitch` (±45°), `desde`, `hasta`, `transicion` (0,25 s) |
+| `mirar_a` | `objetivo` (id o [x,y,z]), `desde`, `hasta`; límites yaw ±80°, pitch ±45° |
+| `pose` | `preset` de `presets_cuerpo`, `desde`, `hasta`, `transicion`; con `mantener: true` se conserva tras `hasta`, si no vuelve a la base; las articulaciones que el preset no nombra quedan en su valor base |
+| `mover` | `a` o `delta`, `desde`, `hasta`, `curva` (`suave`, `lineal`, `acelera`, `frena`) |
+| `orientar` | `rotacion_grados`, `desde`, `hasta`, `curva` |
+| `subirse_a` | `vehiculo` (objeto o grupo, no maniquí), `punto` (coordenadas del vehículo), `desde`, `ocultar`: llega caminando a 1,4 m/s hasta la puerta (transición de 0,4 s si ya está a menos de 0,5 m) y entonces queda unido y, si se pide, se oculta |
+| `aparecer` / `ocultar` | `en` |
+
+Dos acciones de locomoción, mover, orientar o pose del mismo objeto no pueden solaparse; tampoco `girar_cabeza` con `mirar_a`. La validación está en `esquema.py`. Ejemplo: `ejemplos/animacion_bus.json`.
+
+Inspección: `node herramientas/previz/inspeccionar.mjs --escena <escena.json> --resumen` (intervalo, distancia, velocidad media, posiciones inicial y final y avisos por acción) y `--acciones` junto con `--t` (acciones activas por objeto).
+
 ## Ideas futuras
 
 Ninguna por ahora.

@@ -191,6 +191,219 @@ def validar_animacion(data):
     return errores
 
 
+_REQUERIDOS = {
+    "caminar": ("objeto", "desde", "ruta"), "correr": ("objeto", "desde", "ruta"),
+    "girar_cabeza": ("objeto", "desde", "hasta"), "mirar_a": ("objeto", "desde", "hasta", "objetivo"),
+    "pose": ("objeto", "desde", "hasta", "preset"), "mover": ("objeto", "desde", "hasta"),
+    "orientar": ("objeto", "desde", "hasta", "rotacion_grados"), "subirse_a": ("objeto", "desde", "vehiculo", "punto"),
+    "aparecer": ("objeto", "en"), "ocultar": ("objeto", "en"),
+}
+_RAMPA_LOCOMOCION = 0.3
+_TOL_CONECTOR = 0.02
+_LOCOMOCION = ("caminar", "correr")
+_MANIQUIES = ("maniqui_humano", "maniqui_cuadrupedo")
+_LIM_YAW, _LIM_PITCH = 80, 45  # grados, igual que mirar_a en el evaluador
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
+
+
+def _vec(v, n):
+    return isinstance(v, list) and len(v) == n and all(_num(x) for x in v)
+
+
+def _ruta_ok(r):
+    return isinstance(r, list) and len(r) >= 2 and all(_vec(p, 2) for p in r)
+
+
+def _largo_ruta(ruta):
+    import math
+    return sum(math.hypot(ruta[i][0] - ruta[i - 1][0], ruta[i][1] - ruta[i - 1][1]) for i in range(1, len(ruta)))
+
+
+def _intervalos_objeto(acciones, obj, dur):
+    """{indice: (desde, hasta)} de las acciones de UN objeto, tolerante a campos ausentes o con tipo erróneo.
+    Espeja al evaluador: una locomoción que empieza lejos de ruta[0] antepone un tramo desde la posición que tenga
+    el objeto (la base o donde acabó la acción anterior); subirse_a y pose con mantener llegan hasta el final."""
+    import math
+    pos = (obj.get("posicion", [0, 0, 0])[0], obj.get("posicion", [0, 0, 0])[2]) if _vec(obj.get("posicion"), 3) else (0, 0)
+    res = {}
+    orden = sorted(acciones, key=lambda ia: (ia[1].get("en", ia[1].get("desde")) if _num(ia[1].get("en", ia[1].get("desde"))) else 1e18, ia[0]))
+    for i, a in orden:
+        tipo, desde = a.get("tipo"), a.get("desde")
+        if tipo in _LOCOMOCION:
+            if not _num(desde) or not _ruta_ok(a.get("ruta")):
+                continue
+            ruta = a["ruta"]
+            largo = _largo_ruta(ruta)
+            if math.hypot(pos[0] - ruta[0][0], pos[1] - ruta[0][1]) > _TOL_CONECTOR:
+                largo += math.hypot(pos[0] - ruta[0][0], pos[1] - ruta[0][1])
+            vel = a.get("velocidad")
+            if not _num(vel) or vel <= 0:
+                vel = 3.5 if tipo == "correr" else 1.4
+            res[i] = (desde, a["hasta"] if _num(a.get("hasta")) else desde + largo / vel + _RAMPA_LOCOMOCION)
+            pos = (ruta[-1][0], ruta[-1][1])
+        elif tipo == "subirse_a" and _num(desde):
+            res[i] = (desde, dur if _num(dur) else desde)
+        elif tipo == "pose" and _num(desde) and a.get("mantener") is True:
+            res[i] = (desde, dur if _num(dur) else desde)
+        elif tipo in ("aparecer", "ocultar") and _num(a.get("en")):
+            res[i] = (a["en"], a["en"])
+        elif _num(desde) and _num(a.get("hasta")):
+            res[i] = (desde, a["hasta"])
+            if tipo == "mover" and _num(desde):
+                if _vec(a.get("a"), 3):
+                    pos = (a["a"][0], a["a"][2])
+                elif _vec(a.get("delta"), 3):
+                    pos = (pos[0] + a["delta"][0], pos[1] + a["delta"][2])
+    return res
+
+
+def _es_descendiente(objeto, buscado):
+    for h in objeto.get("hijos", []) if isinstance(objeto.get("hijos"), list) else []:
+        if isinstance(h, dict) and (h.get("id") == buscado or _es_descendiente(h, buscado)):
+            return True
+    return False
+
+
+def validar_acciones(data):
+    """Acciones de A2: tipos y parámetros por tipo, tiempos, objetos compatibles y solapamientos incompatibles.
+    Tolera campos ausentes o con tipo erróneo (los marca como error, nunca lanza)."""
+    errores = []
+    anim = data.get("animacion") if isinstance(data, dict) else None
+    if not isinstance(anim, dict) or not isinstance(anim.get("acciones"), list):
+        return errores
+    dur = anim.get("duracion_s") if _num(anim.get("duracion_s")) else None
+    objetos = _objetos_por_id(data.get("objetos", []) if isinstance(data.get("objetos"), list) else [])
+    padres = {}
+
+    def reg(lista, padre):
+        for o in lista if isinstance(lista, list) else []:
+            if isinstance(o, dict):
+                padres.setdefault(o.get("id"), padre)
+                reg(o.get("hijos", []), o.get("id"))
+    reg(data.get("objetos", []), None)
+    try:
+        with open(_DEFS_MANIQUIES, encoding="utf-8") as f:
+            defs = json.load(f)
+    except (OSError, ValueError):
+        defs = {}
+    pistas = anim.get("pistas", []) if isinstance(anim.get("pistas"), list) else []
+    ids = {p.get("id") for p in pistas if isinstance(p, dict) and isinstance(p.get("id"), str)}
+    validas = []
+    for i, a in enumerate(anim["acciones"]):
+        if not isinstance(a, dict):
+            continue
+        ruta = f"$.animacion.acciones[{i}]"
+        aid, tipo = a.get("id"), a.get("tipo")
+        if isinstance(aid, str):
+            if aid in ids:
+                errores.append(f"{ruta}.id: {aid!r} repetido (los ids de pistas y acciones son únicos)")
+            ids.add(aid)
+        if tipo not in _REQUERIDOS:
+            continue  # el esquema ya marcó el tipo desconocido
+        for req in _REQUERIDOS[tipo]:
+            if req not in a:
+                errores.append(f"{ruta}.{req}: falta (obligatorio en {tipo})")
+        obj_id = a.get("objeto")
+        obj = objetos.get(obj_id) if isinstance(obj_id, str) else None
+        if isinstance(obj_id, str) and obj is None:
+            errores.append(f"{ruta}.objeto: {obj_id!r} no existe en la escena")
+        tipo_obj = obj.get("tipo") if obj else None
+        es_maniqui = tipo_obj in _MANIQUIES
+        if obj is not None and tipo in _LOCOMOCION + ("girar_cabeza", "mirar_a", "pose", "subirse_a") and not es_maniqui:
+            errores.append(f"{ruta}.objeto: {tipo} solo admite maniquíes ({obj_id!r} es {tipo_obj})")
+        if obj is not None and tipo in _LOCOMOCION + ("subirse_a",) and padres.get(obj_id) is not None:
+            errores.append(f"{ruta}.objeto: {tipo} solo admite objetos de primer nivel ({obj_id!r} está dentro de un grupo)")
+        # tiempos
+        for k in ("desde", "hasta", "en"):
+            v = a.get(k)
+            if _num(v) and dur is not None and v > dur:
+                errores.append(f"{ruta}.{k}: {v} supera duracion_s ({dur})")
+        if _num(a.get("desde")) and _num(a.get("hasta")) and a["hasta"] <= a["desde"]:
+            errores.append(f"{ruta}.hasta: debe ser mayor que desde ({a['desde']})")
+        # parámetros por tipo
+        if tipo in _LOCOMOCION and "ruta" in a:
+            pts = a["ruta"]
+            if not _ruta_ok(pts):
+                errores.append(f"{ruta}.ruta: necesita 2 puntos [x,z] o más, todos con 2 números")
+            else:
+                for j in range(1, len(pts)):
+                    if pts[j][0] == pts[j - 1][0] and pts[j][1] == pts[j - 1][1]:
+                        errores.append(f"{ruta}.ruta[{j}]: repite el punto anterior")
+        if tipo == "girar_cabeza":
+            if _num(a.get("yaw")) and abs(a["yaw"]) > _LIM_YAW:
+                errores.append(f"{ruta}.yaw: {a['yaw']} fuera de ±{_LIM_YAW}° (límite del cuello, como mirar_a)")
+            if _num(a.get("pitch")) and abs(a["pitch"]) > _LIM_PITCH:
+                errores.append(f"{ruta}.pitch: {a['pitch']} fuera de ±{_LIM_PITCH}° (límite del cuello, como mirar_a)")
+        if tipo == "pose" and es_maniqui:
+            presets = (defs.get(tipo_obj) or {}).get("presets_cuerpo") or {}
+            if isinstance(a.get("preset"), str) and a["preset"] not in presets:
+                errores.append(f"{ruta}.preset: {a['preset']!r} no existe en {tipo_obj} (hay: {', '.join(sorted(presets))})")
+        if tipo == "mover":
+            if ("a" in a) == ("delta" in a):
+                errores.append(f"{ruta}: mover necesita exactamente uno de a o delta")
+            for k in ("a", "delta"):
+                if k in a and not _vec(a[k], 3):
+                    errores.append(f"{ruta}.{k}: necesita 3 números [x,y,z]")
+        if tipo == "orientar" and "rotacion_grados" in a and not _vec(a["rotacion_grados"], 3):
+            errores.append(f"{ruta}.rotacion_grados: necesita 3 números")
+        if tipo == "mirar_a" and "objetivo" in a:
+            o = a["objetivo"]
+            if isinstance(o, str):
+                if o not in objetos:
+                    errores.append(f"{ruta}.objetivo: {o!r} no existe en la escena")
+                elif o == obj_id:
+                    errores.append(f"{ruta}.objetivo: un objeto no puede mirarse a sí mismo")
+            elif isinstance(o, list):
+                if not _vec(o, 3):
+                    errores.append(f"{ruta}.objetivo: un punto necesita 3 números")
+            else:
+                errores.append(f"{ruta}.objetivo: debe ser un id de objeto o un punto [x,y,z]")
+        if tipo == "subirse_a":
+            if "punto" in a and not _vec(a["punto"], 3):
+                errores.append(f"{ruta}.punto: necesita 3 números [x,y,z] (coordenadas del vehículo)")
+            v = a.get("vehiculo")
+            if isinstance(v, str):
+                if v not in objetos:
+                    errores.append(f"{ruta}.vehiculo: {v!r} no existe en la escena")
+                elif v == obj_id:
+                    errores.append(f"{ruta}.vehiculo: un objeto no puede subirse a sí mismo")
+                elif obj is not None and _es_descendiente(obj, v):
+                    errores.append(f"{ruta}.vehiculo: {v!r} es parte del propio personaje")
+                elif objetos[v].get("tipo") in _MANIQUIES:
+                    errores.append(f"{ruta}.vehiculo: {v!r} es un maniquí; el vehículo debe ser un objeto o grupo")
+        validas.append((i, a, tipo, obj_id))
+
+    # tiempos de las acciones por objeto (con el tramo de transición de las locomociones)
+    iv = {}
+    for objeto in {v[3] for v in validas if isinstance(v[3], str) and v[3] in objetos}:
+        iv.update(_intervalos_objeto([(i, a) for i, a, _, o in validas if o == objeto], objetos[objeto], dur))
+    for i, a, tipo, _ in validas:
+        if tipo in _LOCOMOCION and i in iv and dur is not None and iv[i][1] > dur + 1e-9 and not _num(a.get("hasta")):
+            errores.append(f"$.animacion.acciones[{i}]: {tipo} termina en {round(iv[i][1], 2)} s y supera duracion_s ({dur}); acorta la ruta, sube la velocidad o amplía la animación")
+
+    # solapamientos incompatibles por objeto
+    grupos = {"posicion": _LOCOMOCION + ("mover", "subirse_a"), "rumbo": _LOCOMOCION + ("orientar", "subirse_a"),
+              "cuerpo": _LOCOMOCION + ("pose",), "cabeza": ("girar_cabeza", "mirar_a")}
+    for objeto in {v[3] for v in validas if isinstance(v[3], str)}:
+        mias = [v for v in validas if v[3] == objeto]
+        for nombre, tipos in grupos.items():
+            lista = [(i, tipo, iv[i], a.get("id")) for i, a, tipo, _ in mias if tipo in tipos and i in iv]
+            for x in range(len(lista)):
+                for y in range(x + 1, len(lista)):
+                    a1, a2 = lista[x], lista[y]
+                    if a1[2][0] < a2[2][1] and a2[2][0] < a1[2][1]:  # se solapan (tocarse en un extremo no cuenta)
+                        errores.append(f"$.animacion.acciones[{a2[0]}]: {a2[1]} ({a2[3]}) se solapa con {a1[1]} ({a1[3]}) del mismo objeto {objeto!r}; no son compatibles")
+        # tras subirse_a el objeto ya no puede moverse por su cuenta
+        for i, tipo, (d, h), aid in [(i, t, iv[i], a.get("id")) for i, a, t, _ in mias if t == "subirse_a" and i in iv]:
+            for j, a2, tipo2, _ in mias:
+                if tipo2 in _LOCOMOCION + ("mover",) and j in iv and iv[j][1] > d + 1e-9 and iv[j][0] >= d - 1e-9 and j != i:
+                    errores.append(f"$.animacion.acciones[{j}]: {tipo2} ({a2.get('id')}) empieza después de subirse_a ({aid}) del mismo objeto")
+    return errores
+
+
 def validate(data, schema=None):
     """Devuelve la lista de errores (vacía si la escena cumple el esquema y la animación es coherente)."""
     schema = schema or load_schema()
@@ -199,6 +412,10 @@ def validate(data, schema=None):
     if not errors:
         errors.extend(_ids_duplicados(data))
         errors.extend(validar_animacion(data))
+        try:
+            errors.extend(validar_acciones(data))
+        except Exception as exc:  # red de seguridad: un dato inesperado es un error de validación, nunca un 500
+            errors.append(f"$.animacion.acciones: no se pudieron validar ({type(exc).__name__}: {exc})")
     return errors
 
 

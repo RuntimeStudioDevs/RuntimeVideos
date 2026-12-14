@@ -106,10 +106,32 @@
     },
     "accion": {
       "type": "object",
+      "additionalProperties": false,
       "required": ["id", "tipo"],
+      "description": "Acción de alto nivel sobre un objeto (el evaluador la expande según t). caminar/correr: ruta [[x,z],...] (>=2 puntos), desde y hasta o velocidad (m/s; 1,4 y 3,5 por defecto), y opcional (altura fija en vez de medir el suelo); solo maniquíes de primer nivel. girar_cabeza: yaw (+ izquierda, - derecha), pitch (+ arriba), transicion. mirar_a: objetivo (id de objeto o [x,y,z] de mundo), con límites de cuello. pose: preset de presets_cuerpo (las articulaciones que el preset no nombra conservan su valor base), mantener. mover: a (posición) o delta, curva. orientar: rotacion_grados, curva. subirse_a: vehiculo, punto (coordenadas del vehículo), desde, ocultar. aparecer/ocultar: en. Las pistas de claves mandan sobre las acciones.",
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
-        "tipo": {"type": "string"}
+        "tipo": {"enum": ["caminar", "correr", "girar_cabeza", "mirar_a", "pose", "mover", "orientar", "subirse_a", "aparecer", "ocultar"]},
+        "objeto": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "desde": {"type": "number", "minimum": 0},
+        "hasta": {"type": "number", "minimum": 0},
+        "en": {"type": "number", "minimum": 0},
+        "transicion": {"type": "number", "minimum": 0},
+        "ruta": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}},
+        "velocidad": {"type": "number", "minimum": 0.05, "maximum": 30},
+        "y": {"type": "number"},
+        "yaw": {"type": "number"},
+        "pitch": {"type": "number"},
+        "objetivo": {"description": "id de un objeto (cadena) o punto de mundo [x,y,z]."},
+        "preset": {"type": "string"},
+        "a": {"$ref": "#/$defs/vec3"},
+        "delta": {"$ref": "#/$defs/vec3"},
+        "rotacion_grados": {"$ref": "#/$defs/vec3"},
+        "curva": {"enum": ["suave", "lineal", "acelera", "frena"]},
+        "vehiculo": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "punto": {"$ref": "#/$defs/vec3"},
+        "ocultar": {"type": "boolean"},
+        "mantener": {"type": "boolean", "description": "pose: si es true, se alcanza en transicion s y se conserva después de hasta; si es false (defecto), vuelve a la base con la misma transición."}
       }
     },
     "trayectoria": {
