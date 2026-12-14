@@ -1,0 +1,704 @@
+{
+  "version": "1.0",
+  "unidades": "m",
+  "fondo": "#cfd4da",
+  "metadatos": {
+    "descripcion": "Recreacion aproximada de la referencia aprobada: autobus rojo de dos pisos junto a una acera con peatones, camara baja.",
+    "fuente_referencia": "runtimeVideosProjects/rtvp_imbengal_ai/01_idea/idea_estilo/image copy 15.png (mitad inferior)",
+    "generado_por": "ejemplo de la herramienta previz (E1)",
+    "notas": "Posiciones y medidas estimadas [EST]; autobus 11 m x 4.4 m x 2.55 m aproximado. Escena de ejemplo para probar la herramienta."
+  },
+  "camara": {
+    "posicion": [
+      2.6,
+      0.6,
+      6
+    ],
+    "objetivo": [
+      -0.5,
+      1.6,
+      -10
+    ],
+    "focal_mm": 20,
+    "sensor_mm": 36,
+    "aspecto": "16:9",
+    "resolucion": [
+      1920,
+      1080
+    ]
+  },
+  "objetos": [
+    {
+      "id": "calzada",
+      "nombre": "Calzada",
+      "tipo": "plano",
+      "posicion": [
+        -4,
+        0,
+        -25
+      ],
+      "dimensiones": [
+        13,
+        0,
+        100
+      ],
+      "color": "#3a3a3d"
+    },
+    {
+      "id": "acera",
+      "nombre": "Acera",
+      "tipo": "caja",
+      "posicion": [
+        5.5,
+        0,
+        -25
+      ],
+      "dimensiones": [
+        8,
+        0.15,
+        100
+      ],
+      "color": "#a9a9a9"
+    },
+    {
+      "id": "bus",
+      "nombre": "Autobus de dos pisos",
+      "tipo": "grupo",
+      "posicion": [
+        -2.2,
+        0,
+        -9.5
+      ],
+      "hijos": [
+        {
+          "id": "bus_inferior",
+          "nombre": "Cuerpo inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.3,
+            0
+          ],
+          "dimensiones": [
+            2.55,
+            1.9,
+            11
+          ],
+          "color": "#c8102e"
+        },
+        {
+          "id": "bus_superior",
+          "nombre": "Cuerpo superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.2,
+            0
+          ],
+          "dimensiones": [
+            2.55,
+            2.2,
+            11
+          ],
+          "color": "#c8102e"
+        },
+        {
+          "id": "bus_ventanas_baja",
+          "nombre": "Banda de ventanas inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            1.0,
+            0
+          ],
+          "dimensiones": [
+            2.58,
+            0.7,
+            10.0
+          ],
+          "color": "#22262b"
+        },
+        {
+          "id": "bus_ventanas_alta",
+          "nombre": "Banda de ventanas superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.9,
+            0
+          ],
+          "dimensiones": [
+            2.58,
+            0.8,
+            10.0
+          ],
+          "color": "#22262b"
+        },
+        {
+          "id": "bus_parabrisas_baja",
+          "nombre": "Parabrisas inferior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.5,
+            5.52
+          ],
+          "dimensiones": [
+            2.3,
+            1.3,
+            0.05
+          ],
+          "color": "#1a2430"
+        },
+        {
+          "id": "bus_parabrisas_alta",
+          "nombre": "Parabrisas superior",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            2.75,
+            5.52
+          ],
+          "dimensiones": [
+            2.3,
+            1.0,
+            0.05
+          ],
+          "color": "#1a2430"
+        }
+      ]
+    },
+    {
+      "id": "figura_amarilla",
+      "nombre": "Figura con abrigo amarillo",
+      "tipo": "grupo",
+      "posicion": [
+        0.6,
+        0,
+        -2.5
+      ],
+      "hijos": [
+        {
+          "id": "fa_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.3,
+            0.55,
+            0.2
+          ],
+          "color": "#1c2c5a"
+        },
+        {
+          "id": "fa_abrigo",
+          "nombre": "Abrigo",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.55,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.55,
+            0.35
+          ],
+          "color": "#f2c200"
+        },
+        {
+          "id": "fa_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.1,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "color": "#2a1a14"
+        }
+      ]
+    },
+    {
+      "id": "persona_1",
+      "nombre": "Persona 1",
+      "tipo": "grupo",
+      "posicion": [
+        3.6,
+        0.15,
+        -3.5
+      ],
+      "hijos": [
+        {
+          "id": "persona_1_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.85,
+            0.25
+          ],
+          "color": "#9a9a9a"
+        },
+        {
+          "id": "persona_1_torso",
+          "nombre": "Torso",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.85,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.7,
+            0.3
+          ],
+          "color": "#b5b5b5"
+        },
+        {
+          "id": "persona_1_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.55,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.25,
+            0.22
+          ],
+          "color": "#c8c8c8"
+        }
+      ]
+    },
+    {
+      "id": "persona_2",
+      "nombre": "Persona 2",
+      "tipo": "grupo",
+      "posicion": [
+        4.8,
+        0.15,
+        -4.5
+      ],
+      "hijos": [
+        {
+          "id": "persona_2_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.85,
+            0.25
+          ],
+          "color": "#9a9a9a"
+        },
+        {
+          "id": "persona_2_torso",
+          "nombre": "Torso",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.85,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.7,
+            0.3
+          ],
+          "color": "#b5b5b5"
+        },
+        {
+          "id": "persona_2_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.55,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.25,
+            0.22
+          ],
+          "color": "#c8c8c8"
+        }
+      ]
+    },
+    {
+      "id": "persona_3",
+      "nombre": "Persona 3",
+      "tipo": "grupo",
+      "posicion": [
+        3.2,
+        0.15,
+        -7.5
+      ],
+      "hijos": [
+        {
+          "id": "persona_3_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.85,
+            0.25
+          ],
+          "color": "#9a9a9a"
+        },
+        {
+          "id": "persona_3_torso",
+          "nombre": "Torso",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.85,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.7,
+            0.3
+          ],
+          "color": "#b5b5b5"
+        },
+        {
+          "id": "persona_3_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.55,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.25,
+            0.22
+          ],
+          "color": "#c8c8c8"
+        }
+      ]
+    },
+    {
+      "id": "persona_4",
+      "nombre": "Persona 4",
+      "tipo": "grupo",
+      "posicion": [
+        5.2,
+        0.15,
+        -8.5
+      ],
+      "hijos": [
+        {
+          "id": "persona_4_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.85,
+            0.25
+          ],
+          "color": "#9a9a9a"
+        },
+        {
+          "id": "persona_4_torso",
+          "nombre": "Torso",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.85,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.7,
+            0.3
+          ],
+          "color": "#b5b5b5"
+        },
+        {
+          "id": "persona_4_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.55,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.25,
+            0.22
+          ],
+          "color": "#c8c8c8"
+        }
+      ]
+    },
+    {
+      "id": "persona_5",
+      "nombre": "Persona 5",
+      "tipo": "grupo",
+      "posicion": [
+        4.2,
+        0.15,
+        -11.5
+      ],
+      "hijos": [
+        {
+          "id": "persona_5_piernas",
+          "nombre": "Piernas",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.85,
+            0.25
+          ],
+          "color": "#9a9a9a"
+        },
+        {
+          "id": "persona_5_torso",
+          "nombre": "Torso",
+          "tipo": "caja",
+          "posicion": [
+            0,
+            0.85,
+            0
+          ],
+          "dimensiones": [
+            0.5,
+            0.7,
+            0.3
+          ],
+          "color": "#b5b5b5"
+        },
+        {
+          "id": "persona_5_cabeza",
+          "nombre": "Cabeza",
+          "tipo": "esfera",
+          "posicion": [
+            0,
+            1.55,
+            0
+          ],
+          "dimensiones": [
+            0.22,
+            0.25,
+            0.22
+          ],
+          "color": "#c8c8c8"
+        }
+      ]
+    },
+    {
+      "id": "bolardo_1",
+      "nombre": "Bolardo 1",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -1
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_2",
+      "nombre": "Bolardo 2",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -4
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_3",
+      "nombre": "Bolardo 3",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -7
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "bolardo_4",
+      "nombre": "Bolardo 4",
+      "tipo": "cilindro",
+      "posicion": [
+        1.75,
+        0.15,
+        -10
+      ],
+      "dimensiones": [
+        0.2,
+        1.0,
+        0.2
+      ],
+      "color": "#111111"
+    },
+    {
+      "id": "farola",
+      "nombre": "Farola",
+      "tipo": "grupo",
+      "posicion": [
+        1.9,
+        0.15,
+        -14
+      ],
+      "hijos": [
+        {
+          "id": "farola_poste",
+          "nombre": "Poste",
+          "tipo": "cilindro",
+          "posicion": [
+            0,
+            0,
+            0
+          ],
+          "dimensiones": [
+            0.15,
+            5,
+            0.15
+          ],
+          "color": "#333333"
+        },
+        {
+          "id": "farola_brazo",
+          "nombre": "Brazo",
+          "tipo": "caja",
+          "posicion": [
+            0.4,
+            4.9,
+            0
+          ],
+          "dimensiones": [
+            1.0,
+            0.1,
+            0.1
+          ],
+          "color": "#333333"
+        },
+        {
+          "id": "farola_lampara",
+          "nombre": "Lampara",
+          "tipo": "caja",
+          "posicion": [
+            0.9,
+            4.75,
+            0
+          ],
+          "dimensiones": [
+            0.4,
+            0.15,
+            0.25
+          ],
+          "color": "#444444"
+        }
+      ]
+    },
+    {
+      "id": "edificio_fondo",
+      "nombre": "Edificio de fondo",
+      "tipo": "caja",
+      "posicion": [
+        0,
+        0,
+        -60
+      ],
+      "dimensiones": [
+        34,
+        16,
+        6
+      ],
+      "color": "#b8a58c"
+    },
+    {
+      "id": "torre_base",
+      "nombre": "Torre",
+      "tipo": "caja",
+      "posicion": [
+        14,
+        0,
+        -58
+      ],
+      "dimensiones": [
+        4,
+        38,
+        4
+      ],
+      "color": "#a89878"
+    },
+    {
+      "id": "torre_remate",
+      "nombre": "Remate de la torre",
+      "tipo": "cono",
+      "posicion": [
+        14,
+        38,
+        -58
+      ],
+      "dimensiones": [
+        4,
+        8,
+        4
+      ],
+      "color": "#6b6b6b"
+    }
+  ]
+}

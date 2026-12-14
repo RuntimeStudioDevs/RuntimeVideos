@@ -1,0 +1,1 @@
+three.js 0.187.0 (npm, licencia MIT, ver LICENSE). Copia local sin modificar: build/three.module.js, build/three.core.js y examples/jsm/{controls,loaders,utils} necesarios. Descargado el 2026-12-13 con «npm pack three@0.187.0».

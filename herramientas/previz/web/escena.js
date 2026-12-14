@@ -1,0 +1,177 @@
+// JSON de escena <-> objetos three.js. El JSON es la fuente de verdad.
+// Convención: Y arriba, metros; la posición de un objeto es el centro de su base.
+import * as THREE from 'three';
+
+export const TIPOS_PRIMITIVA = ['caja', 'cilindro', 'esfera', 'cono', 'plano'];
+export const TIPOS_MARCADOR = ['maniqui_humano', 'maniqui_cuadrupedo', 'modelo'];
+export const ALTURA_MARCADOR = 1.7;
+
+const NOMBRES = { caja: 'Caja', cilindro: 'Cilindro', esfera: 'Esfera', cono: 'Cono', plano: 'Plano', grupo: 'Grupo',
+  maniqui_humano: 'Maniquí humano', maniqui_cuadrupedo: 'Maniquí cuadrúpedo', modelo: 'Modelo' };
+export const nombreTipo = (t) => NOMBRES[t] || t;
+
+export function escenaVacia() {
+  return {
+    version: '1.0', unidades: 'm', fondo: '#d9d9d9',
+    camara: { posicion: [0, 1.6, 6], objetivo: [0, 1.2, 0], focal_mm: 35, sensor_mm: 36, aspecto: '16:9', resolucion: [1920, 1080] },
+    objetos: [{ id: 'suelo', nombre: 'Suelo', tipo: 'plano', posicion: [0, 0, 0], dimensiones: [20, 0, 20], color: '#808080' }],
+  };
+}
+
+export function dimensionesPorDefecto(tipo) {
+  switch (tipo) {
+    case 'caja': return [1, 1, 1];
+    case 'cilindro': return [0.6, 1, 0.6];
+    case 'esfera': return [1, 1, 1];
+    case 'cono': return [0.8, 1, 0.8];
+    case 'plano': return [4, 0, 4];
+    default: return null;
+  }
+}
+
+export function colorPorDefecto(tipo) {
+  return { plano: '#808080', cilindro: '#555555', esfera: '#b0b0b0', cono: '#e08030' }[tipo] || '#a0a0a0';
+}
+
+export function redondear(valor) {
+  if (typeof valor === 'number') return Math.round(valor * 1000) / 1000;
+  if (Array.isArray(valor)) return valor.map(redondear);
+  if (valor && typeof valor === 'object') {
+    const o = {};
+    for (const k of Object.keys(valor)) o[k] = redondear(valor[k]);
+    return o;
+  }
+  return valor;
+}
+
+// ---- búsqueda en el árbol de datos
+export function recorrer(objetos, fn, padre = null) {
+  for (const o of objetos) {
+    fn(o, padre);
+    if (o.hijos) recorrer(o.hijos, fn, o);
+  }
+}
+export function todosLosIds(objetos) {
+  const s = new Set();
+  recorrer(objetos, (o) => s.add(o.id));
+  return s;
+}
+export function buscar(objetos, id, padre = null) {
+  for (let i = 0; i < objetos.length; i++) {
+    const o = objetos[i];
+    if (o.id === id) return { obj: o, lista: objetos, indice: i, padre };
+    if (o.hijos) {
+      const r = buscar(o.hijos, id, o);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+export function idUnico(base, usados) {
+  base = (base || 'objeto').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+  let n = 1;
+  let id = `${base}_${String(n).padStart(2, '0')}`;
+  while (usados.has(id)) id = `${base}_${String(++n).padStart(2, '0')}`;
+  return id;
+}
+export function esDescendiente(obj, idPosible) {
+  let hallado = false;
+  recorrer(obj.hijos || [], (o) => { if (o.id === idPosible) hallado = true; });
+  return hallado;
+}
+export function clonarConIds(obj, usados) {
+  const c = JSON.parse(JSON.stringify(obj));
+  const base = c.id.replace(/_\d+$/, '');
+  c.id = idUnico(base, usados);
+  usados.add(c.id);
+  if (c.nombre) c.nombre += ' (copia)';
+  recorrer(c.hijos || [], (h) => {
+    const nuevo = idUnico(h.id.replace(/_\d+$/, ''), usados);
+    usados.add(nuevo);
+    h.id = nuevo;
+  });
+  return c;
+}
+
+// ---- construcción three.js
+function geometriaUnidad(tipo) {
+  switch (tipo) {
+    case 'caja': return new THREE.BoxGeometry(1, 1, 1);
+    case 'cilindro': return new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+    case 'esfera': return new THREE.SphereGeometry(0.5, 16, 12);
+    case 'cono': return new THREE.ConeGeometry(0.5, 1, 24);
+    case 'plano': { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; }
+    default: return null;
+  }
+}
+
+function crearMalla(d) {
+  const t = d.tipo;
+  let malla = null;
+  if (TIPOS_PRIMITIVA.includes(t)) {
+    const dim = d.dimensiones || dimensionesPorDefecto(t);
+    const mat = new THREE.MeshLambertMaterial({ color: d.color || colorPorDefecto(t), side: t === 'plano' ? THREE.DoubleSide : THREE.FrontSide });
+    malla = new THREE.Mesh(geometriaUnidad(t), mat);
+    if (t === 'plano') malla.scale.set(dim[0], 1, dim[2]);
+    else { malla.scale.set(dim[0], dim[1], dim[2]); malla.position.y = dim[1] / 2; }
+  } else if (TIPOS_MARCADOR.includes(t)) {
+    const h = d.altura_m || ALTURA_MARCADOR;
+    const mat = new THREE.MeshLambertMaterial({ color: d.color || '#999999', transparent: true, opacity: 0.45 });
+    malla = new THREE.Mesh(new THREE.BoxGeometry(0.5 * h / ALTURA_MARCADOR, h, 0.3 * h / ALTURA_MARCADOR), mat);
+    malla.position.y = h / 2;
+  }
+  return malla;
+}
+
+export function crearObjeto3D(d, mapa) {
+  const g = new THREE.Group();
+  g.userData.id = d.id;
+  g.userData.datos = d;
+  g.position.fromArray(d.posicion || [0, 0, 0]);
+  const r = d.rotacion_grados || [0, 0, 0];
+  g.rotation.set(THREE.MathUtils.degToRad(r[0]), THREE.MathUtils.degToRad(r[1]), THREE.MathUtils.degToRad(r[2]), 'XYZ');
+  g.visible = d.visible !== false;
+  const malla = crearMalla(d);
+  if (malla) { malla.userData.id = d.id; g.add(malla); }
+  mapa.set(d.id, g);
+  for (const h of d.hijos || []) g.add(crearObjeto3D(h, mapa));
+  return g;
+}
+
+// Reconstruye el contenido de `raiz` a partir del JSON; devuelve Map id -> Group.
+export function construirEscena(escena, raiz) {
+  for (const c of [...raiz.children]) {
+    raiz.remove(c);
+    c.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
+  const mapa = new Map();
+  for (const d of escena.objetos) raiz.add(crearObjeto3D(d, mapa));
+  return mapa;
+}
+
+// Vuelca posición/rotación de un Group a su dato; si cambió la escala, la absorbe en dimensiones.
+export function volcarTransformacion(g) {
+  const d = g.userData.datos;
+  d.posicion = redondear(g.position.toArray());
+  const rot = [g.rotation.x, g.rotation.y, g.rotation.z].map((v) => THREE.MathUtils.radToDeg(v));
+  d.rotacion_grados = redondear(rot);
+  const s = g.scale;
+  if (Math.abs(s.x - 1) > 1e-6 || Math.abs(s.y - 1) > 1e-6 || Math.abs(s.z - 1) > 1e-6) {
+    if (TIPOS_PRIMITIVA.includes(d.tipo)) {
+      const dim = d.dimensiones || dimensionesPorDefecto(d.tipo);
+      d.dimensiones = redondear([dim[0] * s.x, d.tipo === 'plano' ? dim[1] : dim[1] * s.y, dim[2] * s.z]);
+    } else if (TIPOS_MARCADOR.includes(d.tipo)) {
+      d.altura_m = redondear((d.altura_m || ALTURA_MARCADOR) * s.y);
+    }
+    g.scale.set(1, 1, 1);
+  }
+}
+
+export function nuevoObjeto(tipo, usados) {
+  const d = { id: idUnico(tipo, usados), nombre: nombreTipo(tipo), tipo, posicion: [0, 0, 0] };
+  const dim = dimensionesPorDefecto(tipo);
+  if (dim) d.dimensiones = dim;
+  if (tipo !== 'grupo') d.color = colorPorDefecto(tipo);
+  if (tipo === 'grupo') d.hijos = [];
+  return d;
+}

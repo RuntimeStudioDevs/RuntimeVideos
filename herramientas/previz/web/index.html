@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>RuntimeVideos - Previz 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header id="barra">
+  <strong>Previz 3D</strong>
+  <button id="b-guardar" title="Guardar (Ctrl+S)">Guardar</button>
+  <button id="b-recargar" title="Recargar desde disco">Recargar</button>
+  <button id="b-capturar" title="Capturar PNG (P)">Capturar</button>
+  <button id="b-deshacer" title="Deshacer (Ctrl+Z)">Deshacer</button>
+  <button id="b-rehacer" title="Rehacer (Ctrl+Y / Ctrl+Shift+Z)">Rehacer</button>
+  <span id="info-toma"></span>
+  <span id="estado"></span>
+  <span id="fps">-- fps</span>
+</header>
+<aside id="izq">
+  <h3>Objetos</h3>
+  <div id="botones-nuevo">
+    <button data-tipo="caja">Caja</button>
+    <button data-tipo="cilindro">Cilindro</button>
+    <button data-tipo="esfera">Esfera</button>
+    <button data-tipo="cono">Cono</button>
+    <button data-tipo="plano">Plano</button>
+    <button data-tipo="grupo">Grupo</button>
+  </div>
+  <div id="arbol"></div>
+</aside>
+<main id="visor">
+  <canvas id="lienzo"></canvas>
+  <img id="ref-img" alt="" hidden>
+</main>
+<aside id="der">
+  <section><h3>Propiedades</h3><div id="p-objeto"></div></section>
+  <section><h3>Cámara</h3><div id="p-camara"></div></section>
+  <section><h3>Referencia</h3><div id="p-referencia"></div></section>
+  <section><h3>Escena</h3><div id="p-escena"></div></section>
+  <p class="ayuda">W mover, E rotar, R escalar, F enfocar, Supr borrar, Ctrl+D duplicar, Esc deseleccionar.</p>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

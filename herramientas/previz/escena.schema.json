@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Escena de previz RuntimeVideos v1",
+  "description": "Convenciones: eje Y arriba, unidades en metros, el suelo es y=0. La posicion de un objeto es el CENTRO DE SU BASE (pie), de modo que apoyarlo en el suelo es y=0. Los hijos de un grupo usan posiciones relativas al grupo. Los campos pose, altura_m, archivo y trayectorias pertenecen a etapas posteriores y se conservan intactos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "unidades", "camara", "objetos"],
+  "properties": {
+    "version": {"enum": ["1.0"]},
+    "unidades": {"enum": ["m"]},
+    "fondo": {"$ref": "#/$defs/color"},
+    "metadatos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "descripcion": {"type": "string"},
+        "fuente_referencia": {"type": "string"},
+        "generado_por": {"type": "string"},
+        "notas": {"type": "string"}
+      }
+    },
+    "referencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "archivo": {"type": "string"},
+        "opacidad": {"type": "number", "minimum": 0, "maximum": 1},
+        "visible": {"type": "boolean"}
+      }
+    },
+    "camara": {"$ref": "#/$defs/camara"},
+    "objetos": {"type": "array", "items": {"$ref": "#/$defs/objeto"}},
+    "trayectorias": {"type": "array", "items": {"$ref": "#/$defs/trayectoria"}}
+  },
+  "$defs": {
+    "vec3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "camara": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["posicion", "objetivo", "focal_mm", "aspecto"],
+      "properties": {
+        "posicion": {"$ref": "#/$defs/vec3"},
+        "objetivo": {"$ref": "#/$defs/vec3"},
+        "focal_mm": {"type": "number", "minimum": 8, "maximum": 600},
+        "sensor_mm": {"type": "number", "minimum": 10, "maximum": 70, "description": "Lado LARGO del sensor en mm (por defecto 36)."},
+        "aspecto": {"enum": ["16:9", "9:16", "1:1", "4:3", "3:4"]},
+        "resolucion": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "integer", "minimum": 64, "maximum": 7680}
+        }
+      }
+    },
+    "objeto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tipo", "posicion"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "nombre": {"type": "string"},
+        "tipo": {"enum": ["caja", "cilindro", "esfera", "cono", "plano", "grupo", "maniqui_humano", "maniqui_cuadrupedo", "modelo"]},
+        "posicion": {"$ref": "#/$defs/vec3", "description": "Centro de la base (pie) del objeto, en metros."},
+        "rotacion_grados": {"$ref": "#/$defs/vec3", "description": "Euler XYZ en grados."},
+        "dimensiones": {"$ref": "#/$defs/vec3", "description": "Metros. caja: ancho, alto, fondo. cilindro/cono: diametro, alto, diametro. esfera: diametro x3 (o elipsoide). plano: ancho, ignorado, fondo. No aplica a grupo."},
+        "color": {"$ref": "#/$defs/color"},
+        "visible": {"type": "boolean"},
+        "hijos": {"type": "array", "items": {"$ref": "#/$defs/objeto"}},
+        "pose": {"type": "object", "additionalProperties": {"$ref": "#/$defs/vec3"}, "description": "Etapa E2: articulacion -> rotacion [x,y,z]."},
+        "altura_m": {"type": "number", "minimum": 0.001, "description": "Etapa E2: altura total del maniqui en metros."},
+        "archivo": {"type": "string", "description": "Etapa E4: modelo importado."}
+      }
+    },
+    "trayectoria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "fps", "muestras"],
+      "properties": {
+        "id": {"type": "string"},
+        "fps": {"enum": [24, 25, 30]},
+        "muestras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "posicion", "objetivo", "focal_mm"],
+            "properties": {
+              "t": {"type": "number", "minimum": 0},
+              "posicion": {"$ref": "#/$defs/vec3"},
+              "objetivo": {"$ref": "#/$defs/vec3"},
+              "focal_mm": {"type": "number"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

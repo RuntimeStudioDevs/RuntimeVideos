@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font: 13px system-ui, Segoe UI, sans-serif; background: #1e1f22; color: #ddd; }
+body { display: grid; grid-template-columns: 240px 1fr 300px; grid-template-rows: 38px 1fr; height: 100vh; }
+#barra { grid-column: 1 / 4; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: #2b2d31; border-bottom: 1px solid #111; }
+#barra strong { margin-right: 10px; }
+#estado { margin-left: auto; color: #9cd; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#estado.error { color: #f88; }
+#info-toma { color: #888; font-size: 11px; }
+#fps { color: #8a8; min-width: 60px; text-align: right; }
+button { background: #3a3d44; color: #ddd; border: 1px solid #555; padding: 3px 9px; border-radius: 3px; cursor: pointer; }
+button:hover { background: #4a4e57; }
+button:disabled { opacity: .4; cursor: default; }
+aside { overflow-y: auto; background: #25272b; padding: 8px; }
+#izq { border-right: 1px solid #111; }
+#der { border-left: 1px solid #111; }
+h3 { margin: 4px 0 6px; font-size: 12px; text-transform: uppercase; color: #9a9; letter-spacing: .05em; }
+#botones-nuevo { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+#visor { position: relative; overflow: hidden; background: #111; }
+#visor canvas, #visor img { position: absolute; }
+#ref-img { pointer-events: none; object-fit: contain; }
+#arbol ul { list-style: none; margin: 0; padding-left: 14px; }
+#arbol > ul { padding-left: 0; }
+#arbol li > div { padding: 2px 4px; cursor: pointer; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#arbol li > div:hover { background: #33363c; }
+#arbol li > div.sel { background: #3b5b8c; }
+#arbol .oculto { opacity: .45; }
+.fila { display: flex; align-items: center; gap: 4px; margin: 3px 0; }
+.fila > label { width: 78px; color: #aaa; flex: none; }
+.fila input[type=number], .fila input[type=text], .fila select { width: 100%; min-width: 0; background: #1b1c1f; color: #ddd; border: 1px solid #444; padding: 2px 4px; }
+.fila input[type=range] { width: 100%; }
+.fila input[type=color] { padding: 0; height: 22px; width: 50px; background: none; border: 1px solid #444; }
+.vec { display: flex; gap: 3px; width: 100%; }
+.nota { color: #db8; font-size: 11px; margin: 4px 0; }
+.ayuda { color: #777; font-size: 11px; }
+section { margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8px; }
+.deshab { opacity: .5; }
