@@ -2,6 +2,23 @@
 // Convención: Y arriba, metros; la posición de un objeto es el centro de su base.
 import * as THREE from 'three';
 import * as Man from './maniquies.js';
+import * as Imp from './importar.js';
+
+export const infoModelo = Imp.infoModelo;
+
+// true si algún modelo de la escena todavía se está cargando (no debe capturarse el marcador de carga).
+export function hayModelosCargando(objetos) {
+  let pendiente = false;
+  recorrer(objetos, (o) => {
+    if (o.tipo === 'modelo' && o.archivo) {
+      const inf = Imp.infoModelo(o.archivo);
+      if (!inf || inf.estado === 'cargando') pendiente = true;
+    }
+  });
+  return pendiente;
+}
+let alCambiarModelo = null; // función(archivo) que llama la app cuando un modelo termina de cargar o falla
+export function ponerAlCambiarModelo(f) { alCambiarModelo = f; }
 
 export const TIPOS_PRIMITIVA = ['caja', 'cilindro', 'esfera', 'cono', 'plano'];
 export const TIPOS_MARCADOR = ['maniqui_humano', 'maniqui_cuadrupedo', 'modelo'];
@@ -119,16 +136,41 @@ function crearMalla(d) {
     malla = Man.construir(d);
   } else if (TIPOS_MARCADOR.includes(t)) {
     const h = d.altura_m || ALTURA_MARCADOR;
-    const mat = new THREE.MeshLambertMaterial({ color: d.color || '#999999', transparent: true, opacity: 0.45 });
+    const inf = t === 'modelo' && d.archivo ? Imp.infoModelo(d.archivo) : null;
+    const mat = new THREE.MeshLambertMaterial({ color: inf && inf.estado === 'error' ? '#cc3333' : (d.color || '#999999'), transparent: true, opacity: 0.45 });
     malla = new THREE.Mesh(new THREE.BoxGeometry(0.5 * h / ALTURA_MARCADOR, h, 0.3 * h / ALTURA_MARCADOR), mat);
     malla.position.y = h / 2;
+    malla.userData.marcador = true;
   }
   return malla;
+}
+
+function montarModelo(g, d, marcador) {
+  const plant = Imp.plantilla(d.archivo);
+  if (!plant) return;
+  if (marcador && marcador.parent === g) {
+    g.remove(marcador);
+    marcador.geometry.dispose();
+    marcador.material.dispose();
+  }
+  g.add(Imp.instanciar(plant, d));
+}
+
+// Muestra el marcador mientras el modelo carga; al terminar lo sustituye (o lo pone en rojo si falla).
+function colocarModelo(g, d, marcador) {
+  const inf = Imp.infoModelo(d.archivo);
+  if (inf && inf.estado === 'ok') return montarModelo(g, d, marcador);
+  if (inf && inf.estado === 'error') return;
+  Imp.cargarModelo(d.archivo)
+    .then(() => { if (g.userData.vivo) montarModelo(g, d, marcador); })
+    .catch(() => { if (marcador) marcador.material.color.set('#cc3333'); })
+    .finally(() => { if (alCambiarModelo) alCambiarModelo(d.archivo); });
 }
 
 export function crearObjeto3D(d, mapa) {
   const g = new THREE.Group();
   g.userData.id = d.id;
+  g.userData.vivo = true;
   g.userData.datos = d;
   g.position.fromArray(d.posicion || [0, 0, 0]);
   const r = d.rotacion_grados || [0, 0, 0];
@@ -140,6 +182,7 @@ export function crearObjeto3D(d, mapa) {
     g.add(malla);
     if (malla.userData.articulaciones) { g.userData.articulaciones = malla.userData.articulaciones; g.userData.maniqui = malla; }
   }
+  if (d.tipo === 'modelo' && d.archivo) colocarModelo(g, d, malla);
   mapa.set(d.id, g);
   for (const h of d.hijos || []) g.add(crearObjeto3D(h, mapa));
   return g;
@@ -149,7 +192,11 @@ export function crearObjeto3D(d, mapa) {
 export function construirEscena(escena, raiz) {
   for (const c of [...raiz.children]) {
     raiz.remove(c);
-    c.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    c.traverse((o) => {
+      o.userData.vivo = false;
+      if (o.geometry && !o.geometry.userData.cache) o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && !m.userData.cache) m.dispose();
+    });
   }
   const mapa = new Map();
   for (const d of escena.objetos) raiz.add(crearObjeto3D(d, mapa));
@@ -168,7 +215,7 @@ export function volcarTransformacion(g) {
       const dim = d.dimensiones || dimensionesPorDefecto(d.tipo);
       d.dimensiones = redondear([dim[0] * s.x, d.tipo === 'plano' ? dim[1] : dim[1] * s.y, dim[2] * s.z]);
     } else if (TIPOS_MARCADOR.includes(d.tipo)) {
-      d.altura_m = redondear((d.altura_m || Man.alturaPorDefecto(d.tipo) || ALTURA_MARCADOR) * factorUniforme(s));
+      d.altura_m = redondear((d.altura_m || Man.alturaPorDefecto(d.tipo) || (Imp.infoModelo(d.archivo || '') || {}).altura || ALTURA_MARCADOR) * factorUniforme(s));
     }
     g.scale.set(1, 1, 1);
   }

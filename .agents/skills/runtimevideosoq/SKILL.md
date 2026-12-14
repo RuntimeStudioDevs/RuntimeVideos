@@ -24,6 +24,7 @@ estilos y no escribe prompts de imagen ni de video.
 | 01 Historia | `desarrollo-historias` | [../desarrollo-historias/SKILL.md](../desarrollo-historias/SKILL.md) |
 | 02 Estilo | `estilos` | [../estilos/SKILL.md](../estilos/SKILL.md) |
 | 03 Referencias | `generacion-prompts`, módulo 01 | [../generacion-prompts/subskills/01-referencias-visuales/SKILL.md](../generacion-prompts/subskills/01-referencias-visuales/SKILL.md) |
+| Previz 3D (opcional, antes de 03 y 04) | `previz` | [../previz/SKILL.md](../previz/SKILL.md) |
 | 03B / 04B Generación por API (opcional, BYOK) | `generacion-medios` | [../generacion-medios/SKILL.md](../generacion-medios/SKILL.md) |
 | 04 Prompts de video | `generacion-prompts`, módulo 02 | [../generacion-prompts/subskills/02-prompts-video/SKILL.md](../generacion-prompts/subskills/02-prompts-video/SKILL.md) |
 | 05 Edición | `edicion-video` | [../edicion-video/SKILL.md](../edicion-video/SKILL.md) |

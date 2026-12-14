@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Escena de previz RuntimeVideos v1",
-  "description": "Convenciones: eje Y arriba, unidades en metros, el suelo es y=0. La posicion de un objeto es el CENTRO DE SU BASE (pie), de modo que apoyarlo en el suelo es y=0. Los hijos de un grupo usan posiciones relativas al grupo. Maniquíes (maniqui_humano, maniqui_cuadrupedo): altura_m es la altura total en metros y pose guarda las articulaciones distintas de cero. trayectorias guarda los recorridos de cámara grabados (id, fps y muestras t/posicion/objetivo/focal_mm, con al menos 2 muestras). El campo archivo (modelos importados) pertenece a una etapa posterior y se conserva intacto.",
+  "description": "Convenciones: eje Y arriba, unidades en metros, el suelo es y=0. La posicion de un objeto es el CENTRO DE SU BASE (pie), de modo que apoyarlo en el suelo es y=0. Los hijos de un grupo usan posiciones relativas al grupo. Maniquíes (maniqui_humano, maniqui_cuadrupedo): altura_m es la altura total en metros y pose guarda las articulaciones distintas de cero. trayectorias guarda los recorridos de cámara grabados (id, fps y muestras t/posicion/objetivo/focal_mm, con al menos 2 muestras). Modelos importados (tipo modelo): archivo apunta a previz/modelos/, altura_m escala el modelo de forma uniforme y color_plano fuerza un material plano.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "unidades", "camara", "objetos"],
@@ -67,7 +67,8 @@
         "hijos": {"type": "array", "items": {"$ref": "#/$defs/objeto"}},
         "pose": {"type": "object", "additionalProperties": {"$ref": "#/$defs/vec3"}, "description": "Pose del maniquí: articulación -> rotación [x,y,z] en grados (Euler XYZ), solo las distintas de 0,0,0. La clave desplazamiento_raiz es una traslación [x,y,z] en fracción de altura_m. Las claves desconocidas se conservan."},
         "altura_m": {"type": "number", "minimum": 0.001, "description": "Maniquíes: altura total en metros (humano: suelo a coronilla, 1.75 por defecto; cuadrúpedo: suelo a lo más alto de la cabeza de pie, 0.60 por defecto)."},
-        "archivo": {"type": "string", "description": "Etapa E4: modelo importado."}
+        "archivo": {"type": "string", "pattern": "^modelos/[a-z0-9_-]+\\.(glb|gltf|obj)$", "description": "Modelo importado (tipo modelo): ruta relativa a previz/, p. ej. modelos/coche.glb."},
+        "color_plano": {"type": "boolean", "description": "Modelos: forzar material plano con el color del objeto (en OBJ siempre se usa)."}
       }
     },
     "trayectoria": {

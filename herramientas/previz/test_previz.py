@@ -80,6 +80,21 @@ class TestEsquema(unittest.TestCase):
             mutar(malo["trayectorias"][0])
             self.assertTrue(esquema.validate(malo))
 
+    def test_color_plano_en_objeto_modelo(self):
+        e = cargar_ejemplo()
+        e["objetos"].append({"id": "coche", "tipo": "modelo", "posicion": [0, 0, 0], "archivo": "modelos/coche.glb",
+                             "altura_m": 1.4, "color": "#9a9a9a", "color_plano": True})
+        self.assertEqual(esquema.validate(e), [])
+        e["objetos"][-1]["color_plano"] = "si"
+        self.assertTrue(esquema.validate(e))
+        e["objetos"][-1]["color_plano"] = True
+        for malo in ("coche.glb", "modelos/../x.glb", "modelos/Coche.glb", "modelos/a b.glb", "modelos/a.exe", "modelos/sub/a.glb", "/modelos/a.glb"):
+            e["objetos"][-1]["archivo"] = malo
+            self.assertTrue(esquema.validate(e), malo)
+        for bueno in ("modelos/a.glb", "modelos/mi-modelo_2.gltf", "modelos/x.obj"):
+            e["objetos"][-1]["archivo"] = bueno
+            self.assertEqual(esquema.validate(e), [], bueno)
+
     def test_bool_no_es_numero(self):
         self._rechaza(lambda e: e["camara"].update(focal_mm=True))
 
@@ -555,6 +570,163 @@ class TestExportacion(unittest.TestCase):
         self.assertEqual(urllib.request.urlopen(req).status, 200)
         with urllib.request.urlopen(self.base + "/api/escena") as r:
             self.assertEqual(json.loads(r.read())["trayectorias"], e["trayectorias"])
+
+
+def glb_minimo():
+    doc = json.dumps({"asset": {"version": "2.0"}}).encode()
+    doc += b" " * (-len(doc) % 4)
+    cuerpo = struct.pack("<II", len(doc), 0x4E4F534A) + doc
+    return struct.pack("<4sII", b"glTF", 2, 12 + len(cuerpo)) + cuerpo
+
+
+OBJ_MINIMO = b"v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"
+
+
+class TestModelos(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        (Path(self.tmp.name) / "rtvp_x").mkdir()
+        self.srv = servidor.crear_servidor(self.tmp.name, "rtvp_x", TOMA, 0)
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        self.previz = self.srv.ctx.previz
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.tmp.cleanup()
+
+    def pedir(self, metodo, ruta, cuerpo=None):
+        datos = None if cuerpo is None else json.dumps(cuerpo).encode()
+        req = urllib.request.Request(self.base + ruta, data=datos, method=metodo, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), e.headers
+
+    def subir(self, nombre, datos):
+        s, b, _ = self.pedir("POST", "/api/modelo", {"nombre": nombre, "base64": base64.b64encode(datos).decode()})
+        return s, json.loads(b)
+
+    def test_subir_glb_obj_y_servirlos(self):
+        glb = glb_minimo()
+        s, r = self.subir("Coche.GLB", glb)
+        self.assertEqual((s, r["archivo"]), (200, "modelos/coche.glb"))
+        self.assertEqual((self.previz / "modelos" / "coche.glb").read_bytes(), glb)
+        s, r = self.subir("caja.obj", OBJ_MINIMO)
+        self.assertEqual((s, r["archivo"]), (200, "modelos/caja.obj"))
+        s, b, h = self.pedir("GET", "/api/modelos/coche.glb")
+        self.assertEqual((s, b, h["Content-Type"]), (200, glb, "model/gltf-binary"))
+        self.assertEqual(self.pedir("GET", "/api/modelos/caja.obj")[2]["Content-Type"], "text/plain")
+        s, b, _ = self.pedir("GET", "/api/modelos")
+        self.assertEqual(json.loads(b)["modelos"], [{"nombre": "caja.obj", "valido": True}, {"nombre": "coche.glb", "valido": True}])
+        self.assertEqual(self.pedir("GET", "/api/modelos/no_existe.glb")[0], 404)
+
+    def test_gltf_valido_con_datos_incrustados(self):
+        gltf = {"asset": {"version": "2.0"}, "buffers": [{"byteLength": 3, "uri": "data:application/octet-stream;base64,AAAA"}]}
+        self.assertEqual(self.subir("a.gltf", json.dumps(gltf).encode())[0], 200)
+
+    def test_gltf_con_recursos_externos_400(self):
+        for clave in ("buffers", "images"):
+            gltf = {"asset": {"version": "2.0"}, clave: [{"byteLength": 3, "uri": "externo.bin"}]}
+            s, r = self.subir("a.gltf", json.dumps(gltf).encode())
+            self.assertEqual(s, 400)
+            self.assertIn("externo", r["error"])
+        self.assertEqual(self.subir("b.gltf", b"{\"sin\": 1}")[0], 400)
+        self.assertEqual(self.subir("c.gltf", b"no json")[0], 400)
+
+    def test_extension_y_firma_invalidas(self):
+        self.assertEqual(self.subir("virus.exe", b"MZ")[0], 400)
+        self.assertEqual(self.subir("sin_extension", OBJ_MINIMO)[0], 400)
+        self.assertEqual(self.subir("a.glb", b"esto no es glb")[0], 400)
+        self.assertEqual(self.subir("a.obj", b"hola mundo\n")[0], 400)
+        self.assertEqual(self.subir("a.obj", b"\xff\xfe\x00v 0 0 0")[0], 400)
+        s, _, _ = self.pedir("POST", "/api/modelo", {"nombre": "a.obj", "base64": "!!!"})
+        self.assertEqual(s, 400)
+        self.assertFalse((self.previz / "modelos").exists() and list((self.previz / "modelos").iterdir()))
+
+    def test_nombre_saneado_y_colision(self):
+        s, r = self.subir("../../etc/Mi Modelo (v2).OBJ", OBJ_MINIMO)
+        self.assertEqual((s, r["archivo"]), (200, "modelos/mi_modelo_v2.obj"))
+        s, r = self.subir("..\\..\\otro\\Mi Modelo (v2).obj", OBJ_MINIMO)
+        self.assertEqual(r["archivo"], "modelos/mi_modelo_v2_2.obj")
+        self.assertEqual(self.subir("mi modelo (v2).obj", OBJ_MINIMO)[1]["archivo"], "modelos/mi_modelo_v2_3.obj")
+        self.assertEqual(self.subir(".obj", OBJ_MINIMO)[1]["archivo"], "modelos/modelo.obj")
+        self.assertEqual(sorted(p.name for p in (self.previz / "modelos").iterdir()),
+                         ["mi_modelo_v2.obj", "mi_modelo_v2_2.obj", "mi_modelo_v2_3.obj", "modelo.obj"])
+        self.assertFalse((Path(self.tmp.name) / "rtvp_x" / "etc").exists())
+
+    def test_nombres_reservados_de_windows(self):
+        gltf = json.dumps({"asset": {"version": "2.0"}}).encode()
+        casos = [("con.glb", glb_minimo(), "modelos/modelo_con.glb"), ("NUL.obj", OBJ_MINIMO, "modelos/modelo_nul.obj"),
+                 ("com1.gltf", gltf, "modelos/modelo_com1.gltf"), ("LPT9.OBJ", OBJ_MINIMO, "modelos/modelo_lpt9.obj"),
+                 ("aux.obj", OBJ_MINIMO, "modelos/modelo_aux.obj"), ("com10.obj", OBJ_MINIMO, "modelos/com10.obj")]
+        for nombre, datos, esperado in casos:
+            s, r = self.subir(nombre, datos)
+            self.assertEqual((s, r["archivo"]), (200, esperado), nombre)
+
+    def test_nombre_largo_y_extremos(self):
+        s, r = self.subir("a" * 200 + ".obj", OBJ_MINIMO)
+        self.assertEqual(r["archivo"], "modelos/" + "a" * 64 + ".obj")
+        self.assertEqual(self.subir("mi--.obj", OBJ_MINIMO)[1]["archivo"], "modelos/mi.obj")
+        self.assertEqual(self.subir("...obj", OBJ_MINIMO)[1]["archivo"], "modelos/modelo.obj")
+        self.assertEqual(self.subir("--__.obj", OBJ_MINIMO)[1]["archivo"], "modelos/modelo_2.obj")
+        largo = "x" * 63 + "-" + "y" * 10 + ".obj"  # tras recortar a 64 queda un guion al final
+        self.assertEqual(self.subir(largo, OBJ_MINIMO)[1]["archivo"], "modelos/" + "x" * 63 + ".obj")
+
+    def test_gltf_externo_colocado_a_mano_se_marca_invalido(self):
+        carpeta = self.previz / "modelos"
+        carpeta.mkdir()
+        (carpeta / "malo.gltf").write_text(json.dumps({"asset": {"version": "2.0"}, "buffers": [{"byteLength": 1, "uri": "x.bin"}]}), encoding="utf-8")
+        (carpeta / "bueno.gltf").write_text(json.dumps({"asset": {"version": "2.0"}}), encoding="utf-8")
+        s, b, _ = self.pedir("GET", "/api/modelos")
+        lista = {m["nombre"]: m for m in json.loads(b)["modelos"]}
+        self.assertTrue(lista["bueno.gltf"]["valido"])
+        self.assertFalse(lista["malo.gltf"]["valido"])
+        self.assertIn("externo", lista["malo.gltf"]["motivo"])
+        s, b, _ = self.pedir("GET", "/api/modelos/malo.gltf")
+        self.assertEqual(s, 422)
+        self.assertIn("no válido", json.loads(b)["error"])
+        self.assertEqual(self.pedir("GET", "/api/modelos/bueno.gltf")[0], 200)
+
+    def test_json_muy_profundo_da_400_sin_caerse(self):
+        self.assertEqual(self.subir("p.gltf", b"[" * 100000)[0], 400)
+        self.assertEqual(self.subir("q.gltf", b'{"a":' * 50000)[0], 400)
+        req = urllib.request.Request(self.base + "/api/escena", data=b"[" * 100000, method="PUT", headers={"Content-Type": "application/json"})
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            urllib.request.urlopen(req)
+        self.assertEqual(cm.exception.code, 400)
+        self.assertEqual(self.pedir("GET", "/api/estado")[0], 200)
+
+    def test_tmp_huerfano_se_borra_al_arrancar_y_se_ignora_en_la_lista(self):
+        carpeta = self.previz / "modelos"
+        carpeta.mkdir()
+        (carpeta / "x.glb.tmp").write_bytes(b"parcial")
+        srv2 = servidor.crear_servidor(self.tmp.name, "rtvp_x", TOMA, 0)
+        srv2.server_close()
+        self.assertFalse((carpeta / "x.glb.tmp").exists())
+        (carpeta / "y.obj.tmp").write_bytes(b"parcial")
+        self.assertEqual(json.loads(self.pedir("GET", "/api/modelos")[1])["modelos"], [])
+        self.subir("a.obj", OBJ_MINIMO)
+        self.assertEqual([p.name for p in carpeta.iterdir() if p.name.endswith(".tmp")], ["y.obj.tmp"])  # la subida no deja .tmp
+
+    def test_error_interno_responde_500_json(self):
+        def roto():
+            raise ZeroDivisionError("prueba")
+        self.srv.ctx.listar_modelos = roto
+        s, b, _ = self.pedir("GET", "/api/modelos")
+        self.assertEqual(s, 500)
+        self.assertIn("error", json.loads(b))
+        self.assertEqual(self.pedir("GET", "/api/estado")[0], 200)
+
+    def test_traversal_en_get(self):
+        self.subir("a.obj", OBJ_MINIMO)
+        (self.previz / "secreto.obj").write_bytes(OBJ_MINIMO)
+        for ruta in ("/api/modelos/..%2fsecreto.obj", "/api/modelos/../secreto.obj", "/api/modelos/%2e%2e%2fescena.json",
+                     "/api/modelos/a.exe", "/api/modelos/A.OBJ", "/api/modelos/a.obj%00.png"):
+            self.assertIn(self.pedir("GET", ruta)[0], (400, 404), ruta)
+        self.assertEqual(self.pedir("GET", "/api/modelos/a.obj")[0], 200)
 
 
 if __name__ == "__main__":

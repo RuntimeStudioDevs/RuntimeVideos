@@ -39,3 +39,4 @@ section { margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8p
 .tray button { margin: 3px 3px 0 0; }
 progress { width: 100%; }
 [inert] { opacity: .45; }
+#b-importar { margin-bottom: 8px; width: 100%; }

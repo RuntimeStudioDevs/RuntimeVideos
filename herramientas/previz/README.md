@@ -33,6 +33,7 @@ detiene con un error claro. Ctrl+C cierra el servidor.
 ├── escena.json          escena actual (válida contra escena.schema.json)
 ├── referencia.png       opcional (.png, .jpg, .jpeg o .webp): foto superpuesta
 ├── capturas/cap_###.png capturas a la resolución de la cámara
+├── modelos/             modelos importados (.glb, .gltf, .obj)
 ├── videos/              rec_###.mp4 y rec_###.json (exportaciones)
 └── _iteraciones/        versiones anteriores de escena.json (escena_AAAAMMDD_HHMMSS.json)
 ```
@@ -82,6 +83,31 @@ definidos en `web/maniquies_def.json`. Se añaden con los botones "Maniquí huma
 - Escalar con R un maniquí es uniforme (cambia `altura_m`); Supr no borra con una articulación seleccionada.
 - Las poses de los presets son aproximadas y se afinan a mano.
 - Ejemplo: `ejemplos/maniquies.json` (humano señalando y gato sentado).
+
+## Importar modelos 3D (`tipo: "modelo"`)
+
+Botón **Importar modelo** (panel izquierdo) o arrastrar el archivo sobre el visor. El archivo se copia a
+`previz/modelos/` (nombre saneado a `[a-z0-9_-]` en minúsculas; si existe, se añade `_2`, `_3`...) y se crea
+un objeto `{tipo: "modelo", archivo: "modelos/<nombre>", color: "#9a9a9a"}` en el objetivo de la cámara,
+sobre el suelo. Mientras carga se ve un marcador gris; si falla, un marcador rojo y el error en el panel.
+
+- **Formatos**: `.glb`, `.gltf` y `.obj`. El servidor comprueba la firma `glTF` del GLB y que el `.gltf` sea un JSON con `asset`; el OBJ no tiene firma, así que solo se comprueba que sea texto UTF-8 con líneas `v` y `f`.
+- **Tamaño**: máximo 48 MiB por archivo (cabe en el límite de 64 MiB del cuerpo una vez en base64); la interfaz lo comprueba antes de subir.
+- **Nombres**: se sanean a `[a-z0-9_-]` en minúsculas, base de 64 caracteres como máximo, sin guiones al final; los nombres reservados de Windows (CON, PRN, AUX, NUL, COM1-9, LPT1-9) llevan el prefijo `modelo_` y una base vacía se llama `modelo`.
+- **`.gltf`**: solo se copia un archivo, así que se rechaza (400) si referencia buffers o imágenes externos;
+  use un `.glb` o un `.gltf` con datos incrustados (`data:`).
+- **`.obj`**: se carga sin su `.mtl` (texturas y materiales se ignoran) y siempre con material plano del
+  color del objeto.
+- **`.glb` / `.gltf`**: conservan sus materiales. La casilla **Color plano** (`color_plano: true`) los
+  sustituye por un material plano con el color del objeto. No se admiten animaciones ni esqueletos.
+- **Origen y escala**: el origen se recentra al centro de la base de su caja envolvente. Sin `altura_m`
+  se usan las unidades nativas (se asume metros) y el panel muestra la altura medida; con `altura_m` el
+  modelo se escala de forma uniforme para que su altura sea `altura_m`. Escalar con R modifica `altura_m`.
+- **Rendimiento**: el panel (y la barra de estado) avisan si un modelo supera 200 000 triángulos ("puede
+  ir lento en gráfica integrada"). Los modelos se cargan una sola vez por archivo (caché) aunque la escena
+  se reconstruya.
+- API: `POST /api/modelo` (`{nombre, base64}`; escritura atómica con `.tmp`), `GET /api/modelos` (lista con `nombre`, `valido` y `motivo` si no es válido) y `GET /api/modelos/<nombre>` (422 si un `.gltf` colocado a mano referencia archivos externos). Los `.tmp` huérfanos se borran al arrancar.
+- Capturar y exportar esperan a que terminen de cargar los modelos (nunca se captura el marcador de carga). Soltar un archivo fuera del visor no lo abre en el navegador: solo se importa si se suelta sobre el visor.
 
 ## Grabación y exportación a MP4
 
@@ -153,17 +179,14 @@ Ratón: izquierdo orbita, derecho desplaza, rueda acerca o aleja.
 
 ## Limitaciones
 
-- El tipo `modelo` se muestra como un marcador gris translúcido y se conserva intacto al guardar; la
-  importación de modelos llega en una etapa siguiente.
 - La referencia se muestra con `object-fit: contain`; si su proporción difiere más de 2 % del encuadre, el panel avisa.
-- La interfaz no se ha probado todavía en un navegador real (verificación pendiente del usuario).
 - Las capturas son PNG de la vista 3D; el contenido producido con ellas se declara como generado con IA.
 
 ## Seguridad
 
 - El servidor escucha **solo en 127.0.0.1**.
 - Rechaza (403) peticiones cuyo `Host` u `Origin` no sean `127.0.0.1:<puerto>` o `localhost:<puerto>`, exige `Content-Type: application/json` en PUT/POST (415) y rechaza JSON con NaN/Infinity.
-- Solo escribe dentro de `<toma>/previz/` (`escena.json`, `capturas/`, `_iteraciones/`); toda ruta se
+- Solo escribe dentro de `<toma>/previz/` (`escena.json`, `capturas/`, `modelos/`, `videos/`, `_iteraciones/`); toda ruta se
   resuelve y se comprueba que no salga de la carpeta permitida.
 - No usa red externa ni credenciales. Usa material de proyecto: mantén la herramienta en la cuenta y el
   equipo corporativos y anonimiza datos de clientes o personas identificables en las referencias.

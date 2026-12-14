@@ -128,6 +128,15 @@
       "tamano_aprox": "DESCONOCIDO"
     },
     {
+      "id": "previz",
+      "nombre": "Previz 3D (three.js local)",
+      "nivel": "OPCIONAL",
+      "para": "Boceto 3D de escenas, capturas de encuadre exacto y recorridos de cámara a MP4 (herramientas/previz/, skill previz)",
+      "detectar": { "tipo": "archivo", "ruta": "herramientas/previz/web/vendor/three/three.module.js" },
+      "instalar": { "tipo": "manual", "texto": "Incluida en el repositorio (three.js 0.187.0, MIT, copia local; sin npm ni compilación). Necesita Microsoft Edge o Chrome y, para exportar video, FFmpeg y FFprobe. Arranque: ver herramientas/previz/README.md." },
+      "tamano_aprox": "~2,5 MB"
+    },
+    {
       "id": "concat",
       "nombre": "Concat",
       "nivel": "OPCIONAL",

@@ -20,7 +20,7 @@ orquestador. El protocolo completo está en
 | Agente orquestador | `.claude/agents/runtimevideosoq.md` | Adopta su rol leyendo ese archivo cuando el usuario trabaje con proyectos de video |
 | Subagentes de trabajo | `.claude/agents/explore.md` (solo lectura, modelo rápido) y `.claude/agents/coder.md` (implementa un plan autorizado) | Quien orquesta delega en `explore` la lectura amplia y la revisión, y en `coder` la implementación; planifica, verifica y hace los commits. Sin subagentes, sigue esos roles en orden |
 | Perfil del usuario | `.claude/skills/learn-about-me/` (ver §7) | Igual que una skill |
-| Herramientas locales (`.venv/`) | `herramientas/` (`requirements.txt`, `panel/`, `gemini_web/`, `vision_local/`) | Úsalas directamente con `.venv\Scripts\python.exe` cuando optimicen la tarea (ver tabla abajo) |
+| Herramientas locales (`.venv/`) | `herramientas/` (`requirements.txt`, `panel/`, `gemini_web/`, `vision_local/`, `previz/`) | Úsalas directamente con `.venv\Scripts\python.exe` cuando optimicen la tarea (ver tabla abajo) |
 | Adaptadores por herramienta | `adaptadores/` (ver `adaptadores/README.md`) | — |
 
 Herramientas locales del repositorio (`.venv/`, definidas en `herramientas/requirements.txt` y `herramientas/panel/catalogo.json`):
@@ -28,6 +28,7 @@ Herramientas locales del repositorio (`.venv/`, definidas en `herramientas/requi
 | Herramienta | Ruta | Cuándo decidir usarla automáticamente |
 | --- | --- | --- |
 | Visión local y segmentación (OpenCV `cv2`, NumPy, SciPy) | `herramientas/vision_local/segmentar_sujeto.py` (`README.md`) | Cuando un sujeto generado o integrado por IA quede más nítido («Full HD») que el fondo real, cuando se necesite delinear/verificar la silueta exacta de un sujeto (`delinear` con GrabCut) o aplicar degradación óptica, grano monocromo o color selectivo solo al sujeto (`aplicar-filtro`) sin arriesgarse a regenerar la escena |
+| Previz 3D (three.js local, servidor Python en `127.0.0.1`) | `herramientas/previz/servidor.py` (`README.md`) | Cuando el usuario quiera recrear una referencia en 3D, fijar un encuadre o una perspectiva exacta, probar ángulos de cámara con bloques o grabar un recorrido de cámara a MP4 como referencia; la escena inicial la escribe la skill `previz` |
 | Generación web por lotes | `herramientas/gemini_web/gemini_web.py` | Generación por lotes en Gemini web con Edge CDP cuando el usuario elija ese flujo |
 | Panel y credenciales BYOK | `herramientas/panel/panel.pyw` (`doctor.py`, `credenciales.py`) | Comprobar/instalar dependencias del entorno y gestionar claves API cifradas |
 
@@ -40,6 +41,7 @@ Skills del proyecto:
 | `desarrollo-historias` | Desarrollar una historia desde una idea (fase 01) |
 | `estilos` | Elegir, aplicar o crear un estilo visual (fase 02) |
 | `generacion-prompts` | Hojas de referencia, prompts de imagen y prompts de video por clip (fases 03 y 04) |
+| `previz` | Opcional: pasar una foto o un video de referencia a un boceto 3D editable, sacar capturas de encuadre exacto y grabar recorridos de cámara (antes de las fases 03 y 04) |
 | `generacion-medios` | Opcional (BYOK): generar imágenes (fase 03) y clips (fase 04 → FinalClips/) vía API REST |
 | `edicion-video` | Montar, sincronizar con música, corregir color, mezclar y exportar el video final (fase 05) |
 | `learn-about-me` | Transversal: reglas y preferencias del usuario (en toda tarea) |

@@ -3,6 +3,7 @@ import argparse
 import base64
 import binascii
 import json
+import os
 import queue
 import re
 import secrets
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,6 +30,10 @@ LIMITE_CUERPO = 64 * 1024 * 1024
 FIRMA_PNG = b"\x89PNG\r\n\x1a\n"
 PATRON_SESION = re.compile(r"^[0-9a-f]{12}$")
 PATRON_ID = re.compile(r"^[a-z0-9_]+$")
+PATRON_MODELO = re.compile(r"^[a-z0-9_-]+\.(glb|gltf|obj)$")
+EXT_MODELO = (".glb", ".gltf", ".obj")
+RESERVADOS_WINDOWS = {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {f"lpt{i}" for i in range(1, 10)}
+MAX_BASE_MODELO = 64
 FPS_VALIDOS = (24, 25, 30)
 TIMEOUT_FFMPEG = 900
 TIMEOUT_FFPROBE = 120
@@ -83,7 +89,10 @@ def _constante_invalida(nombre):
 
 
 def json_estricto(texto):
-    return json.loads(texto, parse_constant=_constante_invalida)
+    try:
+        return json.loads(texto, parse_constant=_constante_invalida)
+    except RecursionError:
+        raise ValueError("JSON demasiado anidado")
 
 
 def ruta_segura(base, *partes):
@@ -131,6 +140,13 @@ class Contexto:
         self.ffprobe = None
         for sub in ("capturas", "videos", "_iteraciones"):
             ruta_segura(self.previz, sub).mkdir(parents=True, exist_ok=True)
+        carpeta_modelos = ruta_segura(self.previz, "modelos")
+        if carpeta_modelos.is_dir():  # escrituras atómicas interrumpidas
+            for tmp in carpeta_modelos.glob("*.tmp"):
+                try:
+                    ruta_segura(carpeta_modelos, tmp.name).unlink()
+                except OSError:
+                    pass
         # Carpetas de exportación huérfanas de ejecuciones anteriores.
         for huerfana in ruta_segura(self.previz, "_iteraciones").glob("export_*"):
             if huerfana.is_dir():
@@ -253,6 +269,94 @@ class Contexto:
             raise ErrorHttp(400, f"El PNG mide {ancho}x{alto}; se esperaba {ex['ancho']}x{ex['alto']}")
         ruta_segura(ex["dir"], f"f_{idx:05d}.png").write_bytes(png)
         return {"ok": True, "indice": idx}
+
+    # ------------------------------------------------------- modelos importados
+    @staticmethod
+    def nombre_modelo(nombre):
+        """Sanea el nombre: solo el archivo (sin carpetas), minúsculas, [a-z0-9_-] y extensión permitida."""
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ErrorHttp(400, "Falta el nombre del archivo")
+        base = nombre.replace("\\", "/").split("/")[-1].strip().lower()
+        stem, ext = (base.rsplit(".", 1) + [""])[:2] if "." in base else (base, "")
+        ext = "." + ext
+        if ext not in EXT_MODELO:
+            raise ErrorHttp(400, f"Extensión no permitida; use {', '.join(EXT_MODELO)}")
+        stem = re.sub(r"[^a-z0-9_-]+", "_", stem).strip("_-")[:MAX_BASE_MODELO].strip("_-") or "modelo"
+        if stem in RESERVADOS_WINDOWS:
+            stem = "modelo_" + stem  # nombres reservados de Windows (CON, NUL, COM1...)
+        return stem + ext
+
+    @staticmethod
+    def validar_modelo(ext, datos):
+        if ext == ".glb":
+            if len(datos) < 12 or datos[:4] != b"glTF":
+                raise ErrorHttp(400, "El archivo no es un GLB válido (falta la firma glTF)")
+        elif ext == ".gltf":
+            try:
+                doc = json_estricto(datos.decode("utf-8"))
+            except (ValueError, RecursionError):  # incluye UnicodeDecodeError y JSON demasiado anidado
+                raise ErrorHttp(400, "El archivo .gltf no es un JSON válido")
+            if not isinstance(doc, dict) or not isinstance(doc.get("asset"), dict):
+                raise ErrorHttp(400, "El archivo .gltf no tiene el campo asset")
+            for clave in ("buffers", "images"):
+                for item in doc.get(clave) or []:
+                    uri = item.get("uri") if isinstance(item, dict) else None
+                    if isinstance(uri, str) and not uri.startswith("data:"):
+                        raise ErrorHttp(400, f"El .gltf referencia un archivo externo ({clave}: {uri[:60]}); "
+                                             "solo se copia un archivo. Use un .glb o un .gltf con datos incrustados (data:)")
+        else:
+            try:
+                texto = datos.decode("utf-8")
+            except UnicodeDecodeError:
+                raise ErrorHttp(400, "El .obj debe ser texto UTF-8")
+            lineas = texto.splitlines()
+            if not any(l.startswith("v ") for l in lineas) or not any(l.startswith(("f ", "f\t")) for l in lineas):
+                raise ErrorHttp(400, "El .obj no tiene vértices (v) y caras (f)")
+
+    def guardar_modelo(self, nombre, datos):
+        nombre = self.nombre_modelo(nombre)
+        stem, ext = nombre.rsplit(".", 1)
+        self.validar_modelo("." + ext, datos)
+        with self.bloqueo:
+            carpeta = ruta_segura(self.previz, "modelos")
+            carpeta.mkdir(exist_ok=True)
+            n, final = 1, nombre
+            while ruta_segura(carpeta, final).exists():
+                n += 1
+                final = f"{stem}_{n}.{ext}"
+            tmp = ruta_segura(carpeta, final + ".tmp")
+            try:
+                tmp.write_bytes(datos)
+                os.replace(tmp, ruta_segura(carpeta, final))
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        return {"archivo": f"modelos/{final}"}
+
+    @classmethod
+    def estado_modelo(cls, archivo):
+        """(válido, motivo). Un .gltf se revalida al listar y servir (puede haberse editado a mano)."""
+        if archivo.suffix != ".gltf":
+            return True, None
+        try:
+            cls.validar_modelo(".gltf", archivo.read_bytes())
+        except ErrorHttp as e:
+            return False, str(e)
+        return True, None
+
+    def listar_modelos(self):
+        carpeta = ruta_segura(self.previz, "modelos")
+        if not carpeta.is_dir():
+            return []
+        salida = []
+        for p in sorted(carpeta.iterdir()):
+            if p.is_file() and PATRON_MODELO.fullmatch(p.name):
+                valido, motivo = self.estado_modelo(p)
+                item = {"nombre": p.name, "valido": valido}
+                if motivo:
+                    item["motivo"] = motivo
+                salida.append(item)
+        return salida
 
     def _siguiente_rec(self):
         n = 1
@@ -377,6 +481,13 @@ class Manejador(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(cuerpo)
 
+    def _error_interno(self, e):
+        registrar("[previz] error interno:\n" + traceback.format_exc())
+        try:
+            self._error(500, f"Error interno del servidor ({type(e).__name__})")
+        except OSError:
+            pass
+
     def _error_es(self, e):
         """Error de E/S del servidor: 500 JSON (si el cliente ya se fue, no se puede responder)."""
         registrar(f"[previz] error de E/S: {e}\n")
@@ -409,7 +520,21 @@ class Manejador(BaseHTTPRequestHandler):
         if tipo != "application/json":
             raise ErrorHttp(415, "Se requiere Content-Type: application/json")
 
+    def _drenar(self):
+        """Lee y descarta un cuerpo pequeño no consumido, para no cerrar el socket con datos pendientes
+        (el cliente recibiría un reinicio de conexión en vez de la respuesta de error)."""
+        if getattr(self, "_leido", False):
+            return
+        self._leido = True
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            if 0 < n <= 1024 * 1024 and not self.headers.get("Transfer-Encoding"):
+                self.rfile.read(n)
+        except (ValueError, OSError):
+            pass
+
     def _leer_cuerpo(self):
+        self._leido = True
         if self.headers.get("Transfer-Encoding"):
             self.close_connection = True
             raise ErrorHttp(411, "Transfer-Encoding no soportado; envíe Content-Length")
@@ -451,6 +576,20 @@ class Manejador(BaseHTTPRequestHandler):
                 if not ref:
                     return self._error(404, "No hay referencia")
                 return self._enviar(200, ref.read_bytes(), MIME.get(ref.suffix.lower(), "application/octet-stream"))
+            if ruta == "/api/modelos":
+                return self._json(200, {"modelos": self.ctx.listar_modelos()})
+            if ruta.startswith("/api/modelos/"):
+                from urllib.parse import unquote
+                nombre = unquote(ruta[len("/api/modelos/"):])
+                if not PATRON_MODELO.fullmatch(nombre):
+                    return self._error(400, "Nombre de modelo no válido")
+                archivo = ruta_segura(self.ctx.previz, "modelos", nombre)
+                if not archivo.is_file():
+                    return self._error(404, "El modelo no existe")
+                valido, motivo = self.ctx.estado_modelo(archivo)
+                if not valido:
+                    return self._error(422, f"Modelo no válido: {motivo}")
+                return self._enviar(200, archivo.read_bytes(), MIME.get(archivo.suffix, "application/octet-stream"))
             if ruta.startswith("/api/"):
                 return self._error(404, "Ruta de API desconocida")
             return self._estatico(ruta)
@@ -460,6 +599,8 @@ class Manejador(BaseHTTPRequestHandler):
             self._error(400, str(e))
         except OSError as e:
             self._error_es(e)
+        except Exception as e:
+            self._error_interno(e)
 
     do_HEAD = do_GET
 
@@ -492,18 +633,21 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._json(400, {"error": "La escena no cumple el esquema", "errores": errores})
             self._json(200, {"ok": True, "respaldo": self.ctx.guardar_escena(datos)})
         except ErrorHttp as e:
+            self._drenar()
             self._error(e.codigo, str(e))
         except ErrorPrevis as e:
             self._error(400, str(e))
         except OSError as e:
             self._error_es(e)
+        except Exception as e:
+            self._error_interno(e)
 
     # ----------------------------------------------------------------- POST
     def do_POST(self):
         ruta = self.path.split("?", 1)[0]
         rutas = {"/api/captura": self._post_captura, "/api/export/iniciar": self.ctx.exportar_iniciar,
                  "/api/export/frame": self.ctx.exportar_frame, "/api/export/cerrar": self.ctx.exportar_cerrar,
-                 "/api/export/cancelar": self.ctx.exportar_cancelar}
+                 "/api/export/cancelar": self.ctx.exportar_cancelar, "/api/modelo": self._post_modelo}
         if ruta not in rutas:
             return self._error(404, "Ruta de API desconocida")
         try:
@@ -517,11 +661,24 @@ class Manejador(BaseHTTPRequestHandler):
                 return self._error(400, "Se esperaba un objeto JSON")
             self._json(200, rutas[ruta](datos))
         except ErrorHttp as e:
+            self._drenar()
             self._json(e.codigo, {"error": str(e), **e.extra})
         except ErrorPrevis as e:
             self._error(400, str(e))
         except OSError as e:
             self._error_es(e)
+        except Exception as e:
+            self._error_interno(e)
+
+    def _post_modelo(self, datos):
+        b64 = datos.get("base64")
+        if not isinstance(b64, str):
+            raise ErrorHttp(400, "Se esperaba {\"nombre\": \"...\", \"base64\": \"...\"}")
+        try:
+            contenido = base64.b64decode(b64, validate=True)
+        except (binascii.Error, ValueError):
+            raise ErrorHttp(400, "Base64 no válido")
+        return self.ctx.guardar_modelo(datos.get("nombre"), contenido)
 
     def _post_captura(self, datos):
         b64 = datos.get("png_base64")

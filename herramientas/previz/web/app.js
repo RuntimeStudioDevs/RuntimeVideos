@@ -5,6 +5,7 @@ import * as Esc from './escena.js';
 import * as Cam from './camara.js';
 import * as Man from './maniquies.js';
 import * as Grab from './grabacion.js';
+import * as Imp from './importar.js';
 
 const $ = (id) => document.getElementById(id);
 const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
@@ -13,6 +14,7 @@ const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
 let escena = Esc.escenaVacia();
 let mapa = new Map();
 let seleccionId = null;
+let generacionEscena = 0; // se incrementa al recargar o deshacer/rehacer: invalida importaciones en curso
 let grabando = null;      // Grabadora activa
 let reproduccion = null;  // {id, t0, previa}
 let exportacion = null;   // {cancelar, i, total, id}
@@ -119,6 +121,7 @@ function restaurar(delta) {
   if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de deshacer', true);
   const nuevo = hist.idx + delta;
   if (nuevo < 0 || nuevo >= hist.pila.length) return;
+  generacionEscena++;
   hist.idx = nuevo;
   const restaurada = JSON.parse(hist.pila[nuevo]);
   // La vista de cámara actual se conserva; el resto de la cámara viene de la instantánea.
@@ -403,9 +406,10 @@ function pintarPanelObjeto() {
     cont.append(fila('Dimens. (m)', vec3(dim, 0.05, (v) => edit((o) => { o.dimensiones = v; }), d.tipo === 'plano' ? [1] : [])));
   }
   if (Esc.TIPOS_MARCADOR.includes(d.tipo)) {
-    cont.append(fila('Altura (m)', inputNum(d.altura_m || Man.alturaPorDefecto(d.tipo) || Esc.ALTURA_MARCADOR, 0.05, (v) => edit((o) => { o.altura_m = Math.max(0.01, v); }), 0.01)));
+    cont.append(fila('Altura (m)', inputNum(d.altura_m || Man.alturaPorDefecto(d.tipo) || (Esc.infoModelo(d.archivo || '') || {}).altura || Esc.ALTURA_MARCADOR, 0.05, (v) => edit((o) => { o.altura_m = Math.max(0.01, v); }), 0.01)));
     if (Man.esManiqui(d.tipo) && Man.hayDefiniciones()) pintarControlesManiqui(cont, d);
-    else cont.append(el('p', { className: 'nota', textContent: 'Marcador provisional: los modelos importados estarán disponibles en una etapa posterior. Los datos (pose, altura, archivo) se conservan al guardar.' }));
+    else if (d.tipo === 'modelo') pintarControlesModelo(cont, d);
+    else cont.append(el('p', { className: 'nota', textContent: 'Marcador provisional. Los datos (pose, altura, archivo) se conservan al guardar.' }));
   }
   if (d.tipo !== 'grupo') {
     const col = el('input', { type: 'color', value: d.color || (Man.esManiqui(d.tipo) ? Man.colorPorDefecto(d.tipo) : Esc.colorPorDefecto(d.tipo)) });
@@ -415,6 +419,22 @@ function pintarPanelObjeto() {
   const vis = el('input', { type: 'checkbox', checked: d.visible !== false });
   vis.addEventListener('change', () => edit((o) => { o.visible = vis.checked; }));
   cont.append(fila('Visible', vis));
+}
+
+function pintarControlesModelo(cont, d) {
+  const inf = d.archivo ? Esc.infoModelo(d.archivo) : null;
+  cont.append(fila('Archivo', el('span', { textContent: d.archivo || '(sin archivo)', title: d.archivo || '' })));
+  if (!d.archivo) { cont.append(el('p', { className: 'nota', textContent: 'Este objeto no tiene archivo de modelo.' })); return; }
+  if (!inf || inf.estado === 'cargando') cont.append(el('p', { className: 'ayuda', textContent: 'Cargando modelo…' }));
+  else if (inf.estado === 'error') cont.append(el('p', { className: 'nota', style: 'color:#f88', textContent: 'Error al cargar el modelo: ' + inf.error }));
+  else {
+    cont.append(el('p', { className: 'ayuda', textContent: `Altura medida del modelo: ${inf.altura} m (unidades nativas, se asume metros); ${inf.triangulos} triángulos. Indique "Altura (m)" para escalarlo de forma uniforme.` }));
+    if (inf.triangulos > Imp.MAX_TRIANGULOS) cont.append(el('p', { className: 'nota', textContent: `Aviso: más de ${Imp.MAX_TRIANGULOS} triángulos; puede ir lento en gráfica integrada.` }));
+  }
+  const plano = el('input', { type: 'checkbox', checked: !!d.color_plano });
+  plano.addEventListener('change', () => { if (plano.checked) d.color_plano = true; else delete d.color_plano; confirmar(); });
+  cont.append(fila('Color plano', plano));
+  if (/\.obj$/i.test(d.archivo)) cont.append(el('p', { className: 'ayuda', textContent: 'Los .obj siempre usan color plano (se cargan sin su .mtl).' }));
 }
 
 function pintarControlesManiqui(cont, d) {
@@ -587,6 +607,7 @@ function normalizar(e) {
   return e;
 }
 async function cargar() {
+  generacionEscena++;
   let errorDef = null;
   try {
     if (!Man.hayDefiniciones()) {
@@ -607,8 +628,7 @@ async function cargar() {
     iniciarHistorial();
     reconstruir();
     sucio = false;
-    const hayMarcadores = (() => { let h = false; Esc.recorrer(escena.objetos, (o) => { if (o.tipo === 'modelo' || (Man.esManiqui(o.tipo) && !Man.hayDefiniciones())) h = true; }); return h; })();
-    estado(r.ok ? 'Escena cargada' + (hayMarcadores ? ' (modelos como marcadores: disponibles en etapa posterior)' : '')
+    estado(r.ok ? 'Escena cargada'
       : 'Sin escena guardada: escena vacía');
     if (errorDef) estado(errorDef + '. Los maniquíes se muestran como marcadores.', true);
     if (errorDef) $('info-toma').textContent += ' | ERROR: maniquíes no cargados';
@@ -664,6 +684,7 @@ function resolucionEfectiva() {
 }
 async function capturar() {
   if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de capturar', true);
+  if (Esc.hayModelosCargando(escena.objetos)) return estado('Espera a que terminen de cargar los modelos', true);
   const { res: [w, h], cambiada } = resolucionEfectiva();
   if (cambiada) estado(`La resolución no coincidía con el aspecto; se captura a ${w}x${h}`, true);
   let url;
@@ -800,6 +821,7 @@ async function exportar(id) {
   if (!tray) return;
   if (!tray) return;
   if (tray.muestras.length < 2) return estado('La trayectoria necesita al menos 2 muestras', true);
+  if (Esc.hayModelosCargando(escena.objetos)) return estado('Espera a que terminen de cargar los modelos', true);
   const { res: [w, h], cambiada } = resolucionEfectiva();
   if (cambiada) estado(`La resolución no coincidía con el aspecto; se exporta a ${w}x${h}`, true);
   const fps = tray.fps;
@@ -947,5 +969,53 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('beforeunload', (e) => { if (sucio || ocupado()) { e.preventDefault(); e.returnValue = ''; } });
 new ResizeObserver(() => ajustarVistaActual()).observe(visor);
+
+// ------------------------------------------------------------------ importar modelos
+Esc.ponerAlCambiarModelo((archivo) => {
+  const inf = Esc.infoModelo(archivo);
+  pedirRender();
+  const d = datosSel();
+  if (d && d.archivo === archivo) pintarPanelObjeto();
+  if (inf && inf.estado === 'error') estado(`Error al cargar ${archivo}: ${inf.error}`, true);
+  else if (inf && inf.estado === 'ok' && inf.triangulos > Imp.MAX_TRIANGULOS) estado(`Aviso: ${archivo} tiene ${inf.triangulos} triángulos; puede ir lento en gráfica integrada`, true);
+});
+async function importarArchivo(file) {
+  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de importar', true);
+  if (!/\.(glb|gltf|obj)$/i.test(file.name)) return estado('Formato no admitido: use .glb, .gltf o .obj', true);
+  estado(`Subiendo ${file.name}…`);
+  const gen = generacionEscena;
+  try {
+    const { archivo } = await Imp.subirModelo(file);
+    if (gen !== generacionEscena || ocupado()) {
+      return estado(`Importación descartada: la escena cambió durante la subida (el archivo quedó en ${archivo}; impórtelo de nuevo)`, true);
+    }
+    const usados = Esc.todosLosIds(escena.objetos);
+    const base = archivo.split('/').pop().replace(/\.[^.]+$/, '').replace(/-/g, '_');
+    const nuevo = {
+      id: Esc.idUnico(base, usados), nombre: file.name, tipo: 'modelo', archivo,
+      posicion: [Math.round(controles.target.x * 1000) / 1000, 0, Math.round(controles.target.z * 1000) / 1000], color: Imp.COLOR_MODELO,
+    };
+    escena.objetos.push(nuevo);
+    seleccionId = nuevo.id;
+    confirmar();
+    estado(`Modelo importado: ${archivo}`);
+  } catch (e) {
+    estado('Error al importar: ' + e.message, true);
+  }
+}
+$('b-importar').addEventListener('click', () => $('in-modelo').click());
+$('in-modelo').addEventListener('change', async (e) => {
+  for (const f of [...e.target.files]) await importarArchivo(f);
+  e.target.value = '';
+});
+// En todo el documento: evita que soltar un archivo fuera del visor lo abra en el navegador.
+window.addEventListener('dragover', (e) => { e.preventDefault(); });
+window.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const archivos = e.dataTransfer ? [...e.dataTransfer.files] : [];
+  if (!archivos.length) return;
+  if (!visor.contains(e.target)) return estado('Suelte los archivos sobre el visor para importarlos', true);
+  for (const f of archivos) await importarArchivo(f);
+});
 
 cargar();
