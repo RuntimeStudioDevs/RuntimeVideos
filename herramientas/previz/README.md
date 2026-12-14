@@ -165,22 +165,50 @@ mensaje claro). La interpolación es lineal entre muestras.
 | F | Enfocar el seleccionado |
 | P | Capturar PNG |
 | G | Grabar / detener la grabación de cámara |
+| I | Entrar o salir del modo inmersivo |
 | Ctrl+S | Guardar |
 | Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z) | Deshacer / rehacer (100 pasos; conserva la vista de cámara actual) |
 
 Ratón: izquierdo orbita, derecho desplaza, rueda acerca o aleja.
 
-## Ideas futuras (aprobadas por el usuario, para después de tener la base estable)
+## Modo inmersivo (primera persona)
 
-- **Modo inmersivo en primera persona para grabar** (propuesto el 2026-12-13): el usuario «es» la
-  cámara y se mueve como en un videojuego, con W/A/S/D para desplazarse y el ratón para mirar
-  (puntero bloqueado), y graba el recorrido como una trayectoria más (`trayectorias[]`), que se
-  exporta igual que las de la órbita. Sin implementar: no forma parte de las etapas E1–E4.
+Botón «Modo inmersivo» del panel derecho, o tecla `I`. La cámara se convierte en los ojos del
+usuario: se mueve como en un videojuego y se graba el recorrido como una trayectoria más
+(`trayectorias[]`), que se exporta igual que las de la órbita.
+
+- Clic en el visor para capturar el ratón (Pointer Lock nativo) y mirar; `Esc` o `I` salen. Si el
+  navegador no concede el bloqueo, se mira arrastrando con el botón izquierdo.
+- `W/A/S/D` o flechas mueven; `Shift` ×2,5; `C` ×0,35; `V` alterna **Caminar** y **Volar**
+  (en Volar, `Q` baja y `E` sube). La rueda cambia la focal (8-600 mm).
+- Caminar: la altura de ojos (por defecto 1,60 m) sigue el suelo con un rayo hacia abajo contra las
+  superficies de la escena; sube escalones de hasta 0,5 m (acera) e ignora lo que quede más alto
+  (techo de un bus). Sin suelo, se queda a la altura 0.
+- Dentro del modo solo valen `G` (grabar), `P` (captura, también mientras se graba: el render fuera de
+  pantalla no altera la cámara ni lo grabado), `V`, `I`/`Esc` y el movimiento; no hay atajos de edición.
+  Deshacer, Rehacer, Recargar e importar quedan desactivados mientras dure el modo. No se puede entrar durante una reproducción o exportación.
+- Ajustes (se guardan en el navegador): altura de ojos, velocidades de caminar (1,4 m/s) y volar
+  (4 m/s), sensibilidad, invertir eje Y, suavizado (0 = crudo, 0,5 por defecto) y «Cámara en mano»
+  con intensidad (bamboleo al caminar y leve temblor en reposo; nunca inclina el horizonte).
+- Los indicadores (modo, velocidad, altura, REC, mira central) están sobre el visor, fuera del
+  canvas, así que no salen en capturas ni exportaciones.
+- Entrar y salir sin moverse no cambia la cámara guardada; al salir tras moverse, la órbita queda
+  mirando a la misma distancia que tenía al entrar (la de la cámara al objetivo, entre 0,5 y 50 m; 5 m si no
+  es válida) por delante de la posición final. Ese mismo objetivo es el que se graba en las muestras.
+- Cambiar la focal con la rueda marca la escena como modificada y, al salir, añade una entrada al historial.
+- El suelo inicial se mide al entrar (y al pasar de Volar a Caminar) con un rayo hacia abajo desde la cámara.
+- La lógica numérica pura está en `web/inmersivo_logica.js`, con pruebas en `web/test_inmersivo.mjs`
+  (`node web/test_inmersivo.mjs`; las ejecuta también `test_previz.py` si hay Node).
+
+## Ideas futuras
+
+Ninguna por ahora.
 
 ## Limitaciones
 
 - La referencia se muestra con `object-fit: contain`; si su proporción difiere más de 2 % del encuadre, el panel avisa.
 - Las capturas son PNG de la vista 3D; el contenido producido con ellas se declara como generado con IA.
+- Modo inmersivo: sin inclinación lateral (roll) y sin colisiones laterales; solo se ajusta la altura al suelo.
 
 ## Seguridad
 

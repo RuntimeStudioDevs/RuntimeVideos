@@ -40,3 +40,10 @@ section { margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8p
 progress { width: 100%; }
 [inert] { opacity: .45; }
 #b-importar { margin-bottom: 8px; width: 100%; }
+
+/* Modo inmersivo: indicadores sobre el visor, fuera del canvas (no salen en capturas ni exportaciones) */
+#inm-hud { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+#inm-info { position: absolute; left: 10px; bottom: 34px; padding: 3px 10px; background: rgba(0,0,0,.6); color: #fff; border-radius: 3px; font-size: 12px; }
+#inm-ayuda { position: absolute; left: 10px; bottom: 10px; padding: 2px 8px; background: rgba(0,0,0,.45); color: #bbb; border-radius: 3px; font-size: 11px; }
+#inm-cruz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,.8); font-size: 20px; line-height: 1; text-shadow: 0 0 2px #000; }
+#inm-cruz[hidden] { display: none; }

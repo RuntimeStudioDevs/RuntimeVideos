@@ -6,6 +6,8 @@ import * as Cam from './camara.js';
 import * as Man from './maniquies.js';
 import * as Grab from './grabacion.js';
 import * as Imp from './importar.js';
+import { ModoInmersivo, AJUSTES_POR_DEFECTO } from './inmersivo.js';
+import { normalizarAjustes } from './inmersivo_logica.js';
 
 const $ = (id) => document.getElementById(id);
 const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
@@ -46,6 +48,7 @@ const gizmo = new TransformControls(camara, lienzo);
 const gizmoHelper = gizmo.getHelper();
 scene.add(gizmoHelper);
 let helperSel = null;
+let inm = null; // modo inmersivo (se crea al final del módulo)
 
 // ------------------------------------------------------------------ render bajo demanda
 let renderPend = false;
@@ -87,6 +90,7 @@ const ocupado = () => !!(grabando || reproduccion || exportacion);
 
 // ------------------------------------------------------------------ historial
 function sincronizarCamara() {
+  if (inm && inm.activo) return; // en primera persona la cámara de la escena no se toca
   Cam.leerCamara(camara, controles, escena.camara);
 }
 function instantanea() {
@@ -99,7 +103,7 @@ function iniciarHistorial() {
   botonesHistorial();
 }
 function botonesHistorial() {
-  const b = !!(reproduccion || exportacion);
+  const b = !!(reproduccion || exportacion || (inm && inm.activo));
   $('b-deshacer').disabled = b || hist.idx <= 0;
   $('b-rehacer').disabled = b || hist.idx >= hist.pila.length - 1;
 }
@@ -233,7 +237,7 @@ controles.addEventListener('end', () => { sucio = true; actualizarEstadoSucio();
 let apretado = null;
 lienzo.addEventListener('pointerdown', (e) => { apretado = { x: e.clientX, y: e.clientY, boton: e.button }; });
 lienzo.addEventListener('pointerup', (e) => {
-  if (reproduccion || exportacion) { apretado = null; return; }
+  if (reproduccion || exportacion || (inm && inm.activo)) { apretado = null; return; } // en primera persona el clic solo mira
   if (!apretado || apretado.boton !== 0 || e.button !== 0) return;
   const mov = Math.hypot(e.clientX - apretado.x, e.clientY - apretado.y);
   apretado = null;
@@ -600,6 +604,15 @@ async function api(ruta, opciones = {}) {
   try { cuerpo = await r.json(); } catch (_) { /* sin JSON */ }
   return { ok: r.ok, status: r.status, cuerpo };
 }
+// Envío idempotente (p. ej. un fotograma: el servidor sobrescribe por índice): reintenta solo los fallos de red.
+async function apiConReintentos(ruta, opciones, intentos = 3) {
+  for (let n = 1; ; n++) {
+    try { return await api(ruta, { ...opciones }); } catch (e) {
+      if (n >= intentos) throw e;
+      await new Promise((ok) => setTimeout(ok, 300 * n));
+    }
+  }
+}
 function normalizar(e) {
   e.camara.sensor_mm = e.camara.sensor_mm || 36;
   e.camara.resolucion = e.camara.resolucion || [...Cam.RESOLUCIONES[e.camara.aspecto]];
@@ -683,7 +696,9 @@ function resolucionEfectiva() {
   return Cam.ajustarResolucion(escena.camara.resolucion || Cam.RESOLUCIONES[escena.camara.aspecto], escena.camara.aspecto);
 }
 async function capturar() {
-  if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de capturar', true);
+  // Con solo una grabación en curso se puede capturar: el render fuera de pantalla no mueve la cámara
+  // ni lo que registra la Grabadora (restaura aspecto y tamaño al terminar).
+  if (reproduccion || exportacion) return estado('Termine la reproducción o exportación antes de capturar', true);
   if (Esc.hayModelosCargando(escena.objetos)) return estado('Espera a que terminen de cargar los modelos', true);
   const { res: [w, h], cambiada } = resolucionEfectiva();
   if (cambiada) estado(`La resolución no coincidía con el aspecto; se captura a ${w}x${h}`, true);
@@ -706,6 +721,7 @@ async function capturar() {
 
 // ------------------------------------------------------------------ grabación, reproducción y exportación
 function camaraActual() {
+  if (inm && inm.activo) return inm.camaraActual();
   return { posicion: camara.position.toArray(), objetivo: controles.target.toArray(), focal_mm: escena.camara.focal_mm };
 }
 function aplicarMuestra(m, aspecto = null) {
@@ -760,6 +776,7 @@ function detenerGrabacion() {
 function alternarGrabacion() { if (grabando) detenerGrabacion(); else iniciarGrabacion(); }
 
 function reproducir(id) {
+  if (inm && inm.activo) inm.salir();
   if (ocupado()) return;
   const tray = (escena.trayectorias || []).find((x) => x.id === id);
   if (!tray) return;
@@ -802,8 +819,11 @@ function borrarTrayectoria(id) {
 // Durante la reproducción y la exportación nada puede cambiar la escena ni la cámara.
 function aplicarBloqueo() {
   const b = !!(reproduccion || exportacion);
-  for (const id of ['izq', 'p-objeto', 'p-camara', 'p-referencia', 'p-escena']) $(id).inert = b;
-  for (const id of ['b-guardar', 'b-recargar', 'b-capturar']) $(id).disabled = b;
+  const bi = b || !!(inm && inm.activo);
+  for (const id of ['izq', 'p-objeto', 'p-camara', 'p-referencia', 'p-escena']) $(id).inert = bi;
+  $('p-inmersivo').inert = b;
+  for (const id of ['b-guardar', 'b-capturar']) $(id).disabled = b;
+  $('b-recargar').disabled = bi;
   botonesHistorial();
 }
 
@@ -816,6 +836,7 @@ function actualizarProgreso() {
   estado(txt.textContent);
 }
 async function exportar(id) {
+  if (inm && inm.activo) inm.salir();
   if (ocupado()) return estado('Hay otra operación en curso', true);
   const tray = (escena.trayectorias || []).find((x) => x.id === id);
   if (!tray) return;
@@ -847,7 +868,7 @@ async function exportar(id) {
       const url = lienzo.toDataURL('image/png');
       if (envio) await envio; // como máximo un envío en vuelo mientras se renderiza el siguiente
       if (exportacion.cancelar) break;
-      envio = api('/api/export/frame', { method: 'POST', body: JSON.stringify({ sesion, indice: i, png_base64: url }) }).then((r) => {
+      envio = apiConReintentos('/api/export/frame', { method: 'POST', body: JSON.stringify({ sesion, indice: i, png_base64: url }) }).then((r) => {
         if (!r.ok) throw new Error((r.cuerpo && r.cuerpo.error) || `HTTP ${r.status}`);
       });
       exportacion.i = i + 1;
@@ -947,6 +968,14 @@ window.addEventListener('keydown', (e) => {
   if (ctrl && k === 's') { e.preventDefault(); return guardar(); }
   if (exportacion) { if (k === 'escape' && !exportacion.codificando) exportacion.cancelar = true; return; }
   if (enCampo) return;
+  if (inm && inm.activo) { // primera persona: solo G, P, I/Esc y el movimiento (lo gestiona el modo)
+    if (ctrl || e.altKey) return;
+    if (k === 'g') { if (!e.repeat) alternarGrabacion(); }
+    else if (k === 'p') { if (!e.repeat) capturar(); }
+    else if (k === 'i' || k === 'escape') { e.preventDefault(); inm.salir(); }
+    return;
+  }
+  if (k === 'i' && !ctrl && !e.altKey) { if (!e.repeat) entrarInmersivo(); return; }
   if (k === 'g' && !ctrl) { if (!reproduccion) alternarGrabacion(); return; }
   if (reproduccion) { if (k === 'escape') detenerReproduccion(); return; }
   if (ctrl && k === 'z') { e.preventDefault(); return restaurar(e.shiftKey ? 1 : -1); }
@@ -980,6 +1009,7 @@ Esc.ponerAlCambiarModelo((archivo) => {
   else if (inf && inf.estado === 'ok' && inf.triangulos > Imp.MAX_TRIANGULOS) estado(`Aviso: ${archivo} tiene ${inf.triangulos} triángulos; puede ir lento en gráfica integrada`, true);
 });
 async function importarArchivo(file) {
+  if (inm && inm.activo) return estado('Salga del modo inmersivo antes de importar', true);
   if (ocupado()) return estado('Termine la grabación, reproducción o exportación antes de importar', true);
   if (!/\.(glb|gltf|obj)$/i.test(file.name)) return estado('Formato no admitido: use .glb, .gltf o .obj', true);
   estado(`Subiendo ${file.name}…`);
@@ -1019,3 +1049,85 @@ window.addEventListener('drop', async (e) => {
 });
 
 cargar();
+
+// ------------------------------------------------------------------ modo inmersivo (primera persona)
+const CLAVE_INM = 'previz_inmersivo';
+function cargarAjustesInm() {
+  try {
+    return normalizarAjustes(JSON.parse(localStorage.getItem(CLAVE_INM) || '{}'), AJUSTES_POR_DEFECTO);
+  } catch (_) { return { ...AJUSTES_POR_DEFECTO }; }
+}
+const ajustesInm = cargarAjustesInm();
+function guardarAjustesInm() {
+  try { localStorage.setItem(CLAVE_INM, JSON.stringify(ajustesInm)); } catch (_) { /* sin almacenamiento */ }
+}
+let focalAlEntrar = null;
+let ayudasAlEntrar = null;
+inm = new ModoInmersivo({
+  camara, controles, gizmo, raiz, visor, lienzo, ajustes: ajustesInm, pedirRender,
+  hud: { info: $('inm-info'), cruz: $('inm-cruz') },
+  getFocal: () => escena.camara.focal_mm,
+  setFocal: (f) => { escena.camara.focal_mm = f; Cam.fijarFocal(camara, escena.camara); sucio = true; actualizarEstadoSucio(); },
+  getRec: () => (grabando ? 'REC ' + Grab.formatoTiempo(grabando.transcurrido) : ''),
+  alEntrar: () => {
+    focalAlEntrar = escena.camara.focal_mm;
+    ayudasAlEntrar = { gizmo: gizmoHelper.visible, sel: helperSel ? helperSel.visible : false };
+    gizmoHelper.visible = false; // la selección se conserva, pero sus ayudas no estorban la vista
+    if (helperSel) helperSel.visible = false;
+    $('inm-hud').hidden = false;
+    $('b-inmersivo').textContent = 'Salir del modo inmersivo (I)';
+    estado('Modo inmersivo: clic en el visor para mirar; W/A/S/D mover; Esc o I para salir');
+    aplicarBloqueo();
+  },
+  alSalir: () => {
+    $('inm-hud').hidden = true;
+    if (ayudasAlEntrar) {
+      gizmoHelper.visible = ayudasAlEntrar.gizmo;
+      if (helperSel) helperSel.visible = ayudasAlEntrar.sel;
+      ayudasAlEntrar = null;
+    }
+    $('b-inmersivo').textContent = 'Modo inmersivo (I)';
+    aplicarBloqueo();
+    pintarPanelCamara();
+    if (escena.camara.focal_mm !== focalAlEntrar) confirmar(); // una sola entrada de historial para la focal
+    estado('Modo inmersivo terminado');
+  },
+});
+function entrarInmersivo() {
+  if (reproduccion || exportacion) return estado('Termine la reproducción o exportación antes del modo inmersivo', true);
+  inm.entrar();
+}
+function pintarPanelInmersivo() {
+  const c = $('p-inmersivo');
+  c.replaceChildren();
+  const num = (clave, paso, min, max) => {
+    const i = inputNum(ajustesInm[clave], paso, (v) => { ajustesInm[clave] = v; guardarAjustesInm(); i.value = String(v); }, min, max);
+    return i;
+  };
+  const rango = (clave, min, max, paso) => {
+    const r = el('input', { type: 'range', min: String(min), max: String(max), step: String(paso), value: String(ajustesInm[clave]) });
+    r.addEventListener('input', () => { ajustesInm[clave] = parseFloat(r.value); guardarAjustesInm(); });
+    return r;
+  };
+  const casilla = (clave) => {
+    const x = el('input', { type: 'checkbox', checked: !!ajustesInm[clave] });
+    x.addEventListener('change', () => { ajustesInm[clave] = x.checked; guardarAjustesInm(); if (inm.activo) inm._hud(0, 0); });
+    return x;
+  };
+  const b = el('button', { id: 'b-inmersivo', textContent: inm.activo ? 'Salir del modo inmersivo (I)' : 'Modo inmersivo (I)' });
+  b.addEventListener('click', () => { if (inm.activo) inm.salir(); else { b.blur(); entrarInmersivo(); } });
+  // Dentro del modo, tras tocar un control se quita el foco para que W/A/S/D sigan moviendo.
+  c.addEventListener('change', () => { if (inm.activo && document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  c.append(b,
+    fila('Altura de ojos (m)', num('altura_ojos', 0.05, 0.2, 3)),
+    fila('Velocidad caminar (m/s)', num('vel_caminar', 0.1, 0.1, 50)),
+    fila('Velocidad volar (m/s)', num('vel_volar', 0.5, 0.1, 50)),
+    fila('Sensibilidad', rango('sensibilidad', 0.2, 3, 0.05)),
+    fila('Invertir eje Y', casilla('invertir_y')),
+    fila('Suavizado', rango('suavizado', 0, 1, 0.05)),
+    fila('Cámara en mano', casilla('mano')),
+    fila('Intensidad', rango('mano_intensidad', 0, 1, 0.05)),
+    fila('Mira central', casilla('cruz')),
+    el('p', { className: 'ayuda', textContent: 'I entra o sale. Clic en el visor para mirar. W/A/S/D o flechas, Shift más rápido, C más lento, V alterna caminar y volar, Q/E bajar y subir (volar), rueda: zoom, G graba, P captura, Esc sale.' }));
+}
+pintarPanelInmersivo();

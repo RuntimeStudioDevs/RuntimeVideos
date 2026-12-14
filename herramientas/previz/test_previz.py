@@ -4,6 +4,7 @@ import copy
 import http.client
 import json
 import shutil
+import subprocess
 import struct
 import sys
 import tempfile
@@ -727,6 +728,15 @@ class TestModelos(unittest.TestCase):
                      "/api/modelos/a.exe", "/api/modelos/A.OBJ", "/api/modelos/a.obj%00.png"):
             self.assertIn(self.pedir("GET", ruta)[0], (400, 404), ruta)
         self.assertEqual(self.pedir("GET", "/api/modelos/a.obj")[0], 200)
+
+
+@unittest.skipUnless(shutil.which("node"), "node no disponible")
+class TestInmersivoLogica(unittest.TestCase):
+    def test_logica_pura(self):
+        web = AQUI / "web"
+        r = subprocess.run(["node", str(web / "test_inmersivo.mjs")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("pruebas OK", r.stdout)
 
 
 if __name__ == "__main__":
