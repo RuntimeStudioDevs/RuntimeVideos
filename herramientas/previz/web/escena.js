@@ -1,6 +1,7 @@
 // JSON de escena <-> objetos three.js. El JSON es la fuente de verdad.
 // Convención: Y arriba, metros; la posición de un objeto es el centro de su base.
 import * as THREE from 'three';
+import * as Man from './maniquies.js';
 
 export const TIPOS_PRIMITIVA = ['caja', 'cilindro', 'esfera', 'cono', 'plano'];
 export const TIPOS_MARCADOR = ['maniqui_humano', 'maniqui_cuadrupedo', 'modelo'];
@@ -114,6 +115,8 @@ function crearMalla(d) {
     malla = new THREE.Mesh(geometriaUnidad(t), mat);
     if (t === 'plano') malla.scale.set(dim[0], 1, dim[2]);
     else { malla.scale.set(dim[0], dim[1], dim[2]); malla.position.y = dim[1] / 2; }
+  } else if (Man.esManiqui(t) && Man.hayDefiniciones()) {
+    malla = Man.construir(d);
   } else if (TIPOS_MARCADOR.includes(t)) {
     const h = d.altura_m || ALTURA_MARCADOR;
     const mat = new THREE.MeshLambertMaterial({ color: d.color || '#999999', transparent: true, opacity: 0.45 });
@@ -132,7 +135,11 @@ export function crearObjeto3D(d, mapa) {
   g.rotation.set(THREE.MathUtils.degToRad(r[0]), THREE.MathUtils.degToRad(r[1]), THREE.MathUtils.degToRad(r[2]), 'XYZ');
   g.visible = d.visible !== false;
   const malla = crearMalla(d);
-  if (malla) { malla.userData.id = d.id; g.add(malla); }
+  if (malla) {
+    malla.userData.id = d.id;
+    g.add(malla);
+    if (malla.userData.articulaciones) { g.userData.articulaciones = malla.userData.articulaciones; g.userData.maniqui = malla; }
+  }
   mapa.set(d.id, g);
   for (const h of d.hijos || []) g.add(crearObjeto3D(h, mapa));
   return g;
@@ -161,17 +168,24 @@ export function volcarTransformacion(g) {
       const dim = d.dimensiones || dimensionesPorDefecto(d.tipo);
       d.dimensiones = redondear([dim[0] * s.x, d.tipo === 'plano' ? dim[1] : dim[1] * s.y, dim[2] * s.z]);
     } else if (TIPOS_MARCADOR.includes(d.tipo)) {
-      d.altura_m = redondear((d.altura_m || ALTURA_MARCADOR) * s.y);
+      d.altura_m = redondear((d.altura_m || Man.alturaPorDefecto(d.tipo) || ALTURA_MARCADOR) * factorUniforme(s));
     }
     g.scale.set(1, 1, 1);
   }
+}
+
+// Factor de escala uniforme: el eje que más se alejó de 1 (maniquíes y modelos escalan solo por altura).
+export function factorUniforme(s) {
+  const dev = [s.x, s.y, s.z];
+  return dev.reduce((mejor, v) => (Math.abs(v - 1) > Math.abs(mejor - 1) ? v : mejor), 1);
 }
 
 export function nuevoObjeto(tipo, usados) {
   const d = { id: idUnico(tipo, usados), nombre: nombreTipo(tipo), tipo, posicion: [0, 0, 0] };
   const dim = dimensionesPorDefecto(tipo);
   if (dim) d.dimensiones = dim;
-  if (tipo !== 'grupo') d.color = colorPorDefecto(tipo);
+  if (Man.esManiqui(tipo)) { d.altura_m = Man.alturaPorDefecto(tipo) || ALTURA_MARCADOR; d.color = Man.colorPorDefecto(tipo); }
+  else if (tipo !== 'grupo') d.color = colorPorDefecto(tipo);
   if (tipo === 'grupo') d.hijos = [];
   return d;
 }

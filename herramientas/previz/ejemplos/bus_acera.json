@@ -171,362 +171,386 @@
     {
       "id": "figura_amarilla",
       "nombre": "Figura con abrigo amarillo",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         0.6,
         0,
         -2.5
       ],
-      "hijos": [
-        {
-          "id": "fa_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.3,
-            0.55,
-            0.2
-          ],
-          "color": "#1c2c5a"
-        },
-        {
-          "id": "fa_abrigo",
-          "nombre": "Abrigo",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.55,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.55,
-            0.35
-          ],
-          "color": "#f2c200"
-        },
-        {
-          "id": "fa_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.1,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.22,
-            0.22
-          ],
-          "color": "#2a1a14"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        -70,
+        0
+      ],
+      "altura_m": 1.5,
+      "color": "#c9a000",
+      "pose": {
+        "columna": [
+          12,
+          0,
+          0
+        ],
+        "cadera_der": [
+          -60,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          40,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          30,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          90,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -50,
+          0,
+          5
+        ],
+        "codo_izq": [
+          -90,
+          0,
+          0
+        ],
+        "hombro_der": [
+          40,
+          0,
+          -5
+        ],
+        "codo_der": [
+          -80,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "persona_1",
       "nombre": "Persona 1",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         3.6,
         0.15,
         -3.5
       ],
-      "hijos": [
-        {
-          "id": "persona_1_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.4,
-            0.85,
-            0.25
-          ],
-          "color": "#9a9a9a"
-        },
-        {
-          "id": "persona_1_torso",
-          "nombre": "Torso",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.85,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.7,
-            0.3
-          ],
-          "color": "#b5b5b5"
-        },
-        {
-          "id": "persona_1_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.55,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.25,
-            0.22
-          ],
-          "color": "#c8c8c8"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        -2,
+        0
+      ],
+      "altura_m": 1.78,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "persona_2",
       "nombre": "Persona 2",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         4.8,
         0.15,
         -4.5
       ],
-      "hijos": [
-        {
-          "id": "persona_2_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.4,
-            0.85,
-            0.25
-          ],
-          "color": "#9a9a9a"
-        },
-        {
-          "id": "persona_2_torso",
-          "nombre": "Torso",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.85,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.7,
-            0.3
-          ],
-          "color": "#b5b5b5"
-        },
-        {
-          "id": "persona_2_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.55,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.25,
-            0.22
-          ],
-          "color": "#c8c8c8"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        11,
+        0
+      ],
+      "altura_m": 1.7,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "persona_3",
       "nombre": "Persona 3",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         3.2,
         0.15,
         -7.5
       ],
-      "hijos": [
-        {
-          "id": "persona_3_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.4,
-            0.85,
-            0.25
-          ],
-          "color": "#9a9a9a"
-        },
-        {
-          "id": "persona_3_torso",
-          "nombre": "Torso",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.85,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.7,
-            0.3
-          ],
-          "color": "#b5b5b5"
-        },
-        {
-          "id": "persona_3_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.55,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.25,
-            0.22
-          ],
-          "color": "#c8c8c8"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        -6,
+        0
+      ],
+      "altura_m": 1.82,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "persona_4",
       "nombre": "Persona 4",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         5.2,
         0.15,
         -8.5
       ],
-      "hijos": [
-        {
-          "id": "persona_4_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.4,
-            0.85,
-            0.25
-          ],
-          "color": "#9a9a9a"
-        },
-        {
-          "id": "persona_4_torso",
-          "nombre": "Torso",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.85,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.7,
-            0.3
-          ],
-          "color": "#b5b5b5"
-        },
-        {
-          "id": "persona_4_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.55,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.25,
-            0.22
-          ],
-          "color": "#c8c8c8"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        7,
+        0
+      ],
+      "altura_m": 1.75,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "persona_5",
       "nombre": "Persona 5",
-      "tipo": "grupo",
+      "tipo": "maniqui_humano",
       "posicion": [
         4.2,
         0.15,
         -11.5
       ],
-      "hijos": [
-        {
-          "id": "persona_5_piernas",
-          "nombre": "Piernas",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0,
-            0
-          ],
-          "dimensiones": [
-            0.4,
-            0.85,
-            0.25
-          ],
-          "color": "#9a9a9a"
-        },
-        {
-          "id": "persona_5_torso",
-          "nombre": "Torso",
-          "tipo": "caja",
-          "posicion": [
-            0,
-            0.85,
-            0
-          ],
-          "dimensiones": [
-            0.5,
-            0.7,
-            0.3
-          ],
-          "color": "#b5b5b5"
-        },
-        {
-          "id": "persona_5_cabeza",
-          "nombre": "Cabeza",
-          "tipo": "esfera",
-          "posicion": [
-            0,
-            1.55,
-            0
-          ],
-          "dimensiones": [
-            0.22,
-            0.25,
-            0.22
-          ],
-          "color": "#c8c8c8"
-        }
-      ]
+      "rotacion_grados": [
+        0,
+        -10,
+        0
+      ],
+      "altura_m": 1.8,
+      "color": "#9a9a9a",
+      "pose": {
+        "cadera_der": [
+          -25,
+          0,
+          0
+        ],
+        "rodilla_der": [
+          5,
+          0,
+          0
+        ],
+        "cadera_izq": [
+          20,
+          0,
+          0
+        ],
+        "rodilla_izq": [
+          20,
+          0,
+          0
+        ],
+        "tobillo_izq": [
+          -10,
+          0,
+          0
+        ],
+        "hombro_izq": [
+          -20,
+          0,
+          3
+        ],
+        "hombro_der": [
+          20,
+          0,
+          -3
+        ],
+        "codo_izq": [
+          -15,
+          0,
+          0
+        ],
+        "codo_der": [
+          -10,
+          0,
+          0
+        ]
+      }
     },
     {
       "id": "bolardo_1",

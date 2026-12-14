@@ -1,0 +1,155 @@
+{
+  "version": "1.0",
+  "unidades": "m",
+  "fondo": "#d9d9d9",
+  "metadatos": {
+    "descripcion": "Prueba de maniquíes: humano señalando con la mano derecha y gato sentado.",
+    "generado_por": "ejemplo de la herramienta previz (E2)",
+    "notas": "Escena de ejemplo para probar maniquíes y poses."
+  },
+  "camara": {
+    "posicion": [
+      2.2,
+      1.3,
+      3.6
+    ],
+    "objetivo": [
+      0.3,
+      0.8,
+      0
+    ],
+    "focal_mm": 35,
+    "sensor_mm": 36,
+    "aspecto": "16:9",
+    "resolucion": [
+      1920,
+      1080
+    ]
+  },
+  "objetos": [
+    {
+      "id": "suelo",
+      "nombre": "Suelo",
+      "tipo": "plano",
+      "posicion": [
+        0,
+        0,
+        0
+      ],
+      "dimensiones": [
+        20,
+        0,
+        20
+      ],
+      "color": "#808080"
+    },
+    {
+      "id": "humano",
+      "nombre": "Humano señalando",
+      "tipo": "maniqui_humano",
+      "posicion": [
+        0,
+        0,
+        0
+      ],
+      "altura_m": 1.75,
+      "color": "#b0b0b0",
+      "pose": {
+        "hombro_der": [
+          -90,
+          0,
+          0
+        ],
+        "pulgar_der": [
+          0,
+          0,
+          60
+        ],
+        "dedos_der": [
+          0,
+          0,
+          90
+        ]
+      }
+    },
+    {
+      "id": "gato",
+      "nombre": "Gato sentado",
+      "tipo": "maniqui_cuadrupedo",
+      "posicion": [
+        0.9,
+        0,
+        0.3
+      ],
+      "rotacion_grados": [
+        0,
+        -40,
+        0
+      ],
+      "altura_m": 0.6,
+      "color": "#c8a070",
+      "pose": {
+        "torso": [
+          -40,
+          0,
+          0
+        ],
+        "desplazamiento_raiz": [
+          0,
+          -0.178,
+          0
+        ],
+        "hombro_del_izq": [
+          40,
+          0,
+          0
+        ],
+        "hombro_del_der": [
+          40,
+          0,
+          0
+        ],
+        "cadera_tras_izq": [
+          -45,
+          0,
+          15
+        ],
+        "cadera_tras_der": [
+          -45,
+          0,
+          -15
+        ],
+        "rodilla_tras_izq": [
+          150,
+          0,
+          0
+        ],
+        "rodilla_tras_der": [
+          150,
+          0,
+          0
+        ],
+        "cuello": [
+          28,
+          0,
+          0
+        ],
+        "cola_1": [
+          45,
+          0,
+          0
+        ],
+        "cola_2": [
+          0,
+          40,
+          0
+        ],
+        "cola_3": [
+          0,
+          40,
+          0
+        ]
+      }
+    }
+  ]
+}

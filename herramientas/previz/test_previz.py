@@ -73,6 +73,110 @@ class TestEsquema(unittest.TestCase):
         self._rechaza(lambda e: e["objetos"][0].update(posicion=[0, 0]))
 
 
+def vec3_ok(v):
+    return isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+
+
+class TestManiquies(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(AQUI / "web" / "maniquies_def.json", encoding="utf-8") as f:
+            cls.defs = json.load(f)
+
+    def tipos(self):
+        return [k for k in self.defs if k.startswith("maniqui_")]
+
+    def test_dos_tipos(self):
+        self.assertEqual(sorted(self.tipos()), ["maniqui_cuadrupedo", "maniqui_humano"])
+
+    def test_jerarquia_coherente(self):
+        for t in self.tipos():
+            arts = self.defs[t]["articulaciones"]
+            nombres = [a["nombre"] for a in arts]
+            self.assertEqual(len(nombres), len(set(nombres)), t)
+            self.assertEqual(len([a for a in arts if a["padre"] is None]), 1, t)
+            for a in arts:
+                if a["padre"] is not None:
+                    self.assertIn(a["padre"], nombres, f"{t}.{a['nombre']}")
+                self.assertTrue(vec3_ok(a["desplazamiento"]), a["nombre"])
+                for p in a.get("piezas", []):
+                    self.assertIn(p["forma"], ("caja", "esfera", "cilindro", "cono"))
+                    self.assertTrue(vec3_ok(p["dimensiones"]) and vec3_ok(p["desplazamiento"]))
+            por_padre = {a["nombre"]: a["padre"] for a in arts}
+            for n in nombres:  # sin ciclos
+                visto, cur = set(), n
+                while cur is not None:
+                    self.assertNotIn(cur, visto, f"ciclo en {t}.{n}")
+                    visto.add(cur)
+                    cur = por_padre[cur]
+
+    def test_presets_referencian_articulaciones_existentes(self):
+        for t in self.tipos():
+            d = self.defs[t]
+            validas = {a["nombre"] for a in d["articulaciones"]} | {d["traslacion_raiz"]}
+            for grupo in ("presets_cuerpo", "presets_mano"):
+                for nombre, pose in d.get(grupo, {}).items():
+                    for art, v in pose.items():
+                        self.assertIn(art, validas, f"{t}.{grupo}.{nombre}.{art}")
+                        self.assertTrue(vec3_ok(v), f"{t}.{nombre}.{art}")
+            if t == "maniqui_humano":
+                for n in ("de_pie", "brazos_en_t", "caminando", "corriendo", "sentado", "senalar_der"):
+                    self.assertIn(n, d["presets_cuerpo"])
+                for n in ("abierta", "puno", "senalar"):
+                    self.assertIn(n, d["presets_mano"])
+            else:
+                for n in ("de_pie", "sentado", "caminando", "tumbado", "cola_alta"):
+                    self.assertIn(n, d["presets_cuerpo"])
+
+    def test_alturas_y_articulaciones_pedidas(self):
+        self.assertEqual(self.defs["maniqui_humano"]["altura_defecto"], 1.75)
+        self.assertEqual(self.defs["maniqui_cuadrupedo"]["altura_defecto"], 0.60)
+        nombres = {a["nombre"] for a in self.defs["maniqui_humano"]["articulaciones"]}
+        for lado in ("izq", "der"):
+            for base in ("hombro", "codo", "muneca", "pulgar", "indice", "dedos", "cadera", "rodilla", "tobillo"):
+                self.assertIn(f"{base}_{lado}", nombres)
+        cuad = {a["nombre"] for a in self.defs["maniqui_cuadrupedo"]["articulaciones"]}
+        for n in ("torso", "cuello", "cabeza", "cola_1", "cola_2", "cola_3", "hombro_del_izq", "codo_del_der",
+                  "cadera_tras_izq", "rodilla_tras_der"):
+            self.assertIn(n, cuad)
+
+    def test_etiquetas_en_espanol_para_todo(self):
+        for t in self.tipos():
+            d = self.defs[t]
+            for a in d["articulaciones"]:
+                self.assertTrue(a.get("etiqueta"), f"{t}.{a['nombre']} sin etiqueta")
+            self.assertTrue(d.get("etiqueta_traslacion_raiz"))
+            for grupo in ("cuerpo", "mano"):
+                presets = d.get(f"presets_{grupo}")
+                if presets is None:
+                    continue
+                etiquetas = d.get(f"etiquetas_presets_{grupo}", {})
+                self.assertEqual(sorted(etiquetas), sorted(presets), f"{t} etiquetas_presets_{grupo}")
+        h = {a["nombre"]: a["etiqueta"] for a in self.defs["maniqui_humano"]["articulaciones"]}
+        self.assertEqual(h["pulgar_izq"], "pulgar izquierdo")
+        self.assertEqual(h["muneca_der"], "muñeca derecha")
+        c = {a["nombre"]: a["etiqueta"] for a in self.defs["maniqui_cuadrupedo"]["articulaciones"]}
+        self.assertEqual(c["rodilla_tras_der"], "rodilla trasera derecha")
+        self.assertEqual(c["cola_1"], "cola (1)")
+        self.assertEqual(self.defs["maniqui_humano"]["etiquetas_presets_mano"]["puno"], "puño")
+
+    def test_gato_de_pie_cabe_en_altura(self):
+        # Orejas incluidas: la parte mas alta de las piezas de la cabeza no debe pasar de 1.0 (fraccion de altura).
+        d = self.defs["maniqui_cuadrupedo"]
+        y = {}
+        for a in d["articulaciones"]:
+            base = a["desplazamiento"][1] + (y[a["padre"]] if a["padre"] else 0)
+            y[a["nombre"]] = base
+        cabeza = next(a for a in d["articulaciones"] if a["nombre"] == "cabeza")
+        top = max(y["cabeza"] + p["desplazamiento"][1] + p["dimensiones"][1] / 2 for p in cabeza["piezas"])
+        self.assertLessEqual(top, 1.0 + 1e-9)
+
+    def test_ejemplos_validos(self):
+        for nombre in ("bus_acera.json", "maniquies.json"):
+            with open(AQUI / "ejemplos" / nombre, encoding="utf-8") as f:
+                self.assertEqual(esquema.validate(json.load(f)), [], nombre)
+
+
 class TestRutas(unittest.TestCase):
     def test_ruta_segura(self):
         with tempfile.TemporaryDirectory() as d:
@@ -250,6 +354,14 @@ class TestServidor(unittest.TestCase):
         self.assertEqual(self.pedir("PUT", "/api/escena", e)[0], 200)
         devuelto = json.loads(self.pedir("GET", "/api/escena")[1])
         self.assertEqual(devuelto["objetos"][-1], e["objetos"][-1])
+
+    def test_14_ida_y_vuelta_maniqui_con_pose(self):
+        with open(AQUI / "ejemplos" / "maniquies.json", encoding="utf-8") as f:
+            e = json.load(f)
+        self.assertEqual(self.pedir("PUT", "/api/escena", e)[0], 200)
+        devuelto = json.loads(self.pedir("GET", "/api/escena")[1])
+        self.assertEqual(devuelto["objetos"], e["objetos"])
+        self.assertIn("hombro_der", devuelto["objetos"][1]["pose"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1472 @@
+{
+ "version": "1.0",
+ "descripcion": "Convención: Y arriba, frente +z, izquierda del maniquí = +x. desplazamiento y dimensiones en fracción de altura_m; origen = centro de la base en el suelo. Rotaciones Euler XYZ en grados. desplazamiento_raiz es la traslación de la raíz en fracción de altura_m.",
+ "maniqui_humano": {
+  "altura_defecto": 1.75,
+  "color_defecto": "#b0b0b0",
+  "traslacion_raiz": "desplazamiento_raiz",
+  "etiqueta_traslacion_raiz": "Desplazamiento de la raíz",
+  "articulaciones": [
+   {
+    "nombre": "pelvis",
+    "etiqueta": "pelvis",
+    "padre": null,
+    "desplazamiento": [
+     0,
+     0.52,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.2,
+       0.1,
+       0.11
+      ],
+      "desplazamiento": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "columna",
+    "etiqueta": "columna",
+    "padre": "pelvis",
+    "desplazamiento": [
+     0,
+     0.04,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.18,
+       0.11,
+       0.1
+      ],
+      "desplazamiento": [
+       0,
+       0.045,
+       0
+      ]
+     },
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.26,
+       0.17,
+       0.13
+      ],
+      "desplazamiento": [
+       0,
+       0.175,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cuello",
+    "etiqueta": "cuello",
+    "padre": "columna",
+    "desplazamiento": [
+     0,
+     0.26,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.05,
+       0.05,
+       0.05
+      ],
+      "desplazamiento": [
+       0,
+       0.025,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cabeza",
+    "etiqueta": "cabeza",
+    "padre": "cuello",
+    "desplazamiento": [
+     0,
+     0.045,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "esfera",
+      "dimensiones": [
+       0.11,
+       0.135,
+       0.12
+      ],
+      "desplazamiento": [
+       0,
+       0.0675,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "hombro_izq",
+    "etiqueta": "hombro izquierdo",
+    "padre": "columna",
+    "desplazamiento": [
+     0.13,
+     0.24,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.055,
+       0.17,
+       0.055
+      ],
+      "desplazamiento": [
+       0,
+       -0.085,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "codo_izq",
+    "etiqueta": "codo izquierdo",
+    "padre": "hombro_izq",
+    "desplazamiento": [
+     0,
+     -0.17,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.045,
+       0.155,
+       0.045
+      ],
+      "desplazamiento": [
+       0,
+       -0.0775,
+       0
+      ]
+     }
+    ],
+    "limites": {
+     "x": [
+      -150,
+      0
+     ]
+    }
+   },
+   {
+    "nombre": "muneca_izq",
+    "etiqueta": "muñeca izquierda",
+    "padre": "codo_izq",
+    "desplazamiento": [
+     0,
+     -0.155,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.022,
+       0.075,
+       0.048
+      ],
+      "desplazamiento": [
+       0,
+       -0.0375,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "pulgar_izq",
+    "etiqueta": "pulgar izquierdo",
+    "padre": "muneca_izq",
+    "desplazamiento": [
+     0,
+     -0.012,
+     0.028
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.014,
+       0.04,
+       0.014
+      ],
+      "desplazamiento": [
+       0,
+       -0.02,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_izq"
+   },
+   {
+    "nombre": "indice_izq",
+    "etiqueta": "índice izquierdo",
+    "padre": "muneca_izq",
+    "desplazamiento": [
+     0,
+     -0.075,
+     0.018
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.014,
+       0.045,
+       0.014
+      ],
+      "desplazamiento": [
+       0,
+       -0.0225,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_izq"
+   },
+   {
+    "nombre": "dedos_izq",
+    "etiqueta": "dedos izquierdos (resto)",
+    "padre": "muneca_izq",
+    "desplazamiento": [
+     0,
+     -0.075,
+     -0.006
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.016,
+       0.043,
+       0.03
+      ],
+      "desplazamiento": [
+       0,
+       -0.0215,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_izq"
+   },
+   {
+    "nombre": "hombro_der",
+    "etiqueta": "hombro derecho",
+    "padre": "columna",
+    "desplazamiento": [
+     -0.13,
+     0.24,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.055,
+       0.17,
+       0.055
+      ],
+      "desplazamiento": [
+       0,
+       -0.085,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "codo_der",
+    "etiqueta": "codo derecho",
+    "padre": "hombro_der",
+    "desplazamiento": [
+     0,
+     -0.17,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.045,
+       0.155,
+       0.045
+      ],
+      "desplazamiento": [
+       0,
+       -0.0775,
+       0
+      ]
+     }
+    ],
+    "limites": {
+     "x": [
+      -150,
+      0
+     ]
+    }
+   },
+   {
+    "nombre": "muneca_der",
+    "etiqueta": "muñeca derecha",
+    "padre": "codo_der",
+    "desplazamiento": [
+     0,
+     -0.155,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.022,
+       0.075,
+       0.048
+      ],
+      "desplazamiento": [
+       0,
+       -0.0375,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "pulgar_der",
+    "etiqueta": "pulgar derecho",
+    "padre": "muneca_der",
+    "desplazamiento": [
+     0,
+     -0.012,
+     0.028
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.014,
+       0.04,
+       0.014
+      ],
+      "desplazamiento": [
+       0,
+       -0.02,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_der"
+   },
+   {
+    "nombre": "indice_der",
+    "etiqueta": "índice derecho",
+    "padre": "muneca_der",
+    "desplazamiento": [
+     0,
+     -0.075,
+     0.018
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.014,
+       0.045,
+       0.014
+      ],
+      "desplazamiento": [
+       0,
+       -0.0225,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_der"
+   },
+   {
+    "nombre": "dedos_der",
+    "etiqueta": "dedos derechos (resto)",
+    "padre": "muneca_der",
+    "desplazamiento": [
+     0,
+     -0.075,
+     -0.006
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.016,
+       0.043,
+       0.03
+      ],
+      "desplazamiento": [
+       0,
+       -0.0215,
+       0
+      ]
+     }
+    ],
+    "sin_esfera": true,
+    "grupo": "mano_der"
+   },
+   {
+    "nombre": "cadera_izq",
+    "etiqueta": "cadera izquierda",
+    "padre": "pelvis",
+    "desplazamiento": [
+     0.065,
+     -0.03,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.08,
+       0.245,
+       0.08
+      ],
+      "desplazamiento": [
+       0,
+       -0.1225,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "rodilla_izq",
+    "etiqueta": "rodilla izquierda",
+    "padre": "cadera_izq",
+    "desplazamiento": [
+     0,
+     -0.245,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.062,
+       0.205,
+       0.062
+      ],
+      "desplazamiento": [
+       0,
+       -0.1025,
+       0
+      ]
+     }
+    ],
+    "limites": {
+     "x": [
+      0,
+      150
+     ]
+    }
+   },
+   {
+    "nombre": "tobillo_izq",
+    "etiqueta": "tobillo izquierdo",
+    "padre": "rodilla_izq",
+    "desplazamiento": [
+     0,
+     -0.205,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.065,
+       0.04,
+       0.16
+      ],
+      "desplazamiento": [
+       0,
+       -0.02,
+       0.045
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cadera_der",
+    "etiqueta": "cadera derecha",
+    "padre": "pelvis",
+    "desplazamiento": [
+     -0.065,
+     -0.03,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.08,
+       0.245,
+       0.08
+      ],
+      "desplazamiento": [
+       0,
+       -0.1225,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "rodilla_der",
+    "etiqueta": "rodilla derecha",
+    "padre": "cadera_der",
+    "desplazamiento": [
+     0,
+     -0.245,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.062,
+       0.205,
+       0.062
+      ],
+      "desplazamiento": [
+       0,
+       -0.1025,
+       0
+      ]
+     }
+    ],
+    "limites": {
+     "x": [
+      0,
+      150
+     ]
+    }
+   },
+   {
+    "nombre": "tobillo_der",
+    "etiqueta": "tobillo derecho",
+    "padre": "rodilla_der",
+    "desplazamiento": [
+     0,
+     -0.205,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.065,
+       0.04,
+       0.16
+      ],
+      "desplazamiento": [
+       0,
+       -0.02,
+       0.045
+      ]
+     }
+    ]
+   }
+  ],
+  "presets_cuerpo": {
+   "de_pie": {},
+   "brazos_en_t": {
+    "hombro_izq": [
+     0,
+     0,
+     90
+    ],
+    "hombro_der": [
+     0,
+     0,
+     -90
+    ]
+   },
+   "caminando": {
+    "cadera_der": [
+     -25,
+     0,
+     0
+    ],
+    "rodilla_der": [
+     5,
+     0,
+     0
+    ],
+    "cadera_izq": [
+     20,
+     0,
+     0
+    ],
+    "rodilla_izq": [
+     20,
+     0,
+     0
+    ],
+    "tobillo_izq": [
+     -10,
+     0,
+     0
+    ],
+    "hombro_izq": [
+     -20,
+     0,
+     3
+    ],
+    "hombro_der": [
+     20,
+     0,
+     -3
+    ],
+    "codo_izq": [
+     -15,
+     0,
+     0
+    ],
+    "codo_der": [
+     -10,
+     0,
+     0
+    ]
+   },
+   "corriendo": {
+    "columna": [
+     12,
+     0,
+     0
+    ],
+    "cadera_der": [
+     -60,
+     0,
+     0
+    ],
+    "rodilla_der": [
+     40,
+     0,
+     0
+    ],
+    "cadera_izq": [
+     30,
+     0,
+     0
+    ],
+    "rodilla_izq": [
+     90,
+     0,
+     0
+    ],
+    "hombro_izq": [
+     -50,
+     0,
+     5
+    ],
+    "codo_izq": [
+     -90,
+     0,
+     0
+    ],
+    "hombro_der": [
+     40,
+     0,
+     -5
+    ],
+    "codo_der": [
+     -80,
+     0,
+     0
+    ]
+   },
+   "sentado": {
+    "cadera_izq": [
+     -90,
+     0,
+     0
+    ],
+    "cadera_der": [
+     -90,
+     0,
+     0
+    ],
+    "rodilla_izq": [
+     90,
+     0,
+     0
+    ],
+    "rodilla_der": [
+     90,
+     0,
+     0
+    ],
+    "desplazamiento_raiz": [
+     0,
+     -0.245,
+     0
+    ]
+   },
+   "senalar_der": {
+    "hombro_der": [
+     -90,
+     0,
+     0
+    ]
+   }
+  },
+  "presets_mano": {
+   "abierta": {},
+   "puno": {
+    "pulgar_izq": [
+     0,
+     0,
+     -60
+    ],
+    "indice_izq": [
+     0,
+     0,
+     -90
+    ],
+    "dedos_izq": [
+     0,
+     0,
+     -90
+    ]
+   },
+   "senalar": {
+    "pulgar_izq": [
+     0,
+     0,
+     -60
+    ],
+    "dedos_izq": [
+     0,
+     0,
+     -90
+    ]
+   }
+  },
+  "etiquetas_presets_cuerpo": {
+   "de_pie": "de pie",
+   "brazos_en_t": "brazos en T",
+   "caminando": "caminando",
+   "corriendo": "corriendo",
+   "sentado": "sentado",
+   "senalar_der": "señalar con la derecha"
+  },
+  "etiquetas_presets_mano": {
+   "abierta": "abierta",
+   "puno": "puño",
+   "senalar": "señalar"
+  }
+ },
+ "maniqui_cuadrupedo": {
+  "altura_defecto": 0.6,
+  "color_defecto": "#c8a070",
+  "traslacion_raiz": "desplazamiento_raiz",
+  "etiqueta_traslacion_raiz": "Desplazamiento de la raíz",
+  "articulaciones": [
+   {
+    "nombre": "torso",
+    "etiqueta": "torso",
+    "padre": null,
+    "desplazamiento": [
+     0,
+     0.56,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.32,
+       0.5,
+       0.32
+      ],
+      "desplazamiento": [
+       0,
+       0,
+       0
+      ],
+      "rotacion_grados": [
+       90,
+       0,
+       0
+      ]
+     },
+     {
+      "forma": "esfera",
+      "dimensiones": [
+       0.32,
+       0.32,
+       0.32
+      ],
+      "desplazamiento": [
+       0,
+       0,
+       0.25
+      ]
+     },
+     {
+      "forma": "esfera",
+      "dimensiones": [
+       0.34,
+       0.34,
+       0.34
+      ],
+      "desplazamiento": [
+       0,
+       0,
+       -0.25
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cuello",
+    "etiqueta": "cuello",
+    "padre": "torso",
+    "desplazamiento": [
+     0,
+     0.05,
+     0.38
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.14,
+       0.1,
+       0.14
+      ],
+      "desplazamiento": [
+       0,
+       0.04,
+       0.02
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cabeza",
+    "etiqueta": "cabeza",
+    "padre": "cuello",
+    "desplazamiento": [
+     0,
+     0.09,
+     0.04
+    ],
+    "piezas": [
+     {
+      "forma": "esfera",
+      "dimensiones": [
+       0.3,
+       0.26,
+       0.28
+      ],
+      "desplazamiento": [
+       0,
+       0.1,
+       0.04
+      ]
+     },
+     {
+      "forma": "esfera",
+      "dimensiones": [
+       0.12,
+       0.09,
+       0.1
+      ],
+      "desplazamiento": [
+       0,
+       0.06,
+       0.17
+      ]
+     },
+     {
+      "forma": "cono",
+      "dimensiones": [
+       0.1,
+       0.13,
+       0.05
+      ],
+      "desplazamiento": [
+       0.09,
+       0.215,
+       0.0
+      ],
+      "rotacion_grados": [
+       0,
+       0,
+       -12
+      ]
+     },
+     {
+      "forma": "cono",
+      "dimensiones": [
+       0.1,
+       0.13,
+       0.05
+      ],
+      "desplazamiento": [
+       -0.09,
+       0.215,
+       0.0
+      ],
+      "rotacion_grados": [
+       0,
+       0,
+       12
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "hombro_del_izq",
+    "etiqueta": "pata delantera izquierda",
+    "padre": "torso",
+    "desplazamiento": [
+     0.1,
+     -0.1,
+     0.24
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.08,
+       0.22,
+       0.08
+      ],
+      "desplazamiento": [
+       0,
+       -0.11,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "codo_del_izq",
+    "etiqueta": "codo delantero izquierdo",
+    "padre": "hombro_del_izq",
+    "desplazamiento": [
+     0,
+     -0.22,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.06,
+       0.24,
+       0.06
+      ],
+      "desplazamiento": [
+       0,
+       -0.12,
+       0
+      ]
+     },
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.08,
+       0.04,
+       0.11
+      ],
+      "desplazamiento": [
+       0,
+       -0.22,
+       0.02
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "hombro_del_der",
+    "etiqueta": "pata delantera derecha",
+    "padre": "torso",
+    "desplazamiento": [
+     -0.1,
+     -0.1,
+     0.24
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.08,
+       0.22,
+       0.08
+      ],
+      "desplazamiento": [
+       0,
+       -0.11,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "codo_del_der",
+    "etiqueta": "codo delantero derecho",
+    "padre": "hombro_del_der",
+    "desplazamiento": [
+     0,
+     -0.22,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.06,
+       0.24,
+       0.06
+      ],
+      "desplazamiento": [
+       0,
+       -0.12,
+       0
+      ]
+     },
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.08,
+       0.04,
+       0.11
+      ],
+      "desplazamiento": [
+       0,
+       -0.22,
+       0.02
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cadera_tras_izq",
+    "etiqueta": "cadera trasera izquierda",
+    "padre": "torso",
+    "desplazamiento": [
+     0.11,
+     -0.04,
+     -0.26
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.1,
+       0.26,
+       0.1
+      ],
+      "desplazamiento": [
+       0,
+       -0.13,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "rodilla_tras_izq",
+    "etiqueta": "rodilla trasera izquierda",
+    "padre": "cadera_tras_izq",
+    "desplazamiento": [
+     0,
+     -0.26,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.06,
+       0.26,
+       0.06
+      ],
+      "desplazamiento": [
+       0,
+       -0.13,
+       0
+      ]
+     },
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.08,
+       0.04,
+       0.11
+      ],
+      "desplazamiento": [
+       0,
+       -0.24,
+       0.02
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cadera_tras_der",
+    "etiqueta": "cadera trasera derecha",
+    "padre": "torso",
+    "desplazamiento": [
+     -0.11,
+     -0.04,
+     -0.26
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.1,
+       0.26,
+       0.1
+      ],
+      "desplazamiento": [
+       0,
+       -0.13,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "rodilla_tras_der",
+    "etiqueta": "rodilla trasera derecha",
+    "padre": "cadera_tras_der",
+    "desplazamiento": [
+     0,
+     -0.26,
+     0
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.06,
+       0.26,
+       0.06
+      ],
+      "desplazamiento": [
+       0,
+       -0.13,
+       0
+      ]
+     },
+     {
+      "forma": "caja",
+      "dimensiones": [
+       0.08,
+       0.04,
+       0.11
+      ],
+      "desplazamiento": [
+       0,
+       -0.24,
+       0.02
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cola_1",
+    "etiqueta": "cola (1)",
+    "padre": "torso",
+    "desplazamiento": [
+     0,
+     0.08,
+     -0.4
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.05,
+       0.17,
+       0.05
+      ],
+      "desplazamiento": [
+       0,
+       0.0147,
+       -0.0837
+      ],
+      "rotacion_grados": [
+       -80,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cola_2",
+    "etiqueta": "cola (2)",
+    "padre": "cola_1",
+    "desplazamiento": [
+     0,
+     0.0295,
+     -0.1674
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.05,
+       0.17,
+       0.05
+      ],
+      "desplazamiento": [
+       0,
+       0.0488,
+       -0.0697
+      ],
+      "rotacion_grados": [
+       -55,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   {
+    "nombre": "cola_3",
+    "etiqueta": "cola (3)",
+    "padre": "cola_2",
+    "desplazamiento": [
+     0,
+     0.0975,
+     -0.1393
+    ],
+    "piezas": [
+     {
+      "forma": "cilindro",
+      "dimensiones": [
+       0.04,
+       0.17,
+       0.04
+      ],
+      "desplazamiento": [
+       0,
+       0.0736,
+       -0.0425
+      ],
+      "rotacion_grados": [
+       -30,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "presets_cuerpo": {
+   "de_pie": {},
+   "sentado": {
+    "torso": [
+     -40,
+     0,
+     0
+    ],
+    "desplazamiento_raiz": [
+     0,
+     -0.178,
+     0
+    ],
+    "hombro_del_izq": [
+     40,
+     0,
+     0
+    ],
+    "hombro_del_der": [
+     40,
+     0,
+     0
+    ],
+    "cadera_tras_izq": [
+     -45,
+     0,
+     15
+    ],
+    "cadera_tras_der": [
+     -45,
+     0,
+     -15
+    ],
+    "rodilla_tras_izq": [
+     150,
+     0,
+     0
+    ],
+    "rodilla_tras_der": [
+     150,
+     0,
+     0
+    ],
+    "cuello": [
+     28,
+     0,
+     0
+    ],
+    "cola_1": [
+     45,
+     0,
+     0
+    ],
+    "cola_2": [
+     0,
+     40,
+     0
+    ],
+    "cola_3": [
+     0,
+     40,
+     0
+    ]
+   },
+   "caminando": {
+    "hombro_del_izq": [
+     -25,
+     0,
+     0
+    ],
+    "hombro_del_der": [
+     25,
+     0,
+     0
+    ],
+    "codo_del_izq": [
+     10,
+     0,
+     0
+    ],
+    "cadera_tras_izq": [
+     25,
+     0,
+     0
+    ],
+    "cadera_tras_der": [
+     -25,
+     0,
+     0
+    ],
+    "rodilla_tras_izq": [
+     20,
+     0,
+     0
+    ],
+    "cola_1": [
+     10,
+     0,
+     0
+    ]
+   },
+   "tumbado": {
+    "desplazamiento_raiz": [
+     0,
+     -0.4,
+     0
+    ],
+    "hombro_del_izq": [
+     -88,
+     0,
+     0
+    ],
+    "hombro_del_der": [
+     -88,
+     0,
+     0
+    ],
+    "cadera_tras_izq": [
+     -90,
+     0,
+     20
+    ],
+    "cadera_tras_der": [
+     -90,
+     0,
+     -20
+    ],
+    "rodilla_tras_izq": [
+     170,
+     0,
+     0
+    ],
+    "rodilla_tras_der": [
+     170,
+     0,
+     0
+    ],
+    "cuello": [
+     -15,
+     0,
+     0
+    ]
+   },
+   "cola_alta": {
+    "cola_1": [
+     45,
+     0,
+     0
+    ],
+    "cola_2": [
+     -10,
+     0,
+     0
+    ],
+    "cola_3": [
+     -15,
+     0,
+     0
+    ]
+   }
+  },
+  "etiquetas_presets_cuerpo": {
+   "de_pie": "de pie",
+   "sentado": "sentado",
+   "caminando": "caminando",
+   "tumbado": "tumbado",
+   "cola_alta": "cola alta"
+  }
+ }
+}

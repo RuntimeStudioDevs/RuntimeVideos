@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import * as Esc from './escena.js';
 import * as Cam from './camara.js';
+import * as Man from './maniquies.js';
 
 const $ = (id) => document.getElementById(id);
 const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
@@ -11,6 +12,7 @@ const visor = $('visor'), lienzo = $('lienzo'), imgRef = $('ref-img');
 let escena = Esc.escenaVacia();
 let mapa = new Map();
 let seleccionId = null;
+let artSel = null; // articulación seleccionada del maniquí seleccionado
 let infoServidor = { proyecto: '', toma: '', previz: '', referencia: null, escena_existe: false };
 let sucio = false;
 let gridVisible = true;
@@ -133,12 +135,34 @@ function reconstruir() {
 function engancharSeleccion() {
   const g = mapa.get(seleccionId);
   if (!g) return;
-  gizmo.attach(g);
-  if (g.userData.datos.tipo === 'grupo' && gizmo.mode === 'scale') gizmo.setMode('translate');
+  const tipo = g.userData.datos.tipo;
+  if (artSel && !(g.userData.articulaciones && g.userData.articulaciones.has(artSel)) && !Man.esTraslacion(tipo, artSel)) artSel = null;
+  const art = artSel && g.userData.articulaciones ? g.userData.articulaciones.get(artSel) : null;
+  if (artSel && Man.esTraslacion(tipo, artSel)) {
+    gizmo.detach(); // desplazamiento_raiz solo se edita con los deslizadores del panel
+  } else if (art) {
+    gizmo.attach(art);
+    gizmo.setSpace('local');
+    gizmo.setMode('rotate');
+    Man.resaltar(g.userData.maniqui, artSel);
+  } else {
+    gizmo.attach(g);
+    gizmo.setSpace('world');
+    if (tipo === 'grupo' && gizmo.mode === 'scale') gizmo.setMode('translate');
+  }
   helperSel = new THREE.BoxHelper(g, 0xffd400);
   scene.add(helperSel);
 }
+function seleccionarArticulacion(nombre) {
+  artSel = nombre;
+  const g = seleccionId ? mapa.get(seleccionId) : null;
+  if (g && g.userData.maniqui) Man.resaltar(g.userData.maniqui, null);
+  seleccionar(seleccionId);
+  if (nombre && g && Man.esTraslacion(g.userData.datos.tipo, nombre)) estado('Desplazamiento de la raíz: use los deslizadores del panel (no tiene gizmo). Esc vuelve al objeto completo.');
+  else if (nombre) estado(`Articulación: ${Man.etiqueta(g.userData.datos.tipo, nombre)} (E rota; Esc vuelve al objeto completo)`);
+}
 function seleccionar(id) {
+  if (id !== seleccionId) artSel = null;
   seleccionId = id;
   gizmo.detach();
   if (helperSel) { scene.remove(helperSel); helperSel.dispose(); helperSel = null; }
@@ -158,6 +182,12 @@ function datosSel() {
 
 // ------------------------------------------------------------------ gizmo y selección
 gizmo.addEventListener('change', pedirRender);
+gizmo.addEventListener('objectChange', () => {
+  const g = gizmo.object;
+  if (gizmo.mode === 'scale' && g && g.userData.datos && Esc.TIPOS_MARCADOR.includes(g.userData.datos.tipo)) {
+    g.scale.setScalar(Esc.factorUniforme(g.scale)); // maniquíes y modelos escalan de forma uniforme (altura_m)
+  }
+});
 gizmo.addEventListener('dragging-changed', (e) => {
   controles.enabled = !e.value;
   if (!e.value) setTimeout(finArrastre, 0);
@@ -165,6 +195,12 @@ gizmo.addEventListener('dragging-changed', (e) => {
 function finArrastre() {
   const g = seleccionId ? mapa.get(seleccionId) : null;
   if (!g) return;
+  if (artSel && g.userData.maniqui) {
+    const d = datosSel();
+    if (!d || !g.userData.articulaciones.has(artSel)) return;
+    Man.escribirPose(d, artSel, Man.leerArticulacion(g.userData.maniqui, artSel));
+    return confirmar();
+  }
   Esc.volcarTransformacion(g);
   confirmar();
 }
@@ -186,6 +222,9 @@ lienzo.addEventListener('pointerup', (e) => {
   if (!hit) return seleccionar(null);
   let o = hit.object;
   while (o.parent && o.parent !== raiz) o = o.parent;
+  if (o.userData.id === seleccionId && o.userData.maniqui && hit.object.userData.articulacion) {
+    return seleccionarArticulacion(hit.object.userData.articulacion);
+  }
   seleccionar(o.userData.id || null);
 });
 
@@ -343,17 +382,67 @@ function pintarPanelObjeto() {
     cont.append(fila('Dimens. (m)', vec3(dim, 0.05, (v) => edit((o) => { o.dimensiones = v; }), d.tipo === 'plano' ? [1] : [])));
   }
   if (Esc.TIPOS_MARCADOR.includes(d.tipo)) {
-    cont.append(fila('Altura (m)', inputNum(d.altura_m || Esc.ALTURA_MARCADOR, 0.05, (v) => edit((o) => { o.altura_m = Math.max(0.01, v); }), 0.01)));
-    cont.append(el('p', { className: 'nota', textContent: 'Marcador provisional: el maniquí o modelo completo estará disponible en una etapa posterior. Los datos (pose, altura, archivo) se conservan al guardar.' }));
+    cont.append(fila('Altura (m)', inputNum(d.altura_m || Man.alturaPorDefecto(d.tipo) || Esc.ALTURA_MARCADOR, 0.05, (v) => edit((o) => { o.altura_m = Math.max(0.01, v); }), 0.01)));
+    if (Man.esManiqui(d.tipo) && Man.hayDefiniciones()) pintarControlesManiqui(cont, d);
+    else cont.append(el('p', { className: 'nota', textContent: 'Marcador provisional: los modelos importados estarán disponibles en una etapa posterior. Los datos (pose, altura, archivo) se conservan al guardar.' }));
   }
   if (d.tipo !== 'grupo') {
-    const col = el('input', { type: 'color', value: d.color || Esc.colorPorDefecto(d.tipo) });
+    const col = el('input', { type: 'color', value: d.color || (Man.esManiqui(d.tipo) ? Man.colorPorDefecto(d.tipo) : Esc.colorPorDefecto(d.tipo)) });
     col.addEventListener('change', () => edit((o) => { o.color = col.value; }));
     cont.append(fila('Color', col));
   }
   const vis = el('input', { type: 'checkbox', checked: d.visible !== false });
   vis.addEventListener('change', () => edit((o) => { o.visible = vis.checked; }));
   cont.append(fila('Visible', vis));
+}
+
+function pintarControlesManiqui(cont, d) {
+  const g = mapa.get(d.id);
+  const raizM = g && g.userData.maniqui;
+  if (!raizM) return;
+  const def = Man.definicion(d.tipo);
+  const desc = Man.articulacionesDesconocidas(d.tipo, d.pose);
+  if (desc.length) cont.append(el('p', { className: 'nota', textContent: `Articulaciones desconocidas (se conservan al guardar): ${desc.join(', ')}` }));
+  const sel = el('select');
+  sel.append(el('option', { value: '', textContent: '(objeto completo)' }));
+  for (const n of Man.listaArticulaciones(d.tipo)) sel.append(el('option', { value: n, textContent: Man.etiqueta(d.tipo, n) }));
+  sel.value = artSel || '';
+  sel.addEventListener('change', () => seleccionarArticulacion(sel.value || null));
+  cont.append(fila('Articulación', sel));
+  if (artSel) {
+    const trasl = Man.esTraslacion(d.tipo, artSel);
+    const lim = Man.limites(d.tipo, artSel);
+    const actual = [...((d.pose || {})[artSel] || [0, 0, 0])];
+    ['x', 'y', 'z'].forEach((ej, k) => {
+      const min = trasl ? -1 : (lim[ej] ? lim[ej][0] : -180);
+      const max = trasl ? 1 : (lim[ej] ? lim[ej][1] : 180);
+      const paso = trasl ? 0.01 : 1;
+      const num = inputNum(actual[k], paso, (v) => { actual[k] = v; Man.aplicarArticulacion(raizM, artSel, actual); Man.escribirPose(d, artSel, actual); confirmar(); }, min, max);
+      const rango = el('input', { type: 'range', min: String(min), max: String(max), step: String(paso), value: String(Math.min(max, Math.max(min, actual[k]))) });
+      rango.addEventListener('input', () => { actual[k] = parseFloat(rango.value); num.value = rango.value; Man.aplicarArticulacion(raizM, artSel, actual); pedirRender(); });
+      rango.addEventListener('change', () => { Man.escribirPose(d, artSel, actual); confirmar(); });
+      cont.append(fila(ej.toUpperCase() + (trasl ? ' (x altura)' : ' °'), rango, num));
+    });
+    const b1 = el('button', { textContent: 'Restablecer articulación' });
+    b1.addEventListener('click', () => { Man.escribirPose(d, artSel, [0, 0, 0]); confirmar(); });
+    cont.append(b1);
+  }
+  const b2 = el('button', { textContent: 'Restablecer pose' });
+  b2.title = 'Pone a cero todas las articulaciones conocidas (incluidas las manos); conserva las claves desconocidas';
+  b2.addEventListener('click', () => { Man.restablecerPose(d); confirmar(); });
+  cont.append(b2);
+  const presetSel = (etiq, grupo, nombres, alElegir) => {
+    const s = el('select');
+    s.append(el('option', { value: '', textContent: '(elegir)' }));
+    for (const n of nombres) s.append(el('option', { value: n, textContent: Man.etiquetaPreset(d.tipo, grupo, n) }));
+    s.addEventListener('change', () => { if (s.value) alElegir(s.value); });
+    cont.append(fila(etiq, s));
+  };
+  presetSel('Pose', 'cuerpo', Object.keys(def.presets_cuerpo), (n) => { Man.aplicarPresetCuerpo(d, n); confirmar(); });
+  if (def.presets_mano) {
+    presetSel('Mano izq.', 'mano', Object.keys(def.presets_mano), (n) => { Man.aplicarPresetMano(d, n, 'izq'); confirmar(); });
+    presetSel('Mano der.', 'mano', Object.keys(def.presets_mano), (n) => { Man.aplicarPresetMano(d, n, 'der'); confirmar(); });
+  }
 }
 
 function actualizarLecturaCamara() {
@@ -472,7 +561,15 @@ function normalizar(e) {
   return e;
 }
 async function cargar() {
+  let errorDef = null;
   try {
+    if (!Man.hayDefiniciones()) {
+      try {
+        const rd = await fetch('./maniquies_def.json');
+        if (!rd.ok) throw new Error(`HTTP ${rd.status}`);
+        Man.cargarDefiniciones(await rd.json());
+      } catch (e) { errorDef = 'No se pudieron cargar los maniquíes (maniquies_def.json): ' + e.message; }
+    }
     const est = await api('/api/estado');
     if (est.ok) infoServidor = est.cuerpo;
     $('info-toma').textContent = `${infoServidor.proyecto} / ${infoServidor.toma}`;
@@ -484,9 +581,11 @@ async function cargar() {
     iniciarHistorial();
     reconstruir();
     sucio = false;
-    const hayMarcadores = (() => { let h = false; Esc.recorrer(escena.objetos, (o) => { if (Esc.TIPOS_MARCADOR.includes(o.tipo)) h = true; }); return h; })();
-    estado(r.ok ? 'Escena cargada' + (hayMarcadores ? ' (maniquíes/modelos como marcadores: disponibles en etapa posterior)' : '')
+    const hayMarcadores = (() => { let h = false; Esc.recorrer(escena.objetos, (o) => { if (o.tipo === 'modelo' || (Man.esManiqui(o.tipo) && !Man.hayDefiniciones())) h = true; }); return h; })();
+    estado(r.ok ? 'Escena cargada' + (hayMarcadores ? ' (modelos como marcadores: disponibles en etapa posterior)' : '')
       : 'Sin escena guardada: escena vacía');
+    if (errorDef) estado(errorDef + '. Los maniquíes se muestran como marcadores.', true);
+    if (errorDef) $('info-toma').textContent += ' | ERROR: maniquíes no cargados';
   } catch (e) {
     estado('No se pudo cargar: ' + e.message, true);
   }
@@ -564,6 +663,7 @@ window.addEventListener('keydown', (e) => {
   if (ctrl && k === 'y') { e.preventDefault(); return restaurar(1); }
   if (ctrl && k === 'd') { e.preventDefault(); return duplicar(); }
   if (ctrl || e.altKey) return;
+  if ((k === 'w' || k === 'r') && artSel) return estado('Mover y escalar no aplican a una articulación; Esc vuelve al objeto', true);
   if (k === 'w') gizmo.setMode('translate');
   else if (k === 'e') gizmo.setMode('rotate');
   else if (k === 'r') {
@@ -571,8 +671,8 @@ window.addEventListener('keydown', (e) => {
     if (d && d.tipo === 'grupo') return estado('Escalar no aplica a grupos', true);
     gizmo.setMode('scale');
   }
-  else if (k === 'escape') seleccionar(null);
-  else if (k === 'delete') borrar();
+  else if (k === 'escape') { if (artSel) seleccionarArticulacion(null); else seleccionar(null); }
+  else if (k === 'delete') { if (artSel) return estado('Esc para seleccionar el maniquí completo; Supr no borra una articulación', true); borrar(); }
   else if (k === 'f') enfocar();
   else if (k === 'p') capturar();
   pedirRender();
