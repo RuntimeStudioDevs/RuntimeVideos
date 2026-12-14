@@ -209,8 +209,7 @@ class Contexto:
         tmp = destino.with_name(destino.name + ".tmp")
         try:
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(datos, f, indent=2, ensure_ascii=False)
-                f.write("\n")
+                f.write(esquema.serializar(datos))
                 f.flush()
                 os.fsync(f.fileno())
             os.replace(tmp, destino)

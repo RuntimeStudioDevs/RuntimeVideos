@@ -40,6 +40,7 @@ section { margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 8p
 #rec { position: absolute; left: 10px; top: 10px; padding: 3px 10px; background: rgba(0,0,0,.6); color: #ff4040; font-weight: bold; border-radius: 3px; z-index: 5; pointer-events: none; }
 .tray { margin: 6px 0; padding: 4px; border: 1px solid #3a3d44; border-radius: 3px; }
 .tray button { margin: 3px 3px 0 0; }
+.tray.version { margin-left: 14px; border-left: 3px solid #5a7fb0; }
 progress { width: 100%; }
 [inert] { opacity: .45; }
 #b-importar { margin-bottom: 8px; width: 100%; }

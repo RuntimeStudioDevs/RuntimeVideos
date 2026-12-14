@@ -404,6 +404,45 @@ def validar_acciones(data):
     return errores
 
 
+def serializar(datos):
+    """Texto exacto con el que el servidor guarda escena.json (sangría 2, sin escapar acentos, salto final).
+    camara_ops.mjs escribe con esta misma función, así que ambos producen el mismo formato."""
+    return json.dumps(datos, indent=2, ensure_ascii=False) + "\n"
+
+
+def validar_trayectorias(data):
+    """Ids de trayectoria únicos y `origen` distinto del propio id (el origen puede no existir: borrar el original
+    no borra sus versiones)."""
+    errores = []
+    lista = data.get("trayectorias") if isinstance(data, dict) else None
+    if not isinstance(lista, list):
+        return errores
+    vistos = set()
+    for i, t in enumerate(lista):
+        if not isinstance(t, dict):
+            continue
+        tid = t.get("id")
+        if isinstance(tid, str):
+            if tid in vistos:
+                errores.append(f"$.trayectorias[{i}].id: {tid!r} repetido")
+            vistos.add(tid)
+            if t.get("origen") == tid:
+                errores.append(f"$.trayectorias[{i}].origen: una trayectoria no puede ser su propio origen")
+        op = t.get("operacion")
+        if isinstance(op, dict) and not (isinstance(op.get("tipo"), str) and op["tipo"]):
+            errores.append(f"$.trayectorias[{i}].operacion: si es un objeto necesita «tipo» (texto)")
+        if isinstance(op, str) and not op.strip():
+            errores.append(f"$.trayectorias[{i}].operacion: el texto no puede estar vacío")
+        previo = None
+        for j, m in enumerate(t.get("muestras") if isinstance(t.get("muestras"), list) else []):
+            tm = m.get("t") if isinstance(m, dict) else None
+            if _num(tm):
+                if previo is not None and tm <= previo:
+                    errores.append(f"$.trayectorias[{i}].muestras[{j}].t: {tm} no es mayor que la muestra anterior ({previo}); t debe ser estrictamente creciente")
+                previo = tm
+    return errores
+
+
 def validate(data, schema=None):
     """Devuelve la lista de errores (vacía si la escena cumple el esquema y la animación es coherente)."""
     schema = schema or load_schema()
@@ -411,6 +450,7 @@ def validate(data, schema=None):
     _validate(schema, schema, data, "$", errors)
     if not errors:
         errors.extend(_ids_duplicados(data))
+        errors.extend(validar_trayectorias(data))
         errors.extend(validar_animacion(data))
         try:
             errors.extend(validar_acciones(data))
@@ -419,9 +459,32 @@ def validate(data, schema=None):
     return errors
 
 
+def anadir_trayectoria(ruta_escena, ruta_trayectoria, destino):
+    """Carga la escena (conservando enteros y decimales tal como están en el archivo), le añade la trayectoria,
+    la valida y, si es válida y destino != '-', la guarda con serializar(). Devuelve la lista de errores."""
+    with open(ruta_escena, encoding="utf-8") as f:
+        escena = json.load(f)
+    with open(ruta_trayectoria, encoding="utf-8") as f:
+        nueva = json.load(f)
+    escena.setdefault("trayectorias", []).append(nueva)
+    errores = validate(escena)
+    if not errores and destino != "-":
+        with open(destino, "w", encoding="utf-8") as f:  # modo texto, igual que el servidor
+            f.write(serializar(escena))
+    return errores
+
+
 def main():
-    """python esquema.py <escena.json> [...]: valida escenas contra el esquema."""
+    """python esquema.py <escena.json> [...]: valida escenas contra el esquema.
+    python esquema.py --anadir-trayectoria <escena.json> <trayectoria.json> <salida.json|->  (lo usa camara_ops)."""
     import sys
+    if len(sys.argv) >= 2 and sys.argv[1] == "--anadir-trayectoria":
+        if len(sys.argv) != 5:
+            sys.exit("Uso: python esquema.py --anadir-trayectoria <escena.json> <trayectoria.json> <salida.json|->")
+        errs = anadir_trayectoria(sys.argv[2], sys.argv[3], sys.argv[4])
+        for e in errs[:30]:
+            print(e)
+        sys.exit(1 if errs else 0)
     if len(sys.argv) < 2:
         sys.exit("Uso: python esquema.py <escena.json> [...]")
     schema = load_schema()

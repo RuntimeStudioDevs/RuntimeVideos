@@ -37,6 +37,56 @@ export function totalFotogramas(tray, fps) {
   return Math.floor(duracion(tray) * fps + 1e-9) + 1;
 }
 
+// Texto legible de la operación con la que se creó una versión (camara_ops): «enfocar persona_3 5–6 s».
+// Tolera cualquier forma (nunca lanza): lo que no entiende se omite.
+export function textoOperacion(op) {
+  try {
+    if (op === null || op === undefined) return '';
+    if (typeof op === 'string') return op;
+    if (typeof op !== 'object' || Array.isArray(op)) return '';
+    const fin = (v) => typeof v === 'number' && Number.isFinite(v);
+    const num = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
+    const lista = (v, n) => Array.isArray(v) && v.length === n && v.every(fin);
+    const partes = [typeof op.tipo === 'string' && op.tipo ? op.tipo : 'operación'];
+    if (typeof op.objeto === 'string') partes.push(op.objeto + (typeof op.articulacion === 'string' ? ` (${op.articulacion})` : ''));
+    if (fin(op.desde) && fin(op.hasta)) partes.push(`${num(op.desde)}–${num(op.hasta)} s`);
+    if (fin(op.intensidad)) partes.push(`intensidad ${num(op.intensidad)}`);
+    if (typeof op.encuadre === 'string' && op.encuadre !== 'centro') partes.push(op.encuadre.replace('_', ' '));
+    if (fin(op.altura_frac)) partes.push(`altura ${num(op.altura_frac)}`);
+    if (fin(op.focal)) partes.push(`focal ${num(op.focal)} mm`);
+    if (fin(op.focal_mult)) partes.push(`focal ×${num(op.focal_mult)}`);
+    if (lista(op.desplazar, 3)) partes.push(`desplazar ${op.desplazar.map(num).join(', ')} m`);
+    if (lista(op.girar, 2)) partes.push(`girar ${num(op.girar[0])}°, ${num(op.girar[1])}°`);
+    if (fin(op.delta)) partes.push(`${op.delta > 0 ? '+' : ''}${num(op.delta)} s`);
+    return partes.join(' ');
+  } catch (e) {
+    return '';
+  }
+}
+
+// Ordena las trayectorias para mostrarlas: cada raíz seguida de sus versiones (descendientes por `origen`). Una versión
+// cuyo origen ya no existe, y cualquier ciclo de orígenes, se muestran como raíz. Devuelve [{tray, nivel, huerfana}]
+// (nivel 0 = raíz, 1 = versión; huerfana = tiene origen pero ese origen no existe).
+export function agruparVersiones(trayectorias) {
+  const lista = (trayectorias || []).filter((t) => t && typeof t === 'object');
+  const porId = new Map(lista.map((t) => [t.id, t]));
+  const raizDe = (t) => { // sube por `origen`; null si hay ciclo
+    const visto = new Set([t.id]);
+    let c = t;
+    while (c.origen && porId.has(c.origen)) { c = porId.get(c.origen); if (visto.has(c.id)) return null; visto.add(c.id); }
+    return c;
+  };
+  const salida = [], puestas = new Set();
+  const poner = (t, nivel) => { if (puestas.has(t)) return; puestas.add(t); salida.push({ tray: t, nivel, huerfana: !!(t.origen && !porId.has(t.origen)) }); };
+  for (const r of lista) {
+    if (r.origen && porId.has(r.origen)) continue;
+    poner(r, 0);
+    for (const t of lista) if (t !== r && raizDe(t) === r) poner(t, 1);
+  }
+  for (const t of lista) poner(t, 0); // lo que quede (ciclos) se muestra como raíz
+  return salida;
+}
+
 export function siguienteId(trayectorias) {
   const usados = new Set((trayectorias || []).map((t) => t.id));
   let n = 1;

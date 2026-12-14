@@ -1023,9 +1023,10 @@ function pintarPanelGrabacion() {
   cont.append(b);
   const lista = escena.trayectorias || [];
   if (!lista.length) cont.append(el('p', { className: 'ayuda', textContent: 'Sin trayectorias. Pulse Grabar y mueva la cámara.' }));
-  for (const t of lista) {
-    const caja = el('div', { className: 'tray' });
-    caja.append(el('div', { textContent: `${t.id} · ${Grab.duracion(t).toFixed(1)} s · ${t.muestras.length} muestras · ${t.fps} fps` }));
+  for (const { tray: t, nivel, huerfana } of Grab.agruparVersiones(lista)) {
+    const caja = el('div', { className: nivel ? 'tray version' : 'tray' });
+    caja.append(el('div', { textContent: t.origen ? `${t.id} · ${Grab.textoOperacion(t.operacion) || 'versión'} · ${Grab.duracion(t).toFixed(1)} s · ${t.fps} fps` : `${t.id} · ${Grab.duracion(t).toFixed(1)} s · ${t.muestras.length} muestras · ${t.fps} fps` }));
+    if (t.origen) caja.append(el('div', { className: 'ayuda', textContent: `versión de ${t.origen}${huerfana ? ' (borrada)' : ''}` }));
     const reproduciendo = reproduccion && reproduccion.id === t.id;
     const bR = el('button', { textContent: reproduciendo ? 'Detener' : 'Reproducir', disabled: !!(grabando || exportacion) || !!(reproduccion && !reproduciendo) || t.muestras.length < 2 });
     bR.addEventListener('click', () => (reproduciendo ? detenerReproduccion() : reproducir(t.id)));

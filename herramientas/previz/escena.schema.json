@@ -141,6 +141,8 @@
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
         "fps": {"enum": [24, 25, 30]},
+        "origen": {"type": "string", "pattern": "^[a-z0-9_]+(_v[0-9]+)?$", "description": "Id de la trayectoria de la que parte esta versión (rec_001 -> rec_001_v2). Lo escribe camara_ops."},
+        "operacion": {"type": ["string", "object"], "description": "Operación aplicada para crear esta versión: texto o {tipo, desde, hasta, transicion, ...parámetros}."},
         "muestras": {
           "type": "array",
           "minItems": 2,

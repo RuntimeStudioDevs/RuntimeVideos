@@ -335,3 +335,38 @@ Ninguna por ahora.
   resuelve y se comprueba que no salga de la carpeta permitida.
 - No usa red externa ni credenciales. Usa material de proyecto: mantén la herramienta en la cuenta y el
   equipo corporativos y anonimiza datos de clientes o personas identificables en las referencias.
+
+## Edición de cámara por el agente (etapa A3)
+
+`camara_ops.mjs` corrige una trayectoria grabada sin tocar la original: **siempre escribe una trayectoria nueva** (`rec_001_v2`, `rec_001_v3`…; partiendo de `rec_001_v2` sale `rec_001_v3`) con `origen` (id de partida) y `operacion` (parámetros). La original y el resto de la escena (objetos, animación, demás trayectorias) no cambian y el archivo se escribe con el mismo formato que el servidor (`esquema.serializar`). Antes de escribir se valida con `esquema.py` (si no valida, o si no hay Python, no se escribe nada; con `--simular` sin Python se imprime el resultado avisando de que no se validó), se copia `escena.json` en `<toma>/previz/_iteraciones/` (mismo nombre que usa el servidor) y se escribe de forma atómica con un temporal de nombre único (`escena.json.<pid>.tmp`) y `fsync`. Si `escena.json` cambió (fecha o tamaño) mientras se calculaba —por ejemplo porque la previz guardó—, aborta con código 2 sin escribir nada: basta volver a ejecutar el comando. `--escena` debe ser `<toma>/previz/escena.json`; todos los errores controlados salen con código 2. La previz abierta recarga sola y muestra la versión bajo su origen, por ejemplo «rec_001_v2 · enfocar persona_3 5–6 s»; reproducir, exportar y borrar funcionan igual y borrar el original no borra sus versiones.
+
+```
+node herramientas/previz/camara_ops.mjs --escena <escena.json> --trayectoria rec_001 <operación> [opciones] [--simular]
+```
+
+Todas las operaciones se limitan a `--desde`/`--hasta` (por defecto, toda la toma) y mezclan con el original durante `--transicion` s (0,3 por defecto; mínimo 2/30 s, y el tramo debe durar al menos 4/30 s) en cada borde: fuera del tramo las muestras son idénticas y en el borde no hay saltos. Trabajan a 30 muestras/s dentro del tramo y compactan después. `--simular` imprime la trayectoria resultante sin escribir.
+
+| Operación | Opciones |
+| --- | --- |
+| `suavizar` | `--intensidad 0..1` (mayor que 0; filtro gaussiano simétrico, sin desfase; sigma = intensidad × 0,6 s) sobre posición, objetivo y focal |
+| `enfocar` | `--objeto <id>` [`--articulacion cabeza`] [`--encuadre centro\|tercio_izq\|tercio_der`] [`--altura_frac 0.3`]: el objetivo sigue la posición de mundo animada del objeto (centro de su caja) o de la articulación; con `--altura_frac` ajusta la focal (8–600 mm) para que el objeto ocupe esa fracción de la altura de la imagen; la posición de la cámara no cambia. Avisa (lista `avisos` de la salida, con rangos de tiempo) si el objeto está oculto o inexistente —entonces mantiene el último objetivo válido; si lo está todo el tramo, error— o si `altura_frac` no se alcanza (focal en su límite o sin converger, con el valor alcanzado) |
+| `reencuadrar` | `--focal mm` (8–600; fuera de rango es error, no se recorta) o `--focal_mult x`; `--desplazar dx,dy,dz` (mueve posición y objetivo); `--girar dyaw,dpitch` (grados; yaw positivo = a la izquierda, pitch positivo = arriba) |
+| `recortar` | deja solo el tramo y **reinicia t a 0** (sin mezcla). La versión deja de sincronizar con la animación (el instante 0 de la cámara pasa a ser el inicio del tramo, no el de la escena); la salida lo avisa |
+| `desplazar_tiempo` | `--delta s`: mueve en el **tiempo** las muestras del tramo, sin cambiar dónde está la cámara (para mover la cámara en el espacio usa `reencuadrar --desplazar`). El tramo movido debe caber en la trayectoria (si no, error); las muestras que pisa se descartan y el hueco que deja queda con la cámara quieta en el valor del borde |
+| `revisar` | solo lectura, nunca escribe: métricas por segundo, tramos más bruscos y, con `--objetos a,b`, si cada objeto está en cuadro en cada segundo |
+
+Umbrales de `revisar` (se marca un instante brusco por encima de): aceleración de la posición 6 m/s², velocidad angular de la vista 60 °/s, aceleración angular 400 °/s², cambio de focal 40 % por segundo. Salida JSON con `por_segundo`, `tramos_mas_bruscos` (ordenados por cuánto superan su umbral) y `encuadre_por_segundo`.
+
+Ejemplos:
+
+```
+node herramientas/previz/camara_ops.mjs --escena escena.json --trayectoria rec_001 enfocar --objeto persona_3 --desde 5 --hasta 6
+node herramientas/previz/camara_ops.mjs --escena escena.json --trayectoria rec_001 enfocar --objeto persona_3 --articulacion cabeza --encuadre tercio_izq --altura_frac 0.35 --desde 5 --hasta 9
+node herramientas/previz/camara_ops.mjs --escena escena.json --trayectoria rec_001 suavizar --intensidad 0.7 --desde 2 --hasta 8
+node herramientas/previz/camara_ops.mjs --escena escena.json --trayectoria rec_001 reencuadrar --focal_mult 1.5 --girar 5,0 --desde 3 --hasta 4
+node herramientas/previz/camara_ops.mjs --escena escena.json --trayectoria rec_001 revisar --objetos persona_3,bus
+```
+
+Ids de versión: nunca se reutiliza un número que ya tuvo historia (con rec_001 y rec_001_v3 sale rec_001_v4). Cada opción solo vale en las operaciones que la usan; si no, el error lista las válidas. La interfaz agrupa las versiones bajo su origen («versión de rec_001», o «(borrada)» si ya no existe).
+
+Pruebas: `node herramientas/previz/web/test_camara_ops.mjs` (también las ejecuta `test_previz.py`).

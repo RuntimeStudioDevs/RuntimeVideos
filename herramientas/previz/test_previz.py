@@ -3,6 +3,7 @@ import base64
 import copy
 import http.client
 import json
+import os
 import shutil
 import subprocess
 import struct
@@ -1142,6 +1143,80 @@ class TestVersionEscena(unittest.TestCase):
 class TestAnimacionNode(unittest.TestCase):
     def test_animacion_e_inspeccion(self):
         r = subprocess.run(["node", str(AQUI / "web" / "test_animacion.mjs")], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("pruebas OK", r.stdout)
+
+
+class TestTrayectoriaVersiones(unittest.TestCase):
+    MUESTRAS = [{"t": 0, "posicion": [0, 1, 5], "objetivo": [0, 1, 0], "focal_mm": 35},
+                {"t": 1, "posicion": [0, 1, 4], "objetivo": [0, 1, 0], "focal_mm": 35}]
+
+    def _con(self, *trays):
+        e = cargar_ejemplo()
+        e["trayectorias"] = list(trays)
+        return e
+
+    def test_version_con_origen_y_operacion_valida(self):
+        base = {"id": "rec_001", "fps": 30, "muestras": self.MUESTRAS}
+        v = {"id": "rec_001_v2", "fps": 30, "muestras": self.MUESTRAS, "origen": "rec_001",
+             "operacion": {"tipo": "enfocar", "objeto": "persona_3", "desde": 5, "hasta": 6}}
+        self.assertEqual(esquema.validate(self._con(base, v)), [])
+        v2 = dict(v, id="rec_001_v3", operacion="suavizar 2-4 s")
+        self.assertEqual(esquema.validate(self._con(base, v, v2)), [])
+        # borrar el original no invalida las versiones: el origen puede no existir
+        self.assertEqual(esquema.validate(self._con(v)), [])
+
+    def test_errores_de_origen_y_operacion(self):
+        base = {"id": "rec_001", "fps": 30, "muestras": self.MUESTRAS}
+        self.assertTrue(esquema.validate(self._con(dict(base, origen="Rec 1"))))
+        self.assertTrue(esquema.validate(self._con(dict(base, operacion=5))))
+        self.assertTrue(any("su propio origen" in x for x in esquema.validate(self._con(dict(base, origen="rec_001")))))
+        self.assertTrue(any("repetido" in x for x in esquema.validate(self._con(base, dict(base)))))
+        self.assertTrue(esquema.validate(self._con(dict(base, origen="rec 001_v2"))))  # id no válido
+        self.assertTrue(any("tipo" in x for x in esquema.validate(self._con(dict(base, id="rec_002", operacion={"objeto": "x"})))))
+        self.assertEqual(esquema.validate(self._con(dict(base, id="rec_002", origen="rec_001_v12", operacion={"tipo": "x", "libre": 1}))), [])
+
+    def test_t_estrictamente_creciente(self):
+        m = [{"t": 0, "posicion": [0, 1, 5], "objetivo": [0, 1, 0], "focal_mm": 35}] * 2
+        errs = esquema.validate(self._con({"id": "rec_001", "fps": 30, "muestras": m}))
+        self.assertTrue(any("estrictamente creciente" in x for x in errs), errs)
+        m2 = [dict(self.MUESTRAS[0]), dict(self.MUESTRAS[1], t=0.5), dict(self.MUESTRAS[1], t=0.4)]
+        self.assertTrue(esquema.validate(self._con({"id": "rec_001", "fps": 30, "muestras": m2})))
+
+
+@unittest.skipUnless(shutil.which("node"), "node no disponible")
+class TestCamaraOpsFormato(unittest.TestCase):
+    def test_escribe_con_el_mismo_formato_que_el_servidor(self):
+        """El texto escrito por camara_ops es el que produciría el servidor (esquema.serializar) y, quitando la
+        trayectoria nueva, es idéntico al archivo de partida."""
+        with open(AQUI / "ejemplos" / "animacion_bus.json", encoding="utf-8") as f:
+            escena = json.load(f)
+        escena["camara"]["focal_mm"] = 20.0  # decimal con .0: debe conservarse tal cual
+        escena["trayectorias"] = [{"id": "rec_001", "fps": 30, "muestras": [
+            {"t": 0, "posicion": [2.6, 1.6, 6.0], "objetivo": [-1, 1, -9], "focal_mm": 20.0},
+            {"t": 10, "posicion": [2.6, 1.6, 6.0], "objetivo": [-1, 1, -9], "focal_mm": 20.0}]}]
+        with tempfile.TemporaryDirectory() as d:
+            previz = Path(d) / "previz"
+            previz.mkdir()
+            ruta = previz / "escena.json"
+            texto0 = esquema.serializar(escena).replace("\n", os.linesep)
+            ruta.write_bytes(texto0.encode("utf-8"))
+            r = subprocess.run(["node", str(AQUI / "camara_ops.mjs"), "--escena", str(ruta), "--trayectoria", "rec_001", "enfocar",
+                                "--objeto", "persona_3", "--desde", "5", "--hasta", "6"], capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            nuevo = ruta.read_bytes().decode("utf-8")
+            datos = json.loads(nuevo)
+            self.assertEqual(nuevo, esquema.serializar(datos).replace("\n", os.linesep))
+            self.assertEqual([t["id"] for t in datos["trayectorias"]], ["rec_001", "rec_001_v2"])
+            datos["trayectorias"].pop()
+            self.assertEqual(esquema.serializar(datos).replace("\n", os.linesep), texto0)  # fuera de la versión nueva, igual
+            self.assertIn("20.0", nuevo)  # el decimal original no se reescribe como 20
+
+
+@unittest.skipUnless(shutil.which("node"), "node no disponible")
+class TestCamaraOpsNode(unittest.TestCase):
+    def test_camara_ops(self):
+        r = subprocess.run(["node", str(AQUI / "web" / "test_camara_ops.mjs")], capture_output=True, text=True, timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("pruebas OK", r.stdout)
 
